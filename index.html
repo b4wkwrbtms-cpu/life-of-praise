@@ -485,9 +485,10 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 .missbox p{margin:2px 0;font-size:15px;color:var(--ink)}.missbox em{font-style:normal;font-weight:800;color:#a3261b}
 .missbox span{display:block;margin-top:8px;font-size:13px;color:var(--sub)}
 .psshare{width:100%;margin-bottom:8px}
-.pschk{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;padding:10px 12px;border-radius:var(--r-ctl);background:#f6f8f5;font-size:14px;cursor:pointer}
+.pschk{display:flex;gap:10px;align-items:center;margin:4px 0 12px;padding:10px 12px;border-radius:var(--r-ctl);background:#f6f8f5;font-size:14px;cursor:pointer}
 .pschk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--pine)}.pschk b{display:block;font-size:14px}.pschk small{display:block;color:var(--sub);font-size:12px}
 .pssheet header .psref{width:44px;height:44px;border-radius:12px;border:1px solid var(--hair);background:var(--card);font-size:20px;color:var(--pine);margin-right:6px}
+.pschk span{flex:1}.pschk .btn{min-height:40px;padding:0 14px;font-size:14px;flex:none}
 </style>
 </head>
 <body>
@@ -7330,7 +7331,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const name = (S.mode === 'set' ? (cur() ? cur().date.replace(/-/g, '') + '_' + cur().title : stamp + '_찬양콘티') : (S.song.title || '찬양')).replace(/[\\/:*?"<>|\[\]]/g, '').trim().slice(0, 60) + '_가사.pptx';
     S.busy = true; $('#btn-dl').disabled = true; msg.textContent = 'PPT를 만드는 중…'; msg.className = 'status busy';
     try {
-      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: o.embedFonts !== false, title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section })) })
+      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: false, title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section })) })
         : await SFPPT.toFile(window.PptxGenJS, window.JSZip, { title: D.title }, slides, o, D.fs, 'blob');
       await saveFile(name, blob);
       msg.textContent = '받았습니다. 아이폰에서는 공유 창이 뜨면 "파일에 저장"을 고르세요. 가사는 PowerPoint·Keynote에서 바로 고칠 수 있습니다.'; msg.className = 'status';
@@ -7441,7 +7442,21 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         ${keys.map((k, m) => `<label class="f" for="pt-${n}-${m}">${esc(k)} 가사</label><textarea id="pt-${n}-${m}" rows="${Math.min(8, Math.max(2, (draft.lyrics[k] || '').split('\n').length))}" data-ps="${esc(g.id)}" data-k="${esc(k)}" spellcheck="false" placeholder="가사를 넣어 주세요. 빈 줄은 슬라이드 나눔입니다.">${esc(draft.lyrics[k] || '')}</textarea>`).join('') || '<p class="muted">송폼을 넣으면 구간별 가사 칸이 생깁니다.</p>'}</div>`;
     }).join('');
   }
-  if (S.opts.embedFonts === undefined && /Mac|iPhone|iPad/.test(navigator.userAgent)) S.opts.embedFonts = false;
+  async function fontsZip() { // 파워포인트는 파일 속 글꼴을 거부해서, 교회 PC에 한 번 설치할 글꼴 파일을 따로 준다
+    const st = $('#ps-status'), say = (t, k) => { if (st) { st.textContent = t; st.className = 'status ' + (k || ''); } };
+    say('글꼴 파일을 만드는 중…', 'busy');
+    try {
+      const zip = new window.JSZip(), list = [['UELINSans-ExtraBold', 'UELIN Sans ExtraBold'], ['UELINSans-SemiBold', 'UELIN Sans SemiBold'], ['GowunBatang-Bold', 'Gowun Batang Bold'], ['GowunDodum-Regular', 'Gowun Dodum Regular']];
+      for (const [f, nm] of list) {
+        const b64 = (await (await fetch('congregation/fonts/' + f + '.fntdata.txt')).text()).trim(), bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const raw = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+        const dv = new DataView(raw.buffer), size = dv.getUint32(4, true); zip.file(nm + '.ttf', raw.slice(raw.length - size));
+      }
+      zip.file('설치 방법.txt', '1. 이 압축 파일을 풀어 주세요.\r\n2. 글꼴 파일(.ttf)을 모두 고른 뒤 마우스 오른쪽 → 설치(모든 사용자용으로 설치)를 누르세요.\r\n3. 파워포인트를 다시 열면 가사 PPT가 원래 글꼴로 보입니다.\r\n※ 교회 PC마다 한 번만 하면 됩니다.\r\n');
+      await saveFile('생명의찬양_PPT글꼴.zip', await zip.generateAsync({ type: 'blob' }));
+      say('받았습니다. 압축을 풀고 글꼴 파일을 모두 골라 오른쪽 클릭 → 설치하세요. PC마다 한 번이면 됩니다.');
+    } catch (e) { say(e && e.code === 'declined' ? '저장을 취소했습니다.' : '글꼴 파일을 만들지 못했습니다. 다시 눌러 주세요.', 'warn'); }
+  }
   mcpP.then((m) => { PS.mcp = !!m; if (PS.open) renderPS(true); });
   function renderPS(previewOnly) {
     const el = $('#ps'); if (!PS.open) return; const svc = cur(); if (!svc) return closePS();
@@ -7462,7 +7477,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; return; }
     el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button class="psref" data-act="ps-refresh" aria-label="최신 내용으로 다시 만들기" ${PS.refreshing ? 'disabled' : ''}>${PS.refreshing ? '…' : '↻'}</button><button data-act="ps-close" aria-label="닫기">✕</button></header>
       <div class="psbody"><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' ? 'on' : ''}">주일예배</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
-        <label class="pschk"><input type="checkbox" id="ps-embed" ${o.embedFonts !== false ? 'checked' : ''}><span><b>PPT 파일에 글꼴 함께 넣기</b><small>교회 PC(윈도)용. 맥·아이폰·키노트에서 파일이 안 열리면 끄고 다시 받으세요.</small></span></label>
+        <p class="pschk"><span><b>교회 PC에서 글꼴이 다르게 보이면</b><small>글꼴 파일을 받아 그 PC에 한 번만 설치하세요.</small></span><button class="btn sec" data-act="ps-fonts">글꼴 받기</button></p>
         <div id="ps-prev">${prev}</div><div id="ps-stat">${stat}</div>
         <details class="psd" id="ps-edit" ${PS.edit ? 'open' : ''}><summary>가사·송폼 직접 수정</summary><div id="ps-edit-body">${PS.edit ? psEditHtml() : ''}</div></details>
         ${D.warnings.length ? `<details class="psd"><summary>확인할 것 ${D.warnings.length}개</summary>${D.warnings.map((w) => `<p class="muted" style="margin:8px 0">${esc(w.msg)}</p>`).join('')}</details>` : ''}</div>
@@ -7481,7 +7496,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   document.addEventListener('change', (ev) => { const el = ev.target; if (!el.dataset) return;
     if (el.dataset.pf) { psApply(el.dataset.pf, (e) => { e.form = el.value; }); PS.edit = true; renderPS(); }
     else if (el.id === 'ps-font') { S.opts.cfont = el.value; save(); renderPS(true); }
-    else if (el.id === 'ps-embed') { S.opts.embedFonts = el.checked; save(); } });
+  });
   document.addEventListener('toggle', (ev) => { if (ev.target.id === 'ps-edit') { PS.edit = ev.target.open; if (PS.edit && !$('#ps-edit-body').innerHTML) $('#ps-edit-body').innerHTML = psEditHtml(); } }, true);
   /* ───── 슬라이드 자체 수정: 누른 슬라이드의 구간 가사를 그 자리에서 고친다 ───── */
   const ED = { slide: null };
@@ -7901,6 +7916,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const a = b.dataset.act, i = +b.dataset.i, id = b.dataset.id;
     if (PS.open && (a === 'dl' || a === 'dl-pdf')) setTimeout(() => renderPS(true), 40);
     if (a.indexOf('wb-') === 0) return wbClick(a, b);
+    if (a === 'ps-fonts') return fontsZip();
     if (a === 'ps-refresh') { if (PS.refreshing) return; PS.refreshing = true; renderPS();
       const id = (cur() || {}).id, done = (n) => { PS.refreshing = false; if (id) pickSvc(id); syncSet(); BA.state = {}; renderPS(); toast(n ? '팀원이 고친 내용까지 받아 최신 송폼·가사로 다시 만들었습니다.' : '최신 송폼·가사로 다시 만들었습니다.'); };
       (async () => { let n = 0; try { if (W.timer && W.dirty) { clearTimeout(W.timer); await flushSave(); } if (WEB.on) { const before = JSON.stringify((cur() || {}).data); await Lib.init(); n = before !== JSON.stringify((cur() || {}).data) ? 1 : 0; } else n = await pullFromWeb(); } catch (e) { /* 받지 못해도 지금 내용으로 다시 만든다 */ } done(n); })();
