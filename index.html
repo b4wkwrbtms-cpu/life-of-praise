@@ -485,6 +485,8 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 .missbox p{margin:2px 0;font-size:15px;color:var(--ink)}.missbox em{font-style:normal;font-weight:800;color:#a3261b}
 .missbox span{display:block;margin-top:8px;font-size:13px;color:var(--sub)}
 .psshare{width:100%;margin-bottom:8px}
+.pschk{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;padding:10px 12px;border-radius:var(--r-ctl);background:#f6f8f5;font-size:14px;cursor:pointer}
+.pschk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--pine)}.pschk b{display:block;font-size:14px}.pschk small{display:block;color:var(--sub);font-size:12px}
 </style>
 </head>
 <body>
@@ -5650,7 +5652,7 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
     const bodySize = congregationLyricSize(slides.flatMap((s) => s.kind === "lyrics" ? s.lines ?? [] : []), options.font);
     if (!slides.length) throw new Error("\uB0B4\uBCF4\uB0BC \uC2AC\uB77C\uC774\uB4DC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.");
     const faces = fontSets[options.font ?? "gowun"];
-    const fonts = [faces.title, faces.body];
+    const fonts = options.embedFonts === false ? [] : [faces.title, faces.body];
     const backgrounds = [...new Set(slides.map((s) => background(s, options.template)))];
     const [theme, imageFiles, fontFiles] = await Promise.all([
       loader2("theme.xml"),
@@ -5663,14 +5665,20 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
     const put = (path, value) => {
       parts[path] = strToU8(value);
     };
-    put("[Content_Types].xml", contents(slides.length));
-    put("_rels/.rels", rels([["rId1", "officeDocument", "ppt/presentation.xml"]]));
+    put("[Content_Types].xml", contents(slides.length).replace("</Types>", '<Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/ppt/presProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>'));
+    parts["_rels/.rels"] = strToU8(header + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>');
+    const nowIso = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+    put("docProps/core.xml", header + `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xml(options.title || "회중 가사")}</dc:title><dc:creator>생명의 찬양</dc:creator><cp:lastModifiedBy>생명의 찬양</cp:lastModifiedBy><cp:revision>1</cp:revision><dcterms:created xsi:type="dcterms:W3CDTF">${nowIso}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${nowIso}</dcterms:modified></cp:coreProperties>`);
+    put("docProps/app.xml", header + `<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>Microsoft Office PowerPoint</Application><PresentationFormat>화면 슬라이드 쇼(16:9)</PresentationFormat><Slides>${slides.length}</Slides><AppVersion>16.0000</AppVersion></Properties>`);
+    put("ppt/presProps.xml", header + `<p:presentationPr ${namespaces}/>`);
+    put("ppt/viewProps.xml", header + `<p:viewPr ${namespaces}><p:normalViewPr><p:restoredLeft sz="15620"/><p:restoredTop sz="94660"/></p:normalViewPr><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>`);
+    put("ppt/tableStyles.xml", header + `<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`);
     put("ppt/slideMasters/slideMaster1.xml", header + `<p:sldMaster ${namespaces}><p:cSld><p:spTree>${group}</p:spTree></p:cSld>${colorMap}<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rIdLayout"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>`);
     put("ppt/slideMasters/_rels/slideMaster1.xml.rels", rels([["rIdLayout", "slideLayout", "../slideLayouts/slideLayout1.xml"], ["rIdTheme", "theme", "../theme/theme1.xml"]]));
     put("ppt/slideLayouts/slideLayout1.xml", header + `<p:sldLayout ${namespaces} type="blank" preserve="1"><p:cSld name="\uAC00\uC0AC"><p:spTree>${group}</p:spTree></p:cSld>${inheritColor}</p:sldLayout>`);
     put("ppt/slideLayouts/_rels/slideLayout1.xml.rels", rels([["rIdMaster", "slideMaster", "../slideMasters/slideMaster1.xml"]]));
     put("ppt/theme/theme1.xml", options.font === "uelin" ? themeXml.replaceAll("Gowun Batang", faces.title.name).replaceAll("Gowun Dodum", faces.body.name) : themeXml);
-    const presRels = [["rIdMaster", "slideMaster", "slideMasters/slideMaster1.xml"]];
+    const presRels = [["rIdMaster", "slideMaster", "slideMasters/slideMaster1.xml"], ["rIdPresProps", "presProps", "presProps.xml"], ["rIdViewProps", "viewProps", "viewProps.xml"], ["rIdTheme", "theme", "theme/theme1.xml"], ["rIdTableStyles", "tableStyles", "tableStyles.xml"]];
     const slideIds = [];
     backgrounds.forEach((name, i) => {
       const bytes = imageFiles[i];
@@ -5696,7 +5704,7 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
       return `<p:embeddedFont><p:font typeface="${xml(f.name)}" charset="129"/><p:${f.variant} r:id="${id}"/></p:embeddedFont>`;
     }).join("");
     put("ppt/_rels/presentation.xml.rels", rels(presRels));
-    put("ppt/presentation.xml", header + `<p:presentation ${namespaces} embedTrueTypeFonts="1" saveSubsetFonts="0"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rIdMaster"/></p:sldMasterIdLst><p:sldIdLst>${slideIds.join("")}</p:sldIdLst><p:sldSz cx="9144000" cy="5143500" type="screen16x9"/><p:notesSz cx="6858000" cy="9144000"/><p:embeddedFontLst>${embedded}</p:embeddedFontLst></p:presentation>`);
+    put("ppt/presentation.xml", header + `<p:presentation ${namespaces} ${embedded ? 'embedTrueTypeFonts="1" saveSubsetFonts="0"' : ''}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rIdMaster"/></p:sldMasterIdLst><p:sldIdLst>${slideIds.join("")}</p:sldIdLst><p:sldSz cx="9144000" cy="5143500" type="screen16x9"/><p:notesSz cx="6858000" cy="9144000"/>${embedded ? "<p:embeddedFontLst>" + embedded + "</p:embeddedFontLst>" : ""}</p:presentation>`);
     const file = zipSync(parts, { level: 2 });
     const buffer = new ArrayBuffer(file.byteLength);
     new Uint8Array(buffer).set(file);
@@ -7073,7 +7081,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   const impStatus = (msg, kind) => { ['#imp-status', '#me-status'].forEach((q) => { const el = $(q); if (el) { el.textContent = msg; el.className = 'status ' + (kind || ''); } }); };
   async function saveFile(name, data) {
     const dl = await downloadsP;
-    if (dl) return dl.save({ filename: name, data });
+    if (dl) return dl.save({ filename: name, data: data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : data });
     const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
   async function exportLib() {
@@ -7320,7 +7328,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const name = (S.mode === 'set' ? (cur() ? cur().date.replace(/-/g, '') + '_' + cur().title : stamp + '_찬양콘티') : (S.song.title || '찬양')).replace(/[\\/:*?"<>|\[\]]/g, '').trim().slice(0, 60) + '_가사.pptx';
     S.busy = true; $('#btn-dl').disabled = true; msg.textContent = 'PPT를 만드는 중…'; msg.className = 'status busy';
     try {
-      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section })) })
+      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: o.embedFonts !== false, title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section })) })
         : await SFPPT.toFile(window.PptxGenJS, window.JSZip, { title: D.title }, slides, o, D.fs, 'blob');
       await saveFile(name, blob);
       msg.textContent = '받았습니다. 아이폰에서는 공유 창이 뜨면 "파일에 저장"을 고르세요. 가사는 PowerPoint·Keynote에서 바로 고칠 수 있습니다.'; msg.className = 'status';
@@ -7430,6 +7438,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         ${keys.map((k, m) => `<label class="f" for="pt-${n}-${m}">${esc(k)} 가사</label><textarea id="pt-${n}-${m}" rows="${Math.min(8, Math.max(2, (draft.lyrics[k] || '').split('\n').length))}" data-ps="${esc(g.id)}" data-k="${esc(k)}" spellcheck="false" placeholder="가사를 넣어 주세요. 빈 줄은 슬라이드 나눔입니다.">${esc(draft.lyrics[k] || '')}</textarea>`).join('') || '<p class="muted">송폼을 넣으면 구간별 가사 칸이 생깁니다.</p>'}</div>`;
     }).join('');
   }
+  if (S.opts.embedFonts === undefined && /Mac|iPhone|iPad/.test(navigator.userAgent)) S.opts.embedFonts = false;
   mcpP.then((m) => { PS.mcp = !!m; if (PS.open) renderPS(true); });
   function renderPS(previewOnly) {
     const el = $('#ps'); if (!PS.open) return; const svc = cur(); if (!svc) return closePS();
@@ -7450,6 +7459,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; return; }
     el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button data-act="ps-close" aria-label="닫기">✕</button></header>
       <div class="psbody"><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' ? 'on' : ''}">주일예배</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
+        <label class="pschk"><input type="checkbox" id="ps-embed" ${o.embedFonts !== false ? 'checked' : ''}><span><b>PPT 파일에 글꼴 함께 넣기</b><small>교회 PC(윈도)용. 맥·아이폰·키노트에서 파일이 안 열리면 끄고 다시 받으세요.</small></span></label>
         <div id="ps-prev">${prev}</div><div id="ps-stat">${stat}</div>
         <details class="psd" id="ps-edit" ${PS.edit ? 'open' : ''}><summary>가사·송폼 직접 수정</summary><div id="ps-edit-body">${PS.edit ? psEditHtml() : ''}</div></details>
         ${D.warnings.length ? `<details class="psd"><summary>확인할 것 ${D.warnings.length}개</summary>${D.warnings.map((w) => `<p class="muted" style="margin:8px 0">${esc(w.msg)}</p>`).join('')}</details>` : ''}</div>
@@ -7467,7 +7477,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     renderPS(true); });
   document.addEventListener('change', (ev) => { const el = ev.target; if (!el.dataset) return;
     if (el.dataset.pf) { psApply(el.dataset.pf, (e) => { e.form = el.value; }); PS.edit = true; renderPS(); }
-    else if (el.id === 'ps-font') { S.opts.cfont = el.value; save(); renderPS(true); } });
+    else if (el.id === 'ps-font') { S.opts.cfont = el.value; save(); renderPS(true); }
+    else if (el.id === 'ps-embed') { S.opts.embedFonts = el.checked; save(); } });
   document.addEventListener('toggle', (ev) => { if (ev.target.id === 'ps-edit') { PS.edit = ev.target.open; if (PS.edit && !$('#ps-edit-body').innerHTML) $('#ps-edit-body').innerHTML = psEditHtml(); } }, true);
   /* ───── 슬라이드 자체 수정: 누른 슬라이드의 구간 가사를 그 자리에서 고친다 ───── */
   const ED = { slide: null };
