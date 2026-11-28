@@ -489,6 +489,51 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 .psfont{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:0 0 14px;padding:12px 12px 12px 16px;border:1px solid var(--hair);border-radius:var(--r-ctl);background:#f6f8f5}
 .psfont b{display:block;font-size:14px;color:var(--ink)}.psfont small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--sub);word-break:keep-all}
 .psfont button{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--hair);background:var(--card);color:var(--pine);font-weight:700;font-size:14px;white-space:nowrap}
+
+/* ── PPT 꾸미기 ── */
+.cp-projector.cp-hidden{filter:grayscale(.8) brightness(.55)}
+.cp-hide-tag{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font:700 2.6cqw/1.4 inherit;font-style:normal;background:#000a;color:#fff;padding:.4em 1em;border-radius:99px;white-space:nowrap}
+.psstrip{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.psstrip button{flex:0 0 96px;position:relative;padding:0;border:2px solid transparent;border-radius:9px;overflow:hidden;background:none;scroll-snap-align:center;cursor:pointer}
+.psstrip button .cp-projector{border-radius:6px;pointer-events:none}
+.psstrip button .cp-hide-tag{display:none}
+.psstrip button.on{border-color:var(--pine)}
+.psstrip button.off{opacity:.45}
+.psstrip button.ph .cp-projector{outline:1.5px dashed #c48748;outline-offset:-2px}
+.psstrip button.add::after{content:"+";position:absolute;top:3px;right:4px;width:16px;height:16px;border-radius:50%;background:#c48748;color:#fff;font:700 12px/16px sans-serif}
+.psstrip i{position:absolute;left:4px;bottom:3px;font:700 10px/1 sans-serif;font-style:normal;color:#fff;background:#0009;padding:2px 4px;border-radius:4px}
+.pstools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.pstools button,.dcrow button{min-height:38px;padding:0 13px;border-radius:11px;border:1px solid var(--hair);background:var(--card);color:var(--ink);font-weight:600;font-size:13.5px}
+.pstools button:first-child{color:var(--pine)}
+.psdeco{margin:0 0 14px}
+.psdeco summary{justify-content:space-between;padding:6px 0}.dsum{display:block;min-width:0}.dsum b{display:block;font-size:16px}.dsum small{display:block;font-weight:500;font-size:12.5px;line-height:1.4;color:var(--sub);margin-top:2px;word-break:keep-all}
+.psdeco .lab{display:block;margin:12px 0 6px}
+.dseg{display:flex;flex-wrap:wrap;gap:6px;background:none;padding:0}
+.dseg button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--hair);background:var(--card);font-size:13.5px;font-weight:600;color:var(--ink)}
+.dseg button.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.dcrow{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.dcrow .del{color:#b3261e;border-color:#e8c4c0}
+.bgsw{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.bgsw button,.bgcustom{position:relative;aspect-ratio:16/9;border-radius:10px;border:1px solid var(--hair);background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center;padding:0 0 4px;cursor:pointer;overflow:hidden}
+.bgsw span{font:600 11px/1.2 sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.bgcustom{background:conic-gradient(#e66,#ec6,#6c8,#6ae,#a6e,#e66)}
+.bgcustom input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.bgfile{display:flex;align-items:center;justify-content:center;cursor:pointer}
+/* 미리보기 전환 흉내 */
+.psprev .tr-fade .cp-projector,.psprev .tr-dissolve .cp-projector{animation:dcFade var(--dcs) ease both}
+.psprev .tr-black .cp-projector{animation:dcBlack calc(var(--dcs)*1.6) ease both}
+.psprev .tr-push .cp-projector{animation:dcPush var(--dcs) cubic-bezier(.2,.7,.2,1) both}
+.psprev .tr-wipe .cp-projector{animation:dcWipe var(--dcs) ease both}
+.psprev .tr-zoom .cp-projector{animation:dcZoom var(--dcs) ease both}
+.psprev .an-fade .cp-projector>span{animation:dcFade .7s ease both;animation-delay:var(--dcs)}
+.psprev .sp-med{--dcs:.5s}.psprev .sp-fast{--dcs:.3s}.psprev .sp-slow{--dcs:.9s}
+@keyframes dcFade{from{opacity:0}to{opacity:1}}
+@keyframes dcBlack{0%{filter:brightness(0)}100%{filter:brightness(1)}}
+@keyframes dcPush{from{transform:translateY(100%)}to{transform:none}}
+@keyframes dcWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes dcZoom{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.psprev [class*=tr-] .cp-projector,.psprev .an-fade .cp-projector>span{animation:none}}
+.sebody .lab{display:block;margin:14px 0 6px}.sebody .lab:first-child{margin-top:4px}
 </style>
 </head>
 <body>
@@ -5631,9 +5676,29 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
         lines: [options.date.trim()]
       });
     }
-    return header + `<p:sld ${namespaces}><p:cSld><p:bg><p:bgPr><a:blipFill><a:blip r:embed="rIdBackground"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg><p:spTree>${group}${boxes.map(textBox).join("")}</p:spTree></p:cSld>${inheritColor}</p:sld>`;
+    const fill = slide.bg && slide.bg.color ? `<a:solidFill><a:srgbClr val="${xml(slide.bg.color)}"/></a:solidFill>` : `<a:blipFill><a:blip r:embed="rIdBackground"/><a:stretch><a:fillRect/></a:stretch></a:blipFill>`;
+    return header + `<p:sld ${namespaces}><p:cSld><p:bg><p:bgPr>${fill}<a:effectLst/></p:bgPr></p:bg><p:spTree>${group}${boxes.map(textBox).join("")}</p:spTree></p:cSld>${inheritColor}${transitionXml(options.transition)}${options.textAnim === "fade" ? timingXml(boxes.map((b) => b.id)) : ""}</p:sld>`;
+  }
+  // 슬라이드 전환 효과 (PowerPoint 기본 문법만 쓴다)
+  function transitionXml(t) {
+    if (!t || !t.type || t.type === "none") return "";
+    const spd = t.speed === "fast" || t.speed === "slow" ? t.speed : "med";
+    const body = { fade: "<p:fade/>", black: '<p:fade thruBlk="1"/>', push: '<p:push dir="u"/>', wipe: '<p:wipe dir="r"/>', zoom: '<p:zoom dir="in"/>', dissolve: "<p:dissolve/>" }[t.type];
+    return body ? `<p:transition spd="${spd}">${body}</p:transition>` : "";
+  }
+  // 글자 서서히 나타나기: 슬라이드가 뜨면 저절로(이전 효과 다음) 모든 글 상자가 함께 나타난다
+  function timingXml(ids) {
+    if (!ids.length) return "";
+    let n = 4;
+    const effects = ids.map((spid, i) => {
+      const a = ++n, b = ++n, c = ++n;
+      return `<p:par><p:cTn id="${a}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="${i ? "withEffect" : "afterEffect"}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${b}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${c}" dur="700"/><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>`;
+    }).join("");
+    return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst><p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${effects}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${ids.map((id) => `<p:bldP spid="${id}" grpId="0"/>`).join("")}</p:bldLst></p:timing>`;
   }
   function background(slide, template) {
+    if (slide.bg && slide.bg.img) return slide.bg.name;
+    if (slide.bg && slide.bg.color) return null;
     if (slide.kind === "cover") return template === "friday" ? "section.png" : "cover.png";
     return slide.kind === "song" ? "section.png" : "lyrics.png";
   }
@@ -5655,10 +5720,12 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
     if (!slides.length) throw new Error("\uB0B4\uBCF4\uB0BC \uC2AC\uB77C\uC774\uB4DC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.");
     const faces = fontSets[options.font ?? "gowun"];
     const fonts = options.embedFonts === false ? [] : [faces.title, faces.body];
-    const backgrounds = [...new Set(slides.map((s) => background(s, options.template)))];
+    const backgrounds = [...new Set(slides.map((s) => background(s, options.template)).filter(Boolean))];
+    const custom = {};
+    slides.forEach((s) => { if (s.bg && s.bg.img) custom[s.bg.name] = s.bg.img; });
     const [theme, imageFiles, fontFiles] = await Promise.all([
       loader2("theme.xml"),
-      Promise.all(backgrounds.map((name) => loader2(name))),
+      Promise.all(backgrounds.map((name) => custom[name] || loader2(name))),
       Promise.all(fonts.map((f) => loader2(`fonts/${f.file}.fntdata.gz`)))
     ]);
     const themeXml = strFromU8(theme);
@@ -5684,7 +5751,8 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
     const slideIds = [];
     backgrounds.forEach((name, i) => {
       const bytes = imageFiles[i];
-      if (bytes[0] !== 137 || bytes[1] !== 80 || bytes[2] !== 78 || bytes[3] !== 71)
+      const jpg = bytes[0] === 255 && bytes[1] === 216;
+      if (!jpg && (bytes[0] !== 137 || bytes[1] !== 80 || bytes[2] !== 78 || bytes[3] !== 71))
         throw new Error("\uC608\uBC30 \uBC30\uACBD\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.");
       parts["ppt/media/" + name] = [bytes, { level: 0 }];
     });
@@ -5693,10 +5761,10 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
       presRels.push(["rIdSlide" + id, "slide", `slides/slide${id}.xml`]);
       slideIds.push(`<p:sldId id="${index + 256}" r:id="rIdSlide${id}"/>`);
       put(`ppt/slides/slide${id}.xml`, slideXml(slide, options, bodySize));
+      const bgName = background(slide, options.template);
       put(`ppt/slides/_rels/slide${id}.xml.rels`, rels([
-        ["rIdLayout", "slideLayout", "../slideLayouts/slideLayout1.xml"],
-        ["rIdBackground", "image", "../media/" + background(slide, options.template)]
-      ]));
+        ["rIdLayout", "slideLayout", "../slideLayouts/slideLayout1.xml"]
+      ].concat(bgName ? [["rIdBackground", "image", "../media/" + bgName]] : [])));
     });
     const embedded = fonts.map((f, i) => {
       const id = "rIdFont" + (i + 1);
@@ -7235,19 +7303,51 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       r.issues.forEach((v, k) => { const text = draft.lyrics[k] || ''; if (v.kind === 'missing' || !text.trim()) hole[k] = true; else { extra[k] = LOP.paginateCongregationLines([text]); warnings.push({ level: 'yellow', msg: tag + k + ' 가사: ' + LOP.congregationLyricIssueLabel(v) + ' (슬라이드를 눌러 고칠 수 있습니다)', sectionId: null }); } });
       r.order.forEach((k, n) => { if (r.order.indexOf(k) === n && !LOP.isInstrumentalSection(k) && !r.sectionPages.has(k) && !extra[k]) hole[k] = true; });
       const idOf = (k) => { const s = it.song.sections.find((x) => x.label === k || x.label === k.replace(/\d+$/, '')); return s ? s.id : null; };
-      const mine = [], shown = {};
+      const mine = [], shown = {}, cnt = {};
       r.order.forEach((k) => {
-        const pages = r.sectionPages.get(k) || extra[k];
-        if (pages) pages.forEach((lines) => mine.push({ kind: 'lyrics', lines, section: k, songId: it.song.id }));
-        else if (hole[k] && !shown[k]) { shown[k] = true; mine.push({ kind: 'lyrics', lines: ['(' + k + ' 가사 없음)', '눌러서 넣기'], section: k, songId: it.song.id, placeholder: true }); }
+        const pages = r.sectionPages.get(k) || extra[k], oc = (cnt[k] = (cnt[k] || 0) + 1);
+        if (pages) pages.forEach((lines, pi) => mine.push({ kind: 'lyrics', lines, section: k, songId: it.song.id, key: it.song.id + '|' + k + '|' + oc + '|' + pi }));
+        else if (hole[k] && !shown[k]) { shown[k] = true; mine.push({ kind: 'lyrics', lines: ['(' + k + ' 가사 없음)', '눌러서 넣기'], section: k, songId: it.song.id, placeholder: true, key: it.song.id + '|' + k + '|ph' }); }
       });
-      if (mine.some((s) => !s.placeholder) && (it.song.title || '').trim()) mine.unshift({ kind: 'song', title: it.song.title.trim(), songId: it.song.id });
+      if (mine.some((s) => !s.placeholder) && (it.song.title || '').trim()) mine.unshift({ kind: 'song', title: it.song.title.trim(), songId: it.song.id, key: it.song.id + '|t' });
       const holes = Object.keys(hole).length; if (holes) warnings.push({ level: 'yellow', msg: tag + Object.keys(hole).join(', ') + ' 가사가 비어 있습니다. 점선 슬라이드를 눌러 넣거나 그대로 두면 그 부분은 빠집니다.', sectionId: null });
       slides = slides.concat(mine.map((s) => Object.assign({ sectionId: it.cur && s.section ? idOf(s.section) : null, item: it }, s)));
     });
-    const lines = []; slides.forEach((s) => { if (s.kind === 'lyrics' && !s.placeholder) (s.lines || []).forEach((l) => lines.push(l)); });
-    return { all: slides, slides: slides.filter((s) => !s.placeholder), warnings, fs: LOP.congregationLyricSize(lines, S.opts.cfont), lop: true, title: svc ? svc.data.title : '찬양' };
+    if (slides[0] && slides[0].kind === 'cover') slides[0].key = 'cover';
+    if (whole && svc) slides = applyDeco(slides, svc.data.deco || {});
+    const lines = []; slides.forEach((s) => { if (s.kind === 'lyrics' && !s.placeholder && !s.hidden) (s.lines || []).forEach((l) => lines.push(l)); });
+    return { all: slides, slides: slides.filter((s) => !s.placeholder && !s.hidden), warnings, fs: LOP.congregationLyricSize(lines, S.opts.cfont), lop: true, title: svc ? svc.data.title : '찬양' };
   }
+  /* ───── PPT 꾸미기: 숨기기 · 페이지 추가 · 배경 · 전환 효과 (예배 자료 data.deco에 함께 저장해 팀이 같이 본다) ───── */
+  const DECO_TR = [['none', '없음'], ['fade', '페이드'], ['black', '검은 화면 거쳐'], ['dissolve', '디졸브'], ['push', '밀어 올리기'], ['wipe', '닦아내기'], ['zoom', '확대']];
+  const DECO_SW = [['#0e1626', '밤하늘'], ['#000000', '검정'], ['#1d2b4a', '남색'], ['#13281f', '숲'], ['#2c1a33', '보라'], ['#33221a', '갈색'], ['#3a1418', '와인'], ['#25282d', '먹색']];
+  function applyDeco(slides, deco) {
+    const out = slides.slice(), ex = (deco.extra || []).slice(), hide = deco.hide || {};
+    const pageOf = (x) => {
+      if (x.style === 'blank') return [{ kind: 'song', title: '', blank: true }];
+      if (x.style === 'title') return [{ kind: 'song', title: (x.title || '').trim() || '제목', subtitle: (x.text || '').trim().split('\n')[0] || '' }];
+      const pages = (x.text || '').trim() ? LOP.paginateCongregationLines([x.text.trim()]) : [['(글을 넣어 주세요)']];
+      return pages.map((lines) => ({ kind: 'lyrics', lines, section: '추가 페이지' }));
+    };
+    for (let guard = 0; ex.length && guard < 50; guard++) { // 앞 페이지(기준)가 있는 것부터 끼워 넣는다
+      let moved = false;
+      for (let n = 0; n < ex.length; n++) {
+        const x = ex[n], at = x.after === 'start' ? -1 : out.findIndex((y) => y.key === x.after || y.xkey === x.after);
+        if (at < -1 || (at === -1 && x.after !== 'start')) continue;
+        let j = at + 1; while (j < out.length && out[j].xid === x.id) j++;
+        out.splice(j, 0, ...pageOf(x).map((pg, pi) => Object.assign(pg, { xid: x.id, key: 'x:' + x.id + (pi ? ':' + pi : ''), xkey: 'x:' + x.id })));
+        ex.splice(n, 1); n--; moved = true;
+      }
+      if (!moved) { ex.forEach((x) => out.push(...pageOf(x).map((pg, pi) => Object.assign(pg, { xid: x.id, key: 'x:' + x.id + (pi ? ':' + pi : ''), xkey: 'x:' + x.id })))); break; }
+    }
+    return out.map((sl) => {
+      const k = sl.xkey || sl.key, b = (deco.bg || {})[k] || (sl.songId && (deco.bg || {})['song:' + sl.songId]) || (deco.bg || {}).all || (sl.blank ? { t: 'c', c: '#000000' } : null);
+      if (b) sl.bg = b.t === 'i' && (deco.img || {})[b.id] ? { t: 'i', id: b.id, src: deco.img[b.id] } : b.t === 'c' ? { t: 'c', c: b.c } : null;
+      if (hide[k]) sl.hidden = true;
+      return sl;
+    });
+  }
+  const bgCss = (s) => s.bg ? (s.bg.t === 'c' ? `background:${s.bg.c};` : `background-image:url(${s.bg.src});`) : '';
   function lopSlideHtml(s, D) {
     const o = S.opts, svc = cur(), cover = s.kind === 'cover', heading = cover || s.kind === 'song';
     const bg = cover && o.tpl === 'sunday' ? 'cover' : heading ? 'section' : 'lyrics';
@@ -7256,7 +7356,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       const L = LOP.congregationHeadingLayout(s.title || '', cover ? 52 : 50, 9.04, 1.4), sub = s.subtitle && s.subtitle !== s.title ? LOP.congregationHeadingLayout(s.subtitle, 22, 9, .68) : null;
       inner = (cover ? `<span class="cp-slide-church">${esc(CHURCH)}</span>` : '') + `<span class="cp-slide-heading" style="font-size:${L.size / 7.2}cqw">${L.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>` + (sub ? `<span class="cp-slide-subtitle" style="font-size:${sub.size / 7.2}cqw">${sub.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>` : '') + (cover ? `<span class="cp-slide-date">${esc(svc ? svc.data.date : '')}</span>` : '');
     } else if (s.kind === 'lyrics') inner = `<span class="cp-slide-lines">${(s.lines || []).map((l) => `<span>${esc(l)}</span>`).join('')}</span>`;
-    return `<div class="cp-projector cp-font-${o.cfont} cp-style-${o.tpl} ${cover ? 'cp-cover' : s.kind === 'song' ? 'cp-song' : ''}" style="background-image:url(congregation/${bg}.png);--cp-lyric-size:${D.fs / 7.2}cqw">${inner}</div>`;
+    return `<div class="cp-projector cp-font-${o.cfont} cp-style-${o.tpl} ${cover ? 'cp-cover' : s.kind === 'song' ? 'cp-song' : ''}${s.hidden ? ' cp-hidden' : ''}" style="background-image:url(congregation/${bg}.png);${bgCss(s)}--cp-lyric-size:${D.fs / 7.2}cqw">${inner}${s.hidden ? '<em class="cp-hide-tag">숨김 · PPT에 안 들어감</em>' : ''}</div>`;
   }
   function renderSlides() {
     // 예배에 곡이 있으면 언제나 예배 전체를 보여 준다. 한 곡만 보는 것은 가사 화면에서 일부러 넘어왔을 때뿐이다
@@ -7331,7 +7431,9 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const name = (S.mode === 'set' ? (cur() ? cur().date.replace(/-/g, '') + '_' + cur().title : stamp + '_찬양콘티') : (S.song.title || '찬양')).replace(/[\\/:*?"<>|\[\]]/g, '').trim().slice(0, 60) + '_가사.pptx';
     S.busy = true; $('#btn-dl').disabled = true; msg.textContent = 'PPT를 만드는 중…'; msg.className = 'status busy';
     try {
-      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: false, title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section })) })
+      const deco = (cur() && S.mode === 'set' && cur().data.deco) || {}, bin = {};
+      const bgOut = (s) => { if (!s.bg) return undefined; if (s.bg.t === 'c') return { color: s.bg.c.replace('#', '').toUpperCase() }; if (!bin[s.bg.id]) bin[s.bg.id] = Uint8Array.from(atob(s.bg.src.split(',')[1]), (c) => c.charCodeAt(0)); return { img: bin[s.bg.id], name: 'bg_' + s.bg.id.replace(/[^\w]/g, '') + '.jpg' }; };
+      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: false, transition: { type: deco.tr || 'none', speed: deco.sp || 'med' }, textAnim: deco.an || 'none', title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section, bg: bgOut(s) })) })
         : await SFPPT.toFile(window.PptxGenJS, window.JSZip, { title: D.title }, slides, o, D.fs, 'blob');
       await saveFile(name, blob);
       msg.textContent = '받았습니다. 아이폰에서는 공유 창이 뜨면 "파일에 저장"을 고르세요. 가사는 PowerPoint·Keynote에서 바로 고칠 수 있습니다.'; msg.className = 'status';
@@ -7463,8 +7565,9 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     S.mode = 'set'; const o = S.opts, D = deck(), view = D.all || D.slides, lop = !!D.lop; PS.i = Math.max(0, Math.min(PS.i, view.length - 1));
     const targets = batchTargets(), noScore = svc.data.songs.filter((g) => !songHasLyrics(g) && !(g.pages || []).length), tracked = svc.data.songs.filter((g) => BA.state[g.id]), s = view[PS.i], real = D.slides.length, hasLyr = D.slides.some((x) => x.kind === 'lyrics' || x.kind === 'lyric');
     const label = (v) => { v = String(v); return v === 'wait' ? '기다리는 중' : v.indexOf('read') === 0 ? '읽는 중…' : v === 'done' ? '읽음' : v === 'empty' ? '가사를 찾지 못했습니다' : v === 'stop' ? '멈춤' : v.indexOf('fail:') === 0 ? v.slice(5) : v.indexOf('part:') === 0 ? '읽었지만 ' + v.slice(5) + ' 가사를 찾지 못했습니다' : ''; };
-    const prev = `<div class="psprev">${s && lop ? `<div ${Lib.ro ? '' : `data-act="sl-edit" data-i="${PS.i}" role="button" tabindex="0" aria-label="이 슬라이드 고치기"`} class="${s.placeholder ? 'ph' : ''}">${lopSlideHtml(s, D)}</div>` : `<p class="psempty">${BA.run ? 'AI가 악보를 읽는 중입니다. 읽은 곡부터 여기에 보입니다.' : '가사가 준비된 곡부터 미리 볼 수 있습니다.'}</p>`}
-      <div class="psnav"><b>${hasLyr ? '슬라이드 ' + (PS.i + 1) + ' / ' + view.length + '장' : '슬라이드 0장'}</b>${s && lop ? `<span>${esc(s.kind === 'cover' ? '예배 표지' : s.kind === 'song' ? '곡 제목' : (s.item && s.item.song.title ? s.item.song.title + ' · ' : '') + s.section)}</span>` : ''}<button data-act="ps-go" data-d="-1" ${PS.i > 0 ? '' : 'disabled'} aria-label="이전 슬라이드">‹</button><button data-act="ps-go" data-d="1" ${PS.i < view.length - 1 ? '' : 'disabled'} aria-label="다음 슬라이드">›</button></div></div>${s && lop && !Lib.ro ? '<p class="muted pstip">슬라이드를 누르면 그 자리에서 고칠 수 있습니다.</p>' : ''}`;
+    const dco = svc.data.deco || {}, anim = PS.anim ? ` tr-${dco.tr || 'none'} sp-${dco.sp || 'med'}${dco.an === 'fade' ? ' an-fade' : ''}` : ''; PS.anim = 0;
+    const prev = `<div class="psprev">${s && lop ? `<div ${Lib.ro ? '' : `data-act="sl-edit" data-i="${PS.i}" role="button" tabindex="0" aria-label="이 슬라이드 고치기"`} class="${s.placeholder ? 'ph' : ''}${anim}">${lopSlideHtml(s, D)}</div>` : `<p class="psempty">${BA.run ? 'AI가 악보를 읽는 중입니다. 읽은 곡부터 여기에 보입니다.' : '가사가 준비된 곡부터 미리 볼 수 있습니다.'}</p>`}
+      <div class="psnav"><b>${hasLyr ? '슬라이드 ' + (PS.i + 1) + ' / ' + view.length + '장' : '슬라이드 0장'}</b>${s && lop ? `<span>${esc(s.xid ? '추가 페이지' : s.kind === 'cover' ? '예배 표지' : s.kind === 'song' ? '곡 제목' : (s.item && s.item.song.title ? s.item.song.title + ' · ' : '') + s.section)}</span>` : ''}<button data-act="ps-go" data-d="-1" ${PS.i > 0 ? '' : 'disabled'} aria-label="이전 슬라이드">‹</button><button data-act="ps-go" data-d="1" ${PS.i < view.length - 1 ? '' : 'disabled'} aria-label="다음 슬라이드">›</button></div></div>${s && lop ? psTools(s, view, D) : ''}`;
     const rows = svc.data.songs.map((g) => { const v = String(BA.state[g.id] || ''), has = songHasLyrics(g), miss = songMissing(g), txt = label(v) || (miss.length ? miss.join('·') + ' 가사 빠짐' : has ? (g.aiRead ? 'AI가 읽음 · 확인 필요' : '가사 준비됨') : (g.pages || []).length ? '가사 대기' : '악보 없음'); return `<div class="brow ${v.indexOf('fail') === 0 || v === 'empty' || miss.length ? 'bad' : v.indexOf('read') === 0 ? 'on' : has ? 'ok' : ''}"><b>${esc(g.title || '제목 없음')}</b><span data-b="${esc(g.id)}">${esc(txt)}</span></div>`; }).join('');
     const missAll = svc.data.songs.map((g) => ({ g, m: songMissing(g) })).filter((x) => x.m.length), aiOK = !WEB.on;
     const missBox = missAll.length && !BA.run ? `<div class="missbox"><b>송폼에는 있는데 가사가 없는 절</b>${missAll.map((x) => `<p>${esc(x.g.title || '제목 없음')} — <em>${x.m.join(', ')}</em></p>`).join('')}<span>${aiOK ? '아래 「AI로 가사 읽기」를 누르면 빠진 절만 악보에서 다시 읽어 채웁니다. 직접 넣으려면 점선 슬라이드를 누르세요.' : '이 절들은 PPT에서 빠집니다. 미리보기의 점선 슬라이드(「${missAll[0].m[0]} 가사 없음」)를 눌러 가사를 넣으면 그대로 PPT에 들어갑니다.'}</span></div>` : '';
@@ -7474,14 +7577,80 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const foot = `<p id="ps-status" class="status" role="status">${esc($('#dl-status').textContent || '')}</p><p class="pscount">${targets.length ? '가사 대기 ' + targets.length + '곡 · ' : ''}슬라이드 ${real}장${D.warnings.length ? ' · 확인할 것 ' + D.warnings.length + '개' : ''}</p>
       ${!WEB.on && !Lib.ro ? `<button class="btn ${isSynced(svc) ? 'done' : ''} psshare" data-act="web-share" ${PS.sharing ? 'disabled' : ''}>${PS.sharing ? esc(PS.sharing) : isSynced(svc) ? '✓ 웹앱에 공유됨 · 다시 보내기' : '확인 끝 · 웹앱으로 공유하기'}</button>` : ''}
       <div class="psbtns"><button class="btn sec" data-act="dl-pdf" ${hasLyr && !S.busy ? '' : 'disabled'}>PDF 받기</button><button class="btn ${!WEB.on ? 'sec' : ''}" data-act="dl" ${hasLyr && !S.busy ? '' : 'disabled'}>PPTX 받기</button></div>`;
-    if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; return; }
+    if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; if ($('#ps-deco')) $('#ps-deco').innerHTML = decoCard(); stripScroll(); return; }
     el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button class="psref" data-act="ps-refresh" aria-label="최신 내용으로 다시 만들기" ${PS.refreshing ? 'disabled' : ''}>${PS.refreshing ? '…' : '↻'}</button><button data-act="ps-close" aria-label="닫기">✕</button></header>
       <div class="psbody"><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' ? 'on' : ''}">주일예배</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
         <div class="psfont"><div><b>교회 PC 글꼴</b><small>PPT 글꼴이 다르게 보이면 받아서 그 PC에 한 번만 설치하세요.</small></div><button data-act="ps-fonts">글꼴 받기</button></div>
-        <div id="ps-prev">${prev}</div><div id="ps-stat">${stat}</div>
+        <div id="ps-prev">${prev}</div>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<div id="ps-stat">${stat}</div>
         <details class="psd" id="ps-edit" ${PS.edit ? 'open' : ''}><summary>가사·송폼 직접 수정</summary><div id="ps-edit-body">${PS.edit ? psEditHtml() : ''}</div></details>
         ${D.warnings.length ? `<details class="psd"><summary>확인할 것 ${D.warnings.length}개</summary>${D.warnings.map((w) => `<p class="muted" style="margin:8px 0">${esc(w.msg)}</p>`).join('')}</details>` : ''}</div>
       <footer id="ps-foot">${foot}</footer></div>`;
+    stripScroll();
+  }
+  /* 미리보기 아래: 슬라이드 띠(전체 훑기) + 지금 슬라이드에 하는 일 */
+  function psTools(s, view, D) {
+    const strip = `<div class="psstrip" role="list" aria-label="모든 슬라이드">${view.map((x, i) => `<button role="listitem" data-act="ps-jump" data-i="${i}" class="${i === PS.i ? 'on' : ''}${x.hidden ? ' off' : ''}${x.placeholder ? ' ph' : ''}${x.xid ? ' add' : ''}" aria-label="${i + 1}번 슬라이드${x.hidden ? ' (숨김)' : ''}">${lopSlideHtml(x, D)}<i>${i + 1}</i></button>`).join('')}</div>`;
+    if (Lib.ro) return strip;
+    const k = s.xkey || s.key, can = !s.placeholder && k;
+    return strip + `<div class="pstools">${can ? `<button data-act="dc-hide">${s.hidden ? '다시 보이기' : '이 장 숨기기'}</button>` : ''}${k ? '<button data-act="dc-bg">배경</button>' : ''}${k ? '<button data-act="dc-add">뒤에 페이지 추가</button>' : ''}${s.xid ? '<button data-act="sl-edit" data-i="' + PS.i + '">페이지 고치기</button>' : '<button data-act="sl-edit" data-i="' + PS.i + '">' + (s.kind === 'lyrics' ? '가사 고치기' : '글 고치기') + '</button>'}</div>`;
+  }
+  function stripScroll() { const st = $('#ps .psstrip'), on = st && st.querySelector('.on'); if (on) st.scrollLeft = on.offsetLeft - st.clientWidth / 2 + on.offsetWidth / 2; }
+  function decoCard() {
+    const svc = cur(), d = (svc && svc.data.deco) || {}, hid = Object.keys(d.hide || {}).length, bgs = Object.keys(d.bg || {}).length;
+    const seg2 = (key, list, v) => `<div class="seg dseg">${list.map(([val, t]) => `<button data-act="dc-set" data-k="${key}" data-v="${val}" class="${(v || list[0][0]) === val ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    return `<details class="psd psdeco" ${PS.deco ? 'open' : ''}><summary><span class="dsum"><b>슬라이드 꾸미기</b><small>${[d.tr && d.tr !== 'none' ? '전환 ' + DECO_TR.find((x) => x[0] === d.tr)[1] : '', d.an === 'fade' ? '글자 효과' : '', bgs ? '배경 ' + bgs + '곳' : '', hid ? '숨김 ' + hid + '장' : '', (d.extra || []).length ? '추가 ' + d.extra.length + '장' : ''].filter(Boolean).join(' · ') || '전환 효과 · 배경 · 글자 효과'}</small></span></summary>
+      <span class="lab">슬라이드 넘어갈 때</span>${seg2('tr', DECO_TR, d.tr)}
+      <span class="lab">넘어가는 속도</span>${seg2('sp', [['med', '보통'], ['fast', '빠르게'], ['slow', '천천히']], d.sp)}
+      <span class="lab">글자 나타나기</span>${seg2('an', [['none', '바로 보이기'], ['fade', '서서히 나타나기']], d.an)}
+      <div class="dcrow"><button data-act="dc-bg" data-all="1">모든 슬라이드 배경 바꾸기</button>${bgs ? '<button data-act="dc-bgreset">배경 모두 기본으로</button>' : ''}${hid ? `<button data-act="dc-unhide">숨긴 ${hid}장 모두 보이기</button>` : ''}</div>
+      <p class="muted">전환 효과와 글자 효과는 받은 PPTX를 PowerPoint로 틀 때 그대로 나옵니다. 미리보기에서도 ‹ › 로 넘기면 비슷하게 보입니다.</p></details>`;
+  }
+  function decoSet(fn, msg) { // 꾸미기를 바꾸고 미리보기를 다시 그린 뒤 잠시 뒤 저장한다
+    const svc = cur(); if (!svc || Lib.ro) return; const d = svc.data.deco = svc.data.deco || {}; fn(d);
+    const used = new Set(Object.values(d.bg || {}).filter((b) => b.t === 'i').map((b) => b.id)); Object.keys(d.img || {}).forEach((id) => { if (!used.has(id)) delete d.img[id]; });
+    ['hide', 'bg', 'img'].forEach((k) => { if (d[k] && !Object.keys(d[k]).length) delete d[k]; }); if (d.extra && !d.extra.length) delete d.extra;
+    renderPS(true); clearTimeout(PS.t); const st = $('#ps-status'); if (st) st.textContent = '저장 중…';
+    PS.t = setTimeout(() => { persist(svc).then(() => { const s2 = $('#ps-status'); if (s2) s2.textContent = msg || '저장했습니다.'; }, () => { const s2 = $('#ps-status'); if (s2) s2.textContent = '저장하지 못했습니다. 잠시 뒤 다시 해 주세요.'; }); }, 700);
+  }
+  const curSlide = () => { const D = deck(); return (D.all || D.slides)[PS.i]; };
+  function bgSheet(all) {
+    const s = curSlide(), el = $('#sl-sheet'); if (!s) return; PS.bgAll = !!all;
+    const k = s.xkey || s.key, scope = all ? 'all' : PS.bgScope && (PS.bgScope !== 'song' || s.songId) ? PS.bgScope : 'one';
+    const scopes = all ? '' : `<span class="lab">어디에 적용할까요</span><div class="seg dseg">${[['one', '이 장만'], ...(s.songId ? [['song', '이 곡 전체']] : []), ['all', '모든 슬라이드']].map(([v, t]) => `<button data-act="bg-scope" data-v="${v}" class="${scope === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    PS.bgKey = scope === 'all' ? 'all' : scope === 'song' ? 'song:' + s.songId : k;
+    el.innerHTML = `<div class="sheet"><header><h3>배경 바꾸기</h3><button data-act="sl-close">닫기</button></header><div class="sebody">${scopes}
+      <span class="lab">색</span><div class="bgsw"><button data-act="bg-pick" data-v="tpl" class="tpl" style="background-image:url(congregation/lyrics.png)"><span>기본 서식</span></button>${DECO_SW.map(([c, t]) => `<button data-act="bg-pick" data-v="${c}" style="background:${c}"><span>${t}</span></button>`).join('')}<label class="bgcustom"><input type="color" id="bg-color" value="#1d2b4a"><span>직접 고르기</span></label></div>
+      <span class="lab">사진</span><label class="btn sec bgfile">사진 고르기<input type="file" id="bg-file" accept="image/*" hidden></label>
+      <p class="muted">사진은 가사가 잘 보이게 조금 어둡게 바꿔 넣습니다.</p><p id="se-status" class="status" role="status"></p></div></div>`;
+    el.hidden = false;
+  }
+  function bgApply(spec, msg) { const key = PS.bgKey; decoSet((d) => { d.bg = d.bg || {}; if (key === 'all' && !spec) { d.bg = {}; return; } if (spec) d.bg[key] = spec; else delete d.bg[key]; }, msg); $('#sl-sheet').hidden = true; }
+  async function bgPhoto(file) {
+    const st = $('#se-status'); if (st) { st.textContent = '사진을 맞추는 중…'; st.className = 'status busy'; }
+    try {
+      const url = URL.createObjectURL(file), im = await loadImg(url); URL.revokeObjectURL(url);
+      const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const x = c.getContext('2d'), r = Math.max(1280 / im.width, 720 / im.height), w = im.width * r, h = im.height * r;
+      x.drawImage(im, (1280 - w) / 2, (720 - h) / 2, w, h); x.fillStyle = 'rgba(0,0,0,.38)'; x.fillRect(0, 0, 1280, 720);
+      const data = c.toDataURL('image/jpeg', .74), id = newId().replace(/-/g, '').slice(0, 12);
+      const key = PS.bgKey; decoSet((d) => { d.img = d.img || {}; d.img[id] = data; d.bg = d.bg || {}; d.bg[key] = { t: 'i', id }; }, '사진 배경을 넣었습니다.'); $('#sl-sheet').hidden = true;
+    } catch (e) { if (st) { st.textContent = '이 사진을 열지 못했습니다. 다른 사진을 골라 주세요.'; st.className = 'status warn'; } }
+  }
+  function extraEdit(xid) {
+    const svc = cur(), x = svc && ((svc.data.deco || {}).extra || []).find((y) => y.id === xid), el = $('#sl-sheet'); if (!x) return; PS.xid = xid; PS.xstyle = x.style || 'text';
+    el.innerHTML = `<div class="sheet"><header><h3>추가 페이지</h3><button data-act="sl-close">닫기</button></header><div class="sebody">
+      <span class="lab">모양</span><div class="seg dseg">${[['text', '글 (가사처럼)'], ['title', '큰 제목'], ['blank', '빈 화면']].map(([v, t]) => `<button data-act="xp-style" data-v="${v}" class="${PS.xstyle === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div id="xp-fields" ${PS.xstyle === 'blank' ? 'hidden' : ''}><label class="f" for="xp-title" ${PS.xstyle === 'title' ? '' : 'hidden'}>제목</label><input id="xp-title" type="text" value="${esc(x.title || '')}" placeholder="예: 기도합니다" ${PS.xstyle === 'title' ? '' : 'hidden'}>
+      <label class="f" for="xp-text">${PS.xstyle === 'title' ? '작은 글 (한 줄)' : '글 · 빈 줄을 넣으면 그 자리에서 페이지가 나뉩니다'}</label><textarea id="xp-text" rows="6" spellcheck="false" placeholder="예: 광고 · 성경 말씀 · 다 같이 일어나 찬양합니다">${esc(x.text || '')}</textarea></div>
+      <button class="btn" data-act="xp-save">저장</button>
+      <div class="dcrow"><button data-act="xp-move" data-d="-1">앞으로 옮기기</button><button data-act="xp-move" data-d="1">뒤로 옮기기</button><button class="del" data-act="xp-del">이 페이지 지우기</button></div></div></div>`;
+    el.hidden = false;
+  }
+  function extraMove(xid, dir) { // 지금 덱에서 한 칸 앞/뒤의 슬라이드를 새 기준으로 삼는다
+    const D = deck(), view = (D.all || D.slides).filter((y) => y.xid !== xid), at = deck().all.findIndex((y) => y.xid === xid);
+    const before = deck().all.slice(0, at).filter((y) => y.xid !== xid), anchorIdx = before.length - 1 + dir;
+    const anchor = anchorIdx < 0 ? 'start' : (view[Math.min(anchorIdx, view.length - 1)].xkey || view[Math.min(anchorIdx, view.length - 1)].key);
+    decoSet((d) => { const x = (d.extra || []).find((y) => y.id === xid); if (x) x.after = anchor; });
+    const n = deck().all.findIndex((y) => y.xid === xid); if (n >= 0) PS.i = n; renderPS(true);
   }
   function psApply(songId, fn) { // 수정란에서 고친 것을 예배 자료에 반영하고 잠시 뒤 저장한다
     const svc = cur(), k = svc ? svc.data.songs.findIndex((x) => x.id === songId) : -1; if (k < 0 || Lib.ro) return;
@@ -7496,12 +7665,15 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   document.addEventListener('change', (ev) => { const el = ev.target; if (!el.dataset) return;
     if (el.dataset.pf) { psApply(el.dataset.pf, (e) => { e.form = el.value; }); PS.edit = true; renderPS(); }
     else if (el.id === 'ps-font') { S.opts.cfont = el.value; save(); renderPS(true); }
+    else if (el.id === 'bg-color') bgApply({ t: 'c', c: el.value }, '배경색을 바꿨습니다.');
+    else if (el.id === 'bg-file' && el.files && el.files[0]) bgPhoto(el.files[0]);
   });
+  document.addEventListener('toggle', (ev) => { if (ev.target.classList && ev.target.classList.contains('psdeco')) PS.deco = ev.target.open; }, true);
   document.addEventListener('toggle', (ev) => { if (ev.target.id === 'ps-edit') { PS.edit = ev.target.open; if (PS.edit && !$('#ps-edit-body').innerHTML) $('#ps-edit-body').innerHTML = psEditHtml(); } }, true);
   /* ───── 슬라이드 자체 수정: 누른 슬라이드의 구간 가사를 그 자리에서 고친다 ───── */
   const ED = { slide: null };
   function slideEdit(i) {
-    const D = deck(), s = (D.all || D.slides)[i], el = $('#sl-sheet'); if (!s) return; ED.slide = s; ED.i = i;
+    const D = deck(), s = (D.all || D.slides)[i], el = $('#sl-sheet'); if (!s) return; if (s.xid) return extraEdit(s.xid); ED.slide = s; ED.i = i;
     let body = '';
     if (s.kind === 'cover') { const d = cur().data; body = `<label class="f" for="se-title">예배 이름 (표지 제목)</label><input id="se-title" type="text" value="${esc(d.title)}"><label class="f" for="se-pass">본문 범위 (표지 둘째 줄)</label><input id="se-pass" type="text" value="${esc(d.passage)}">`; }
     else if (s.kind === 'song') body = `<label class="f" for="se-title">곡 제목</label><input id="se-title" type="text" value="${esc(s.item.song.title)}">`;
@@ -7532,7 +7704,9 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const box = (lines, font, size, color, bx, by, bw, bh, pitch) => { x.font = font.replace('SZ', size * PT + 'px'); x.fillStyle = color; const lh = (pitch || size * 1.2) * PT, y0 = by * IN + bh * IN / 2 - (lines.length - 1) * lh / 2; lines.forEach((l, i) => x.fillText(l, (bx + bw / 2) * IN, y0 + i * lh)); };
     if (D.lop) {
       const cover = s.kind === 'cover', heading = cover || s.kind === 'song', bg = cover && o.tpl === 'sunday' ? 'cover' : heading ? 'section' : 'lyrics';
-      if (!cache[bg]) cache[bg] = await loadImg('congregation/' + bg + '.png'); x.drawImage(cache[bg], 0, 0, Wd, Hd);
+      if (s.bg && s.bg.t === 'c') { x.fillStyle = s.bg.c; x.fillRect(0, 0, Wd, Hd); }
+      else if (s.bg && s.bg.t === 'i') { const ck = 'i:' + s.bg.id; if (!cache[ck]) cache[ck] = await loadImg(s.bg.src); x.drawImage(cache[ck], 0, 0, Wd, Hd); }
+      else { if (!cache[bg]) cache[bg] = await loadImg('congregation/' + bg + '.png'); x.drawImage(cache[bg], 0, 0, Wd, Hd); }
       const body = o.cfont === 'uelin' ? '600 SZ PraiseUelin, sans-serif' : '700 SZ PraiseGowun, sans-serif', head = o.cfont === 'uelin' ? '800 SZ PraiseUelinTitle, sans-serif' : '700 SZ PraiseGowunTitle, serif';
       if (heading) {
         const L = LOP.congregationHeadingLayout(s.title || '', cover ? 52 : 50, 9.04, 1.4); box(L.lines, head, L.size, '#ffffff', .48, cover ? 1.46 : 1.25, 9.04, 1.4);
@@ -7951,7 +8125,20 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (a === 'ai-ok') { const s9 = cur(); if (!s9) return; s9.data.songs.forEach((g) => { delete g.aiRead; }); s9._keep = true; return Lib.put(s9).then(renderSlides, fail); }
     if (a === 'ai-ppt') { const s9 = cur(); clearTimeout(W.timer); return persist(s9).then(() => openPS(''), fail); }
     if (a === 'ps-close') return closePS();
-    if (a === 'ps-go') { PS.i += +b.dataset.d; return renderPS(true); }
+    if (a === 'ps-go') { PS.i += +b.dataset.d; PS.anim = 1; return renderPS(true); }
+    if (a === 'ps-jump') { PS.i = +b.dataset.i; PS.anim = 1; return renderPS(true); }
+    if (a === 'dc-set') { const k = b.dataset.k, v = b.dataset.v; PS.deco = true; decoSet((d) => { if (v === 'none' || (k === 'sp' && v === 'med')) delete d[k]; else d[k] = v; }); if (k === 'tr' || k === 'an') { PS.anim = 1; renderPS(true); } return; }
+    if (a === 'dc-hide') { const s9 = curSlide(); if (!s9) return; const k = s9.xkey || s9.key; return decoSet((d) => { d.hide = d.hide || {}; if (d.hide[k]) delete d.hide[k]; else d.hide[k] = 1; }, s9.hidden ? '다시 보이게 했습니다.' : '숨겼습니다. PPT에는 안 들어갑니다.'); }
+    if (a === 'dc-unhide') return decoSet((d) => { delete d.hide; }, '숨긴 슬라이드를 모두 다시 보이게 했습니다.');
+    if (a === 'dc-bgreset') return decoSet((d) => { delete d.bg; }, '배경을 모두 기본 서식으로 돌렸습니다.');
+    if (a === 'dc-bg') { PS.bgScope = b.dataset.all ? 'all' : 'one'; return bgSheet(!!b.dataset.all); }
+    if (a === 'bg-scope') { PS.bgScope = b.dataset.v; return bgSheet(false); }
+    if (a === 'bg-pick') return bgApply(b.dataset.v === 'tpl' ? null : { t: 'c', c: b.dataset.v }, b.dataset.v === 'tpl' ? '기본 서식 배경으로 돌렸습니다.' : '배경색을 바꿨습니다.');
+    if (a === 'dc-add') { const s9 = curSlide(); if (!s9) return; const id = newId().replace(/-/g, '').slice(0, 10); decoSet((d) => { d.extra = (d.extra || []).concat([{ id, after: s9.xkey || s9.key || 'start', style: 'text', title: '', text: '' }]); }); const n = deck().all.findIndex((y) => y.xid === id); if (n >= 0) PS.i = n; renderPS(true); return extraEdit(id); }
+    if (a === 'xp-style') { PS.xstyle = b.dataset.v; const t = $('#xp-title'), tl = document.querySelector('label[for="xp-title"]'), f = $('#xp-fields'); f.hidden = PS.xstyle === 'blank'; t.hidden = tl.hidden = PS.xstyle !== 'title'; document.querySelector('label[for="xp-text"]').textContent = PS.xstyle === 'title' ? '작은 글 (한 줄)' : '글 · 빈 줄을 넣으면 그 자리에서 페이지가 나뉩니다'; b.parentNode.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); return; }
+    if (a === 'xp-save') { const id = PS.xid, st = PS.xstyle, ti = $('#xp-title').value, tx = $('#xp-text').value; decoSet((d) => { const x = (d.extra || []).find((y) => y.id === id); if (x) { x.style = st; x.title = ti.trim(); x.text = tx.replace(/\n{3,}/g, '\n\n').trim(); } }, '추가 페이지를 저장했습니다.'); $('#sl-sheet').hidden = true; return; }
+    if (a === 'xp-move') return extraMove(PS.xid, +b.dataset.d);
+    if (a === 'xp-del') { const id = PS.xid; decoSet((d) => { const gone = (d.extra || []).find((y) => y.id === id); (d.extra || []).forEach((y) => { if (gone && y.after === 'x:' + id) y.after = gone.after; }); d.extra = (d.extra || []).filter((y) => y.id !== id); Object.keys(d.hide || {}).forEach((k) => { if (k.indexOf('x:' + id) === 0) delete d.hide[k]; }); Object.keys(d.bg || {}).forEach((k) => { if (k.indexOf('x:' + id) === 0) delete d.bg[k]; }); }, '추가 페이지를 지웠습니다.'); $('#sl-sheet').hidden = true; return; }
     if (a === 'ps-tpl') { S.opts.tpl = b.dataset.v; save(); return renderPS(); }
     if (a === 'lyr-open') return openLyrics(b.dataset.id);
     if (a === 'card-more') { S.more = S.more === b.dataset.id ? '' : b.dataset.id; S.delArm = null; return renderHome(); }
