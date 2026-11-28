@@ -487,6 +487,7 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 .psshare{width:100%;margin-bottom:8px}
 .pschk{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;padding:10px 12px;border-radius:var(--r-ctl);background:#f6f8f5;font-size:14px;cursor:pointer}
 .pschk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--pine)}.pschk b{display:block;font-size:14px}.pschk small{display:block;color:var(--sub);font-size:12px}
+.pssheet header .psref{width:44px;height:44px;border-radius:12px;border:1px solid var(--hair);background:var(--card);font-size:20px;color:var(--pine);margin-right:6px}
 </style>
 </head>
 <body>
@@ -6637,7 +6638,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
           await loadAccount(db).catch(() => {});
         }
       } catch (e) { this.col = null; }
-      if (!this.col && !window.claude && /^https?:$/.test(location.protocol)) { // 웹앱: 팀이 함께 쓰는 저장소
+      if ((!this.col || this.col === webCol) && !window.claude && /^https?:$/.test(location.protocol)) { // 웹앱: 팀이 함께 쓰는 저장소 (다시 부르면 새로 받아 온다)
         try {
           const snap = await Promise.race([webCol.get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
           this.items = snap.docs.map((d) => clone(d.data())).filter((x) => x && x.data && Array.isArray(x.data.songs)); this.col = webCol; this.assets = webAssets; WEB.on = true; WEB.empty = !this.items.length; WEB.at = Date.now(); WEB.offline = false; try { localStorage.setItem('lop-web-cache', JSON.stringify(this.items)); } catch (e) { /* 용량이 모자라면 건너뛴다 */ }
@@ -7310,6 +7311,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   }
   /* 지금 곡 한 곡, 또는 콘티 전체의 슬라이드·경고·글자 크기(전체에서 가장 작은 값 하나) */
   function deck() {
+    if (cur() && !(S.solo && S.song)) syncSet(); // 송폼·가사를 바꾼 직후에도 언제나 최신 내용으로 만든다
     const o = S.opts, items = S.mode === 'set' && S.set.length ? S.set : [{ song: S.song, letters: S.letters, cur: true }];
     if (lopOn()) return lopDeck(items);
     let slides = [], warnings = [], fs = Infinity;
@@ -7423,6 +7425,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   /* ───── 회중 가사 PPT 창: 원본처럼 한 창에서 서식 · AI 읽기 · 미리보기 · 수정 · 받기를 모두 한다 ───── */
   const PS = { i: 0, open: false, edit: false, t: 0 };
   function openPS(svcId) {
+    if (W.timer && W.dirty) { clearTimeout(W.timer); flushSave(); }
     if (svcId && !pickSvc(svcId)) return; const svc = cur(); if (!svc) return;
     S.solo = false; S.mode = 'set'; syncSet(); PS.i = 0; PS.open = true; PS.edit = false; BA.note = ''; if (!BA.run) BA.state = {};
     $('#ps').hidden = false; document.body.style.overflow = 'hidden'; renderPS();
@@ -7457,7 +7460,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       ${!WEB.on && !Lib.ro ? `<button class="btn ${isSynced(svc) ? 'done' : ''} psshare" data-act="web-share" ${PS.sharing ? 'disabled' : ''}>${PS.sharing ? esc(PS.sharing) : isSynced(svc) ? '✓ 웹앱에 공유됨 · 다시 보내기' : '확인 끝 · 웹앱으로 공유하기'}</button>` : ''}
       <div class="psbtns"><button class="btn sec" data-act="dl-pdf" ${hasLyr && !S.busy ? '' : 'disabled'}>PDF 받기</button><button class="btn ${!WEB.on ? 'sec' : ''}" data-act="dl" ${hasLyr && !S.busy ? '' : 'disabled'}>PPTX 받기</button></div>`;
     if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; return; }
-    el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button data-act="ps-close" aria-label="닫기">✕</button></header>
+    el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button class="psref" data-act="ps-refresh" aria-label="최신 내용으로 다시 만들기" ${PS.refreshing ? 'disabled' : ''}>${PS.refreshing ? '…' : '↻'}</button><button data-act="ps-close" aria-label="닫기">✕</button></header>
       <div class="psbody"><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' ? 'on' : ''}">주일예배</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
         <label class="pschk"><input type="checkbox" id="ps-embed" ${o.embedFonts !== false ? 'checked' : ''}><span><b>PPT 파일에 글꼴 함께 넣기</b><small>교회 PC(윈도)용. 맥·아이폰·키노트에서 파일이 안 열리면 끄고 다시 받으세요.</small></span></label>
         <div id="ps-prev">${prev}</div><div id="ps-stat">${stat}</div>
@@ -7898,6 +7901,10 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const a = b.dataset.act, i = +b.dataset.i, id = b.dataset.id;
     if (PS.open && (a === 'dl' || a === 'dl-pdf')) setTimeout(() => renderPS(true), 40);
     if (a.indexOf('wb-') === 0) return wbClick(a, b);
+    if (a === 'ps-refresh') { if (PS.refreshing) return; PS.refreshing = true; renderPS();
+      const id = (cur() || {}).id, done = (n) => { PS.refreshing = false; if (id) pickSvc(id); syncSet(); BA.state = {}; renderPS(); toast(n ? '팀원이 고친 내용까지 받아 최신 송폼·가사로 다시 만들었습니다.' : '최신 송폼·가사로 다시 만들었습니다.'); };
+      (async () => { let n = 0; try { if (W.timer && W.dirty) { clearTimeout(W.timer); await flushSave(); } if (WEB.on) { const before = JSON.stringify((cur() || {}).data); await Lib.init(); n = before !== JSON.stringify((cur() || {}).data) ? 1 : 0; } else n = await pullFromWeb(); } catch (e) { /* 받지 못해도 지금 내용으로 다시 만든다 */ } done(n); })();
+      return; }
     if (a === 'web-share') { const svc = cur(); if (!svc || PS.sharing) return;
       const go = async () => {
         PS.sharing = '보내는 중…'; renderPS(true);
