@@ -484,6 +484,7 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 .missbox b{display:block;color:#a3261b;font-size:15px;margin-bottom:6px}
 .missbox p{margin:2px 0;font-size:15px;color:var(--ink)}.missbox em{font-style:normal;font-weight:800;color:#a3261b}
 .missbox span{display:block;margin-top:8px;font-size:13px;color:var(--sub)}
+.psshare{width:100%;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -6344,10 +6345,11 @@ const SF = (() => {
 7. type은 intro, verse, prechorus, chorus, bridge, tag, interlude, outro, other 중 하나다.
 8. confidence는 0~1이다. 절 구분이 불확실하거나 글자가 흐리면 0.6 이하로 적는다.
 9. source에는 "1쪽 둘째 단 윗줄"처럼 어디서 읽었는지 적는다.
+10-1. verseNumbersSeen에는 악보 가사 앞에 적힌 절 번호(1. 2. 3. 같은 숫자)를 악보 전체에서 빠짐없이 모두 적는다. sections에는 여기 적은 번호의 절이 모두 V1, V2, V3로 들어 있어야 한다. 다 적었는지 마지막에 스스로 맞춰 본다.
 10. form에는 악보에 송폼이 적혀 있을 때만 그 순서를 기호 배열로 넣는다(반복은 "C x2"). formSource에는 적힌 원문을 글자 그대로 옮긴다. 송폼이 적혀 있지 않으면 form은 [], formSource는 ""로 둔다. 송폼을 짐작해서 만들지 않는다.
 
 형식
-{"title":"","key":"","sections":[{"label":"V1","type":"verse","number":1,"lines":["",""],"confidence":0.0,"source":""}],"form":["I","V1","C"],"formSource":"","unreadable":[""]}`;
+{"title":"","key":"","sections":[{"label":"V1","type":"verse","number":1,"lines":["",""],"confidence":0.0,"source":""}],"form":["I","V1","C"],"formSource":"","verseNumbersSeen":[1,2],"unreadable":[""]}`;
 
   /* 테스트용 가상 곡 (실제 찬양 가사가 아님) */
   const TEST_A = `제목: [테스트] 새벽 종이배
@@ -6476,7 +6478,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   addThemes(); if (!T[S.opts.theme]) S.opts.theme = 'night';
   /* Claude 안에서 열렸을 때만 쓸 수 있는 기능 (없으면 없는 대로 동작) */
   const cap = (name) => (window.claude && window.claude.use ? window.claude.use(name).catch(() => null) : Promise.resolve(null));
-  const sampleP = cap('sample'), downloadsP = cap('downloads');
+  const sampleP = cap('sample'), downloadsP = cap('downloads'), mcpP = cap('mcp');
 
   /* ───── 저장소: 예배(Service) 한 건이 문서 하나. Claude 안에서는 팀이 함께 보는 공간(db), 밖에서는 이 기기. ───── */
   const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -6537,6 +6539,47 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     WEB.pass = pass; WEB.has = true; try { localStorage.setItem('lop-pass', pass); } catch (e) { /* 무시 */ } Lib.ro = false;
     if ((WEB.pending || []).length) { for (const id of WEB.pending.slice()) { const svc = Lib.items.find((x) => x.id === id); if (!svc) continue; try { await webCol.doc(svc.id).set(clone(svc)); WEB.pending = WEB.pending.filter((x) => x !== id); } catch (e) { break; } } }
     return true;
+  }
+  /* Claude 페이지에서 웹앱 저장소로 보내기: Supabase 연결(사용자 본인 권한)으로 직접 넣는다 */
+  const SBPROJ = 'ownarhjgryafrgoouirs';
+  let WEBSYNC = {}; try { WEBSYNC = JSON.parse(localStorage.getItem('lop-websync') || '{}'); } catch (e) { WEBSYNC = {}; }
+  const markSynced = (svc) => { WEBSYNC[svc.id] = svc.updated || 0; try { localStorage.setItem('lop-websync', JSON.stringify(WEBSYNC)); } catch (e) { /* 무시 */ } };
+  const isSynced = (svc) => !!svc && WEBSYNC[svc.id] === (svc.updated || 0);
+  function findRows(v, d) {
+    d = d || 0; if (d > 8 || v == null) return null;
+    if (typeof v === 'string') { const m = v.match(/<untrusted-data-[^>]*>\s*([\s\S]*?)\s*<\/untrusted-data/); if (m) { try { return JSON.parse(m[1]); } catch (e) { /* 아래 */ } } try { return findRows(JSON.parse(v), d + 1); } catch (e) { return null; } }
+    if (Array.isArray(v)) { if (v.length && v.every((x) => x && typeof x === 'object' && typeof x.text === 'string')) { for (const x of v) { const r = findRows(x.text, d + 1); if (r) return r; } return null; } return v; }
+    if (typeof v === 'object') { for (const k of ['result', 'structuredContent', 'content', 'text', 'payload', 'data']) if (k in v) { const r = findRows(v[k], d + 1); if (r) return r; } }
+    return null;
+  }
+  const dq = (s) => { let t; do { t = 'q' + Math.random().toString(36).slice(2, 8); } while (s.includes('$' + t + '$')); return '$' + t + '$' + s + '$' + t + '$'; };
+  async function sbSql(query) { const m = await mcpP; if (!m) throw { code: 'no_mcp' }; const r = await m.callTool('Supabase', 'execute_sql', { project_id: SBPROJ, query }); return findRows(r && 'payload' in r ? r.payload : r) || []; }
+  async function shrinkB64(bl) { // 한 번에 보낼 수 있는 크기(약 1.8MB)를 넘으면 줄여서 JPEG로
+    let b64 = await blobB64(bl), mime = bl.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+    if (b64.length <= 1800000) return { b64, mime };
+    const im = await loadImage(bl); for (const w of [1800, 1400, 1100]) { const k = Math.min(1, w / im.naturalWidth), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); const jb = await new Promise((r) => c.toBlob(r, 'image/jpeg', .85)); b64 = await blobB64(jb); if (b64.length <= 1800000) return { b64, mime: 'image/jpeg' }; }
+    throw { code: 'too_big' };
+  }
+  async function syncToWeb(svc, step) {
+    const ids = [...new Set(svc.data.songs.flatMap((g) => (g.pages || []).map((p) => p.id)))].filter((id) => /^[A-Za-z0-9_-]{8,80}$/.test(id)), up = [];
+    for (const id of ids) { const im = await pageImage(id); if (im && !/^scores\//.test(im.url)) up.push({ id, url: im.url }); }
+    if (up.length) {
+      const have = new Set((await sbSql(`select id from public.lop_files where id in (${up.map((x) => "'" + x.id + "'").join(',')})`)).map((r) => r.id));
+      const todo = up.filter((x) => !have.has(x.id)); let n = 0;
+      for (const x of todo) { n++; if (step) step('악보 그림 보내는 중 ' + n + '/' + todo.length); const bl = await (await fetch(x.url)).blob(), s = await shrinkB64(bl); await sbSql(`insert into public.lop_files(id, mime, data) values ('${x.id}', '${s.mime}', ${dq(s.b64)}) on conflict (id) do nothing`); }
+    }
+    if (step) step('예배 자료 보내는 중…');
+    const doc = clone(svc); delete doc._keep;
+    await sbSql(`insert into public.lop_services(id, doc, updated_at) values (${dq(svc.id)}, ${dq(JSON.stringify(doc))}::jsonb, now()) on conflict (id) do update set doc = excluded.doc, updated_at = now()`);
+    markSynced(svc);
+  }
+  async function pullFromWeb() { // 웹앱에서 팀원이 고친 더 새 자료를 이 페이지로 가져온다
+    if (WEB.on || Lib.ro || !(await mcpP)) return 0;
+    const rows = await sbSql('select doc from public.lop_services'); let n = 0;
+    for (const r of rows) { let d = r && r.doc; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { continue; } } if (!d || !d.id || !d.data || !Array.isArray(d.data.songs)) continue;
+      const mine = Lib.items.find((x) => x.id === d.id); if (mine && (mine.updated || 0) >= (d.updated || 0)) { if ((mine.updated || 0) === (d.updated || 0)) markSynced(mine); continue; }
+      d._keep = true; try { await Lib.put(d); markSynced(d); n++; } catch (e) { /* 다음 것으로 */ } }
+    return n;
   }
   const AUTH = { on: false, uid: '', name: '', avatar: '', owner: false, edit: false, write: null }, PROF = {};
   const roleLabel = () => (AUTH.owner ? '소유자' : AUTH.edit ? '편집자' : Lib.ro ? '보기 전용' : '팀원');
@@ -7305,20 +7348,30 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         if (!ims.length) throw { code: 'no_image' };
         const split = ims.length * 2 <= caps.images.maxCount; let blobs = [];
         if (split) for (const im of ims) blobs = blobs.concat(await halves(im)); else for (const im of ims) blobs.push(await canvasBlob(ensureCanvas(im)));
-        const need = songMissing(g0), formHint = (g0.form || []).map((f) => f.type).join(' - ');
-        const j = await sample.json(SF.AI_PROMPT(ims.length, split, formHint, need), { images: blobs, modelTier: 'complex', cache: false, signal: BA.ctl.signal, onText: ({ text }) => { BA.state[g0.id] = 'read:' + text.length; renderBatch(true); } });
-        if (!j || typeof j !== 'object' || !Array.isArray(j.sections)) throw { code: 'invalid_json' };
-        const now = cur(), k = now ? now.data.songs.findIndex((x) => x.id === g0.id) : -1; if (k < 0) { BA.state[g0.id] = 'gone'; continue; }
-        const g = now.data.songs[k], letters = Object.assign({}, SF.LETTER_PRESETS.vcb, g.letters || {}), read = SF.fromAI(j, SF.buildDict(letters)), e = toEditor(g);
-        if (need.length && songHasLyrics(g)) { // 사람이 고친 가사는 두고, 빠진 절만 보탠다
-          const add = read.sections.filter((x) => need.includes(normSec(x.label)) && x.lines.join('').trim());
-          e.sections = e.sections.concat(add); e.unreadable = read.unreadable;
-        } else { e.sections = read.sections; e.formSource = read.formSource; e.unreadable = read.unreadable; }
-        if (!e.form.trim()) e.form = read.form; if (!e.title) e.title = read.title; if (!e.key) e.key = read.key;
-        const keep = S.letters; S.letters = letters; const out = fromEditor(e); S.letters = keep; out.aiRead = true;
-        now.data.songs[k] = out; await persist(now);
+        const formHint = (g0.form || []).map((f) => f.type).join(' - ');
+        let need = songMissing(g0), out = null, read = null, seen = [];
+        for (let pass = 0; pass < 2; pass++) { // 1차로 읽고, 송폼·절 번호와 맞춰 보아 빠진 절이 있으면 그 절만 한 번 더 읽는다
+          if (pass) { BA.state[g0.id] = 'read2'; renderBatch(true); }
+          const j = await sample.json(SF.AI_PROMPT(ims.length, split, formHint, need), { images: blobs, modelTier: 'complex', cache: false, signal: BA.ctl.signal, onText: ({ text }) => { BA.state[g0.id] = (pass ? 'read2:' : 'read:') + text.length; renderBatch(true); } });
+          if (!j || typeof j !== 'object' || !Array.isArray(j.sections)) throw { code: 'invalid_json' };
+          seen = (Array.isArray(j.verseNumbersSeen) ? j.verseNumbersSeen : []).map(Number).filter((n) => n > 0 && n < 10);
+          const now = cur(), k = now ? now.data.songs.findIndex((x) => x.id === g0.id) : -1; if (k < 0) { BA.state[g0.id] = 'gone'; out = null; break; }
+          const g = now.data.songs[k], letters = Object.assign({}, SF.LETTER_PRESETS.vcb, g.letters || {}), e = toEditor(g); read = SF.fromAI(j, SF.buildDict(letters));
+          if (songHasLyrics(g)) { // 이미 있는 가사(사람이 고친 것 포함)는 두고, 없는 절만 보탠다
+            const exist = new Set(e.sections.filter((s) => s.lines.join('').trim()).map((s) => normSec(s.label)));
+            e.sections = e.sections.concat(read.sections.filter((x) => x.lines.join('').trim() && !exist.has(normSec(x.label))));
+          } else { e.sections = read.sections; e.formSource = read.formSource; }
+          e.unreadable = read.unreadable;
+          if (!e.form.trim()) e.form = read.form; if (!e.title) e.title = read.title; if (!e.key) e.key = read.key;
+          const keep = S.letters; S.letters = letters; out = fromEditor(e); S.letters = keep; out.aiRead = true;
+          now.data.songs[k] = out; await persist(now);
+          const have = new Set((out.lyrics || []).filter((l) => (l.lines || []).join('').trim()).map((l) => normSec(l.label || ((l.type === 'verse' ? 'V' : '') + (l.number || '')))));
+          need = songMissing(out).concat(seen.map((n) => 'V' + n).filter((v) => !have.has(v))).filter((v, i, a) => a.indexOf(v) === i);
+          if (!need.length) break;
+        }
+        if (!out) continue;
         if (S.song && S.song.id === out.id) S.song = toEditor(out);
-        BA.state[g0.id] = songMissing(out).length ? 'part:' + songMissing(out).join('·') : read.sections.some((x) => x.lines.length) ? 'done' : 'empty';
+        BA.state[g0.id] = need.length ? 'part:' + need.join('·') : read.sections.some((x) => x.lines.length) ? 'done' : 'empty';
       } catch (err) {
         if (err && err.code === 'cancelled') { BA.state[g0.id] = 'stop'; break; }
         BA.state[g0.id] = 'fail:' + ((err && err.code === 'no_image' && '악보 그림을 불러오지 못했습니다.') || AI_ERR[err && err.code] || '읽지 못했습니다. 다시 눌러 주세요.');
@@ -7335,7 +7388,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const el = $('#batch'); if (!el) return; const svc = cur(); if (!svc || $('#v-slides').hidden || S.mode !== 'set') { el.innerHTML = ''; return; }
     const targets = batchTargets(), noScore = svc.data.songs.filter((g) => !songHasLyrics(g) && !(g.pages || []).length), tracked = svc.data.songs.filter((g) => BA.state[g.id]);
     if (light && el.querySelector('.brow')) { tracked.forEach((g) => { const c = el.querySelector(`[data-b="${g.id}"]`), v = String(BA.state[g.id]); if (c && v.indexOf('read') === 0) c.textContent = v.indexOf(':') > 0 ? '읽는 중… ' + v.split(':')[1] + '자' : '읽는 중…'; }); return; }
-    const label = (v) => { v = String(v); return v === 'wait' ? '기다리는 중' : v.indexOf('read') === 0 ? '읽는 중…' : v === 'done' ? '읽음' : v === 'empty' ? '가사를 찾지 못했습니다' : v === 'stop' ? '멈춤' : v === 'gone' ? '곡이 빠졌습니다' : v.indexOf('fail:') === 0 ? v.slice(5) : ''; };
+    const label = (v) => { v = String(v); return v === 'wait' ? '기다리는 중' : v.indexOf('read2') === 0 ? '빠진 절 다시 읽는 중…' : v.indexOf('read') === 0 ? '읽는 중…' : v === 'done' ? '읽음' : v === 'empty' ? '가사를 찾지 못했습니다' : v === 'stop' ? '멈춤' : v === 'gone' ? '곡이 빠졌습니다' : v.indexOf('fail:') === 0 ? v.slice(5) : ''; };
     const rows = svc.data.songs.filter((g) => BA.state[g.id] || targets.includes(g)).map((g) => { const v = String(BA.state[g.id] || ''); return `<div class="brow ${v === 'done' ? 'ok' : v.indexOf('fail') === 0 || v === 'empty' ? 'bad' : v.indexOf('read') === 0 ? 'on' : ''}"><b>${esc(g.title || '제목 없음')}</b><span data-b="${esc(g.id)}">${esc(label(v) || '악보 ' + (g.pages || []).length + '장')}</span>${!BA.run && (v.indexOf('fail') === 0 || v === 'empty') && !songHasLyrics(g) ? `<button class="mini" data-act="batch-one" data-id="${esc(g.id)}">다시</button>` : ''}</div>`; }).join('');
     el.innerHTML = (targets.length || tracked.length || BA.note ? `<div class="svc bat">${targets.length && !BA.run ? `<h3>가사가 없는 곡 ${targets.length}곡</h3><p class="pass">한 번 누르면 AI가 악보를 곡 순서대로 읽어 가사를 채웁니다. 한 곡에 30초~2분쯤 걸립니다.</p><button class="btn" data-edit data-act="batch-go">${tracked.length ? '남은 ' + targets.length + '곡 이어서 읽기' : 'AI로 ' + targets.length + '곡 가사 한꺼번에 읽기'}</button>` : BA.run ? '<h3>AI가 악보를 읽는 중입니다</h3><p class="pass">읽은 곡부터 아래에 슬라이드가 생깁니다. 이 화면을 열어 둔 채 기다려 주세요.</p><button class="btn sec" data-act="batch-stop">멈추기</button>' : ''}${BA.note ? `<p class="status" role="status" style="margin-top:10px">${esc(BA.note)}</p>` : ''}${rows}</div>` : '')
       + (noScore.length ? `<div class="svc bat"><h3>악보도 가사도 없는 곡 ${noScore.length}곡</h3>${noScore.map((g) => `<div class="brow"><b>${esc(g.title || '제목 없음')}</b><button class="mini" data-act="lyr-open" data-id="${esc(g.id)}">가사 붙여넣기</button></div>`).join('')}<p class="muted">예배 준비에서 악보를 올리면 AI로 읽을 수 있습니다.</p></div>` : '');
@@ -7359,6 +7412,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         ${keys.map((k, m) => `<label class="f" for="pt-${n}-${m}">${esc(k)} 가사</label><textarea id="pt-${n}-${m}" rows="${Math.min(8, Math.max(2, (draft.lyrics[k] || '').split('\n').length))}" data-ps="${esc(g.id)}" data-k="${esc(k)}" spellcheck="false" placeholder="가사를 넣어 주세요. 빈 줄은 슬라이드 나눔입니다.">${esc(draft.lyrics[k] || '')}</textarea>`).join('') || '<p class="muted">송폼을 넣으면 구간별 가사 칸이 생깁니다.</p>'}</div>`;
     }).join('');
   }
+  mcpP.then((m) => { PS.mcp = !!m; if (PS.open) renderPS(true); });
   function renderPS(previewOnly) {
     const el = $('#ps'); if (!PS.open) return; const svc = cur(); if (!svc) return closePS();
     S.mode = 'set'; const o = S.opts, D = deck(), view = D.all || D.slides, lop = !!D.lop; PS.i = Math.max(0, Math.min(PS.i, view.length - 1));
@@ -7373,7 +7427,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       ${BA.run ? '<button class="btn sec" data-act="batch-stop">읽기 멈추기</button>' : targets.length && !Lib.ro && aiOK ? `<button class="btn" data-act="batch-go">AI로 ${targets.length}곡 가사 읽기</button>` : ''}${noScore.length ? '<p class="muted">악보가 없는 곡은 아래 "가사·송폼 직접 수정"에서 가사를 넣어 주세요.</p>' : ''}
       ${svc.data.songs.some((g) => g.aiRead) && !BA.run && !Lib.ro ? '<button class="btn sec" data-act="ai-ok">AI가 읽은 가사, 확인했어요</button>' : ''}`;
     const foot = `<p id="ps-status" class="status" role="status">${esc($('#dl-status').textContent || '')}</p><p class="pscount">${targets.length ? '가사 대기 ' + targets.length + '곡 · ' : ''}슬라이드 ${real}장${D.warnings.length ? ' · 확인할 것 ' + D.warnings.length + '개' : ''}</p>
-      <div class="psbtns"><button class="btn sec" data-act="dl-pdf" ${hasLyr && !S.busy ? '' : 'disabled'}>PDF 받기</button><button class="btn" data-act="dl" ${hasLyr && !S.busy ? '' : 'disabled'}>PPTX 받기</button></div>`;
+      ${!WEB.on && PS.mcp && !Lib.ro ? `<button class="btn ${isSynced(svc) ? 'done' : ''} psshare" data-act="web-share" ${PS.sharing ? 'disabled' : ''}>${PS.sharing ? esc(PS.sharing) : isSynced(svc) ? '✓ 웹앱에 공유됨 · 다시 보내기' : '확인 끝 · 웹앱으로 공유하기'}</button>` : ''}
+      <div class="psbtns"><button class="btn sec" data-act="dl-pdf" ${hasLyr && !S.busy ? '' : 'disabled'}>PDF 받기</button><button class="btn ${!WEB.on && PS.mcp ? 'sec' : ''}" data-act="dl" ${hasLyr && !S.busy ? '' : 'disabled'}>PPTX 받기</button></div>`;
     if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; return; }
     el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button data-act="ps-close" aria-label="닫기">✕</button></header>
       <div class="psbody"><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' ? 'on' : ''}">주일예배</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
@@ -7814,6 +7869,16 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const a = b.dataset.act, i = +b.dataset.i, id = b.dataset.id;
     if (PS.open && (a === 'dl' || a === 'dl-pdf')) setTimeout(() => renderPS(true), 40);
     if (a.indexOf('wb-') === 0) return wbClick(a, b);
+    if (a === 'web-share') { const svc = cur(); if (!svc || PS.sharing) return;
+      const go = async () => {
+        PS.sharing = '보내는 중…'; renderPS(true);
+        try {
+          if (!svc.published) { svc.version = (svc.version || 0) + 1; svc.published = true; svc.noticeAt = Date.now(); svc.history = (svc.history || []).concat([{ version: svc.version, at: svc.noticeAt, data: clone(svc.data) }]).slice(-6); await persist(svc); }
+          await syncToWeb(svc, (t) => { PS.sharing = t; renderPS(true); });
+          PS.sharing = ''; renderPS(true); bigOk('웹앱으로 공유했습니다', '팀원 모두 웹앱에서 이 예배와 가사 PPT를 볼 수 있습니다');
+        } catch (e) { PS.sharing = ''; renderPS(true); const st = $('#ps-status'); if (st) { st.textContent = e && e.code === 'no_mcp' ? 'Supabase 연결을 쓸 수 없어 보내지 못했습니다. 연결 허용을 눌러 주세요.' : e && e.code === 'too_big' ? '악보 그림이 너무 커서 보내지 못했습니다.' : '보내지 못했습니다. 다시 눌러 주세요.'; st.className = 'status warn'; } }
+      };
+      return go(); }
     if (a === 'save-retry') { W.kind = 'busy'; W.state = '다시 저장하는 중…'; wbState(); return flushSave(); }
     if (a === 'sso') return signIn(b.dataset.v);
     if (a === 'sso-out') { signOut(); toast('로그아웃했습니다.'); syncSet(); return renderHome(); }
@@ -7912,7 +7977,9 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       S.pubBusy = svc.id; if (!$('#v-score').hidden) renderWB(); else renderLib();
       svc.version = (svc.version || 0) + 1; svc.published = true; svc.noticeAt = Date.now(); svc.history = (svc.history || []).concat([{ version: svc.version, at: svc.noticeAt, data: clone(svc.data) }]).slice(-6); SEEN[svc.id] = svc.version; LSset('lop-seen', SEEN);
       persist(svc).then(async () => { for (const o of old) { o.published = false; o._keep = true; try { await Lib.put(o); } catch (e) { /* 예전 것은 그대로 둔다 */ } }
-        S.pubBusy = null; W.kind = 'ok'; W.state = '✓ 저장됨 · ' + hhmm(Date.now()); bigOk(first ? '팀에 올라갔습니다' : '팀에 알렸습니다', first ? '도서관에 들어갔습니다' + (old.length ? ' · 같은 날 예전 것은 초안으로' : '') : '바뀐 내용 · v' + svc.version); syncSet(); if (!$('#v-score').hidden) renderWB(); renderLib(); renderHome(); },
+        S.pubBusy = null; W.kind = 'ok'; W.state = '✓ 저장됨 · ' + hhmm(Date.now());
+        let web = ''; if (!WEB.on && (await mcpP)) { try { await syncToWeb(svc); for (const o of old) { try { await syncToWeb(o); } catch (e) { /* 예전 것은 그대로 */ } } web = ' · 웹앱에도 반영됨'; } catch (e) { web = ' · 웹앱 반영 실패(가사 PPT 창에서 다시 보내기)'; } }
+        bigOk(first ? '팀에 올라갔습니다' : '팀에 알렸습니다', (first ? '도서관에 들어갔습니다' + (old.length ? ' · 같은 날 예전 것은 초안으로' : '') : '바뀐 내용 · v' + svc.version) + web); syncSet(); if (!$('#v-score').hidden) renderWB(); renderLib(); renderHome(); },
         (e) => { S.pubBusy = null; svc.published = !first; svc.version--; svc.history.pop(); if (!$('#v-score').hidden) renderWB(); renderLib(); fail(e); }); }
     else if (a === 'svc-unpub') { const svc = cur(); if (svc) { svc.published = false; persist(svc).then(renderLib, fail); } }
     else if (a === 'ver-back') { const svc = cur(), h = svc && (svc.history || []).find((y) => y.version === i); if (h) { if (S.delArm !== 'ver' + i) { S.delArm = 'ver' + i; renderLib(); } else { S.delArm = null; svc.data = clone(h.data); persist(svc).then(renderLib, fail); } } }
@@ -8007,7 +8074,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   if (S.song && !S.song.id) S.song.id = newId();
   show();
   document.addEventListener('visibilitychange', () => { if (!WEB.on || document.hidden || Date.now() - WEB.at < 60000 || PS.open || BA.run || !$('#reader').hidden) return; const v = location.hash.slice(1) || 'week'; if (['score', 'check', 'slides'].includes(v)) return; Lib.init().then(() => { syncSet(); renderHome(); }); });
-  Lib.init().then(seed).then((n) => { if (AUTH.fresh && !Object.keys(SEEN).length) { Lib.items.forEach((x) => { SEEN[x.id] = x.version; }); LSset('lop-seen', SEEN); } if (!cur()) S.svcId = Lib.live[0] ? Lib.live[0].id : ''; syncSet(); show(); if (n) { Lib.items.forEach((x) => { SEEN[x.id] = x.version; }); LSset('lop-seen', SEEN); renderHome(); status('백업에서 예배 ' + n + '건을 불러왔습니다.'); } });
+  const pullLater = () => setTimeout(() => { pullFromWeb().then((n) => { if (n) { syncSet(); renderHome(); toast('웹앱에서 고친 예배 ' + n + '건을 가져왔습니다.'); } }, () => { /* 연결 없으면 조용히 */ }); }, 1500);
+  Lib.init().then(seed).then((n) => { pullLater(); if (AUTH.fresh && !Object.keys(SEEN).length) { Lib.items.forEach((x) => { SEEN[x.id] = x.version; }); LSset('lop-seen', SEEN); } if (!cur()) S.svcId = Lib.live[0] ? Lib.live[0].id : ''; syncSet(); show(); if (n) { Lib.items.forEach((x) => { SEEN[x.id] = x.version; }); LSset('lop-seen', SEEN); renderHome(); status('백업에서 예배 ' + n + '건을 불러왔습니다.'); } });
 })();
 </script>
 
