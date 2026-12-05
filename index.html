@@ -534,6 +534,11 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 @keyframes dcZoom{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.psprev [class*=tr-] .cp-projector,.psprev .an-fade .cp-projector>span{animation:none}}
 .sebody .lab{display:block;margin:14px 0 6px}.sebody .lab:first-child{margin-top:4px}
+.segtag{font-style:normal;color:var(--pine);font-weight:700}
+.segbtn{display:block;width:100%;text-align:left;margin:10px 0 4px;padding:12px 14px;border-radius:var(--r-ctl);border:1px dashed var(--hair);background:var(--card);color:var(--ink)}
+.segbtn b{display:block;font-size:14.5px}.segbtn small{display:block;margin-top:3px;font-size:12.5px;color:var(--sub);line-height:1.45;word-break:keep-all}
+.segbtn.on{border:1px solid var(--pine);background:#eef4ef}.segbtn.on b{color:var(--pine)}
+.pstools button.on{background:#eef4ef;border-color:var(--pine);color:var(--pine)}
 </style>
 </head>
 <body>
@@ -6966,7 +6971,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
           <button data-act="card-zip" data-id="${id}" ${pages ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg><b>악보 저장</b></button></div>
         <p id="wk-status" class="status" role="status"></p>
         <article class="order"><header><h3>찬양 순서</h3><p>${d.songs.length}곡 / 악보 ${pages}장</p></header>
-          ${d.songs.map((x, i) => `<button data-act="card-song" data-id="${id}|${esc(x.id)}"><span class="no">${String(i + 1).padStart(2, '0')}</span><span class="bd"><b>${esc(x.title || '제목 없음')}${x.key ? `<kbd>${esc(x.key)}</kbd>` : ''}</b><small>악보 ${(x.pages || []).length}장${(x.lyrics || []).length ? ' · 가사 있음' : ''}</small><span class="form">${formHtml(x)}</span></span><span class="go">›</span></button>`).join('') || '<p class="none">아직 곡이 없습니다. 편집에서 곡을 담아 주세요.</p>'}</article>
+          ${d.songs.map((x, i) => `<button data-act="card-song" data-id="${id}|${esc(x.id)}"><span class="no">${String(i + 1).padStart(2, '0')}</span><span class="bd"><b>${esc(x.title || '제목 없음')}${x.key ? `<kbd>${esc(x.key)}</kbd>` : ''}</b><small>악보 ${(x.pages || []).length}장${(x.lyrics || []).length ? ' · 가사 있음' : ''}${isSegue(x) && i < d.songs.length - 1 ? ' · <em class="segtag">↓ 다음 곡으로 바로 이어감</em>' : ''}</small><span class="form">${formHtml(x)}</span></span><span class="go">›</span></button>`).join('') || '<p class="none">아직 곡이 없습니다. 편집에서 곡을 담아 주세요.</p>'}</article>
         <div class="wkgrid"><article class="word"><img src="images/dawn.webp" alt=""><div><p class="k">이번 주 말씀${d.translation ? `<span>${esc(d.translation)}</span>` : ''}</p><h3>${esc(d.passage || '본문을 아직 적지 않았습니다')}</h3>${d.scripture ? `<p class="s">${esc(d.scripture)}</p>` : ''}</div></article>
         <article class="note"><h3>연습 안내</h3><p>${esc(d.rehearsal || '아직 등록된 연습 안내가 없습니다.')}</p>${d.notice ? `<h3>공지</h3><p>${esc(d.notice)}</p>` : ''}</article></div>`;
       }
@@ -7273,6 +7278,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   const lopOn = () => S.opts.tpl !== 'plain' && window.LOP;
   const CHURCH = '유엘인교회';
   /* 원본 생명의 찬양의 회중 가사 엔진에 넘길 초안: 송폼 글 + 섹션 이름별 가사(빈 줄 = 슬라이드 나눔) */
+  /* 이어가는 곡: 직접 켠 값이 먼저, 없으면 「다음 곡으로 넘어갈 때」 메모(바로·이어·연결·넘어)를 보고 알아듣는다 */
+  function isSegue(g) { if (!g) return false; if (g.segue === true || g.segue === false) return g.segue; const sv = cur(), m = sv && sv.data && sv.data.segue; if (m && g.id in m) return !!m[g.id]; const t = String(g.transition || ''); return /바로|이어|연결|넘어/.test(t) && !/끊/.test(t); }
   function lopDraft(song, letters) {
     const d = SF.buildDict(letters), keep = S.letters; S.letters = letters; const formText = toSections(song.form).map((f) => f.type).join(' - '); S.letters = keep;
     const lyrics = {};
@@ -7319,10 +7326,10 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     // 절마다 후렴 가사가 다를 때(C1·C2·C3): 번호 없는 C는 바로 앞에서 부른 절 번호의 후렴으로
     const cn = []; for (let n = 1; n < 10; n++) if ((lyrics['C' + n] || '').trim()) cn.push(n);
     if (cn.length >= 2) {
-      const isC = (t) => t.replace(/\s+/g, '').match(/^(?:c|chorus|후렴)(?:[x×*](\d+))?$/i); let lastV = 1, nth = 0; const o2 = [];
+      const isC = (t) => t.replace(/\s+/g, '').match(/^(?:c|chorus|후렴)(?:[x×*](\d+))?$/i); let lastV = 1, nth = 0, freshV = true; const o2 = [];
       const cTotal = out.reduce((a, t) => { const m = isC(t); return a + (m ? +(m[1] || 1) : 0); }, 0);
-      out.forEach((t) => { const v = t.match(/^V(\d)$/); if (v) lastV = +v[1]; const m = isC(t); if (!m) return o2.push(t);
-        for (let r = 0; r < +(m[1] || 1); r++) { nth++; const k = cTotal === cn.length ? cn[nth - 1] : cn.includes(lastV) ? lastV : cn[cn.length - 1]; o2.push('C' + k); } }); // 후렴 횟수와 후렴 가사 수가 같으면 차례대로, 아니면 앞 절 번호를 따라
+      out.forEach((t) => { const v = t.match(/^V(\d)$/); if (v) { lastV = +v[1]; freshV = true; } const m = isC(t); if (!m) return o2.push(t);
+        for (let r = 0; r < +(m[1] || 1); r++) { nth++; const k = cTotal === cn.length ? cn[nth - 1] : !freshV ? cn[0] : cn.includes(lastV) ? lastV : cn[cn.length - 1]; o2.push('C' + k); freshV = false; } }); // 절 없이 한 번 더 부르는 후렴은 1절 후렴 // 후렴 횟수와 후렴 가사 수가 같으면 차례대로, 아니면 앞 절 번호를 따라
       out = o2;
     }
     return out.join(' - ');
@@ -7357,7 +7364,9 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         if (pages) pages.forEach((lines, pi) => mine.push({ kind: 'lyrics', lines, section: k, songId: it.song.id, key: it.song.id + '|' + k + '|' + oc + '|' + pi }));
         else if (hole[k] && !shown[k]) { shown[k] = true; mine.push({ kind: 'lyrics', lines: ['(' + k + ' 가사 없음)', '눌러서 넣기'], section: k, songId: it.song.id, placeholder: true, key: it.song.id + '|' + k + '|ph' }); }
       });
-      if (mine.some((s) => !s.placeholder) && (it.song.title || '').trim()) mine.unshift({ kind: 'song', title: it.song.title.trim(), songId: it.song.id, key: it.song.id + '|t' });
+      const prevIt = items[items.indexOf(it) - 1], prevSrc = prevIt && ((svc && svc.data.songs.find((x) => x.id === prevIt.song.id)) || prevIt.song), joined = whole && !!prevSrc && isSegue(prevSrc);
+      if (joined && mine[0]) mine[0].joined = true; // 앞 곡에서 바로 이어짐: 제목 장 없이 가사부터
+      if (!joined && mine.some((s) => !s.placeholder) && (it.song.title || '').trim()) mine.unshift({ kind: 'song', title: it.song.title.trim(), songId: it.song.id, key: it.song.id + '|t' });
       const holes = Object.keys(hole).length; if (holes) warnings.push({ level: 'yellow', msg: tag + Object.keys(hole).join(', ') + ' 가사가 비어 있습니다. 점선 슬라이드를 눌러 넣거나 그대로 두면 그 부분은 빠집니다.', sectionId: null });
       slides = slides.concat(mine.map((s) => Object.assign({ sectionId: it.cur && s.section ? idOf(s.section) : null, item: it }, s)));
     });
@@ -7640,7 +7649,9 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const strip = `<div class="psstrip" role="list" aria-label="모든 슬라이드">${view.map((x, i) => `<button role="listitem" data-act="ps-jump" data-i="${i}" class="${i === PS.i ? 'on' : ''}${x.hidden ? ' off' : ''}${x.placeholder ? ' ph' : ''}${x.xid ? ' add' : ''}" aria-label="${i + 1}번 슬라이드${x.hidden ? ' (숨김)' : ''}">${lopSlideHtml(x, D)}<i>${i + 1}</i></button>`).join('')}</div>`;
     if (Lib.ro) return strip;
     const k = s.xkey || s.key, can = !s.placeholder && k;
-    return strip + `<div class="pstools">${can ? `<button data-act="dc-hide">${s.hidden ? '다시 보이기' : '이 장 숨기기'}</button>` : ''}${k ? '<button data-act="dc-bg">배경</button>' : ''}${k ? '<button data-act="dc-add">뒤에 페이지 추가</button>' : ''}${s.xid ? '<button data-act="sl-edit" data-i="' + PS.i + '">페이지 고치기</button>' : '<button data-act="sl-edit" data-i="' + PS.i + '">' + (s.kind === 'lyrics' ? '가사 고치기' : '글 고치기') + '</button>'}</div>`;
+    const svc9 = cur(), songs9 = (svc9 && svc9.data.songs) || [], si = songs9.findIndex((x) => x.id === s.songId), sg9 = songs9[si], nx = songs9[si + 1];
+    const seg = sg9 && nx ? `<button data-act="dc-segue" class="${isSegue(sg9) ? 'on' : ''}">${isSegue(sg9) ? '✓ 「' + esc(nx.title || '다음 곡') + '」로 바로 이어감' : '다음 곡으로 바로 이어가기'}</button>` : '';
+    return strip + `<div class="pstools">${seg}${can ? `<button data-act="dc-hide">${s.hidden ? '다시 보이기' : '이 장 숨기기'}</button>` : ''}${k ? '<button data-act="dc-bg">배경</button>' : ''}${k ? '<button data-act="dc-add">뒤에 페이지 추가</button>' : ''}${s.xid ? '<button data-act="sl-edit" data-i="' + PS.i + '">페이지 고치기</button>' : '<button data-act="sl-edit" data-i="' + PS.i + '">' + (s.kind === 'lyrics' ? '가사 고치기' : '글 고치기') + '</button>'}</div>`;
   }
   function stripScroll() { const st = $('#ps .psstrip'), on = st && st.querySelector('.on'); if (on) st.scrollLeft = on.offsetLeft - st.clientWidth / 2 + on.offsetWidth / 2; }
   function decoCard() {
@@ -7977,6 +7988,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
           <label class="f" for="sf-link">유튜브 · 참고 음원 링크</label><input id="sf-link" data-sf="link" type="text" inputmode="url" placeholder="https://…" value="${esc(g.link)}"><p class="muted">팀에 공개하면 카톡 공유에도 함께 들어갑니다.</p>
           <label class="f" for="sf-notes">공통 합주 메모</label><textarea id="sf-notes" data-sf="notes" rows="3">${esc(g.notes)}</textarea>
           <label class="f" for="sf-transition">다음 곡으로 넘어갈 때</label><input id="sf-transition" data-sf="transition" type="text" value="${esc(g.transition)}">
+          <button class="segbtn ${isSegue(g) ? 'on' : ''}" data-act="wb-segue" data-edit aria-pressed="${isSegue(g)}"><b>${isSegue(g) ? '✓ 다음 곡으로 바로 이어갑니다' : '다음 곡으로 바로 이어가기'}</b><small>켜면 가사 PPT에서 다음 곡 제목 장을 빼고 이 곡 끝에 바로 다음 곡 가사가 나옵니다.</small></button>
           <label class="f" for="sf-mine">내 메모 (이 기기에만, 합주 화면에 함께 보임)</label><textarea id="sf-mine" rows="2">${esc(MINE[g.id] || '')}</textarea></div>`;
       } else {
         const p = wpage(), lay = p ? (p.layout || g.layout || DEF_LAYOUT) : DEF_LAYOUT, mk = p && (g.markers || []).find((m) => m.id === W.sel && m.pageId === p.id);
@@ -8071,6 +8083,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   function wbClick(a, b) {
     const svc = cur(), g = wsong(), p = wpage(), i = +b.dataset.i, dd = +b.dataset.d, v = b.dataset.v, id = b.dataset.id;
     if (a !== 'wb-rm' && a !== 'wb-pgrm') W.arm = '';
+    if (a === 'wb-segue') { if (!g || Lib.ro) return; wbSnap(); g.segue = !isSegue(g); wbSave(); renderWB(); return; }
     if (a === 'wb-tab') { W.tab = v; W.picker = ''; renderWB(); window.scrollTo(0, 0); }
     else if (a === 'wb-pane') { W.pane = v; W.mode = 'scroll'; W.placing = null; W.sel = ''; W.controls = false; renderWB(); window.scrollTo(0, 0); }
     else if (a === 'wb-song') { W.songId = id; W.page = 0; W.sel = ''; W.placing = null; W.mode = 'scroll'; W.controls = false; renderWB(); }
@@ -8177,6 +8190,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (a === 'ps-jump') { PS.i = +b.dataset.i; PS.anim = 1; return renderPS(true); }
     if (a === 'dc-set') { const k = b.dataset.k, v = b.dataset.v; PS.deco = true; decoSet((d) => { if (v === 'none' || (k === 'sp' && v === 'med')) delete d[k]; else d[k] = v; }); if (k === 'tr' || k === 'an') { PS.anim = 1; renderPS(true); } return; }
     if (a === 'dc-hide') { const s9 = curSlide(); if (!s9) return; const k = s9.xkey || s9.key; return decoSet((d) => { d.hide = d.hide || {}; if (d.hide[k]) delete d.hide[k]; else d.hide[k] = 1; }, s9.hidden ? '다시 보이게 했습니다.' : '숨겼습니다. PPT에는 안 들어갑니다.'); }
+    if (a === 'dc-segue') { const s9 = curSlide(), svc9 = cur(); const g9 = s9 && svc9 && svc9.data.songs.find((x) => x.id === s9.songId); if (!g9 || Lib.ro) return; g9.segue = !isSegue(g9); return decoSet(() => {}, g9.segue ? '다음 곡 제목 장을 빼고 바로 이어갑니다.' : '다음 곡 앞에 제목 장을 다시 넣었습니다.'); }
     if (a === 'dc-unhide') return decoSet((d) => { delete d.hide; }, '숨긴 슬라이드를 모두 다시 보이게 했습니다.');
     if (a === 'dc-bgreset') return decoSet((d) => { delete d.bg; }, '배경을 모두 기본 서식으로 돌렸습니다.');
     if (a === 'dc-bg') { PS.bgScope = b.dataset.all ? 'all' : 'one'; return bgSheet(!!b.dataset.all); }
