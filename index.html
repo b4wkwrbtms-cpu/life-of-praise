@@ -7280,6 +7280,38 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       const canon = { bridge: 'Bridge', chorus: 'C', prechorus: 'PC', tag: 'Tag' }[p.type] || (p.type === 'verse' ? 'V' : null); // B·후렴·브릿지처럼 적어도 송폼의 이름과 맞춘다
       [sec.label, p.label, base + (p.number || ''), p.number ? null : base, canon && canon + (p.number || ''), canon && !p.number ? canon : null, canon && canon !== 'V' && p.number === 1 ? canon : null].forEach((k) => { if (k && !(k in lyrics)) lyrics[k] = text; });
     });
+    splitStackedVerses(lyrics);
+    const fixed = verseForm(formText, lyrics); if (fixed !== formText) return lopDraftFinish(fixed, lyrics);
+    return lopDraftFinish(formText, lyrics);
+  }
+  /* 「V」 한 칸에 1절·2절이 같이 적힌 경우: 줄 앞 번호(1. 2.)로 나눠 V1·V2로 둔다 */
+  function splitStackedVerses(lyrics) {
+    const src = lyrics.V; if (!src) return; if (!lyrics.V1 && lyrics.V2) lyrics.V1 = src;
+    const parts = {}; let cur = 0;
+    src.split('\n').forEach((line) => { const m = line.match(/^\s*([1-9])\s*[.)]\s*(.*)$/); if (m) { cur = +m[1]; line = m[2]; } if (cur) (parts[cur] = parts[cur] || []).push(line); });
+    const nums = Object.keys(parts).map(Number).sort((a, b) => a - b); if (nums.length < 2) return;
+    nums.forEach((n) => { const t = parts[n].join('\n').trim(); if (t && !lyrics['V' + n]) lyrics['V' + n] = t; });
+    lyrics.V = lyrics.V1 || lyrics.V;
+  }
+  /* 송폼에 번호 없는 V만 있는데 가사는 1절·2절이 따로 있을 때:
+     V가 여러 번이면 차례로 V1, V2…  V가 한 번뿐이면(또는 Vx2) 그 자리에 1절·2절을 모두 넣는다 */
+  function verseForm(formText, lyrics) {
+    const nums = []; for (let n = 1; n < 10; n++) if ((lyrics['V' + n] || '').trim()) nums.push(n);
+    if (nums.length < 2) return formText;
+    const toks = formText.split(/\s*-\s*/), isV = (t) => t.replace(/\s+/g, '').match(/^(?:v|verse|벌스|절)(?:[x×*](\d+))?$/i);
+    const total = toks.reduce((a, t) => { const m = isV(t); return a + (m ? +(m[1] || 1) : 0); }, 0); if (!total) return formText;
+    let seen = 0; const out = [];
+    toks.forEach((t) => {
+      const m = isV(t); if (!m) return out.push(t);
+      for (let r = 0; r < +(m[1] || 1); r++) {
+        seen++;
+        if (seen === total && seen <= nums.length) nums.slice(seen - 1).forEach((n) => out.push('V' + n)); // 마지막 V에 남은 절을 모두
+        else out.push('V' + nums[(seen - 1) % nums.length]);
+      }
+    });
+    return out.join(' - ');
+  }
+  function lopDraftFinish(formText, lyrics) {
     let order = []; try { order = LOP.parseCongregationForm(formText); } catch (e) { /* 아래에서 경고 */ }
     if (order.includes('Tag') && !('Tag' in lyrics)) { // Tag = 곡 끝에 후렴 마지막 줄을 되풀이하는 마무리. 따로 적지 않았으면 후렴 마지막 줄을 쓴다
       const ti = order.indexOf('Tag'), before = order.slice(0, ti).reverse().find((k) => /^C\d*$/.test(k) && lyrics[k]) || (lyrics.C ? 'C' : null);
