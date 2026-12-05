@@ -7506,7 +7506,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   function songMissing(g) { // 송폼 순서에 있는데 가사가 없는 구간 (간주·전주·후주 제외)
     if (!songHasLyrics(g)) return [];
     const have = new Set((g.lyrics || []).filter((l) => (l.lines || []).join('').trim()).map((l) => normSec(l.label || ((l.type === 'verse' ? 'V' : '') + (l.number || '')))));
-    const out = []; (g.form || []).forEach((f) => { const k = normSec(f.type); if (!k || NOLYR.test(k) || have.has(k) || out.includes(k)) return; if (/^(TAG|태그)$/.test(k) && [...have].some((h) => /^C\d*$/.test(h))) return; if (/^V1$/.test(k) && have.has('V')) return; out.push(k); });
+    const out = []; (g.form || []).forEach((f) => { const k = normSec(f.type); if (!k || NOLYR.test(k) || have.has(k) || out.includes(k)) return; if (/^(TAG|태그)$/.test(k) && [...have].some((h) => /^C\d*$/.test(h))) return; if (/^V1$/.test(k) && have.has('V')) return; if (/^[A-Z]+$/.test(k) && have.has(k + '1')) return; out.push(k); });
     return out;
   }
   const batchTargets = () => { const svc = cur(); return svc ? svc.data.songs.filter((g) => (g.pages || []).length && (!songHasLyrics(g) || songMissing(g).length)) : []; };
