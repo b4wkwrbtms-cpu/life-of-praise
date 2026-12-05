@@ -7312,7 +7312,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         for (let r = 0; r < +(m[1] || 1); r++) {
           seen++;
           if (seen === total && seen <= nums.length) nums.slice(seen - 1).forEach((n) => out.push('V' + n)); // 마지막 V에 남은 절을 모두
-          else out.push('V' + nums[Math.min(seen, nums.length) - 1]); // 절이 모자라면 마지막 절을 다시
+          else out.push('V' + nums[(seen - 1) % nums.length]); // 절이 모자라면 1절부터 다시
         }
       });
     }
