@@ -6416,6 +6416,7 @@ const SF = (() => {
 1. 눈에 보이는 글자만 옮긴다. 아는 곡이라도 기억으로 가사를 채우거나 지어내지 않는다. 읽지 못한 글자는 [?]로 남기고 unreadable에 어디인지 적는다.
 2. 한 단(한 줄의 오선) 아래에 가사가 두 줄 이상 겹쳐 적혀 있으면 각 가사 줄은 서로 다른 절이다. 줄 앞에 "1." "2." 같은 번호가 있으면 번호가 우선이고, 없으면 윗줄이 1절, 아랫줄이 2절이다. 먼저 각 단에 가사 줄이 몇 줄인지 세고, 1절은 모든 단의 첫째 줄만, 2절은 모든 단의 둘째 줄만 이어서 읽는다. 위아래 줄을 한 줄로 이어 붙이지 않는다.
 3. 가사가 세 줄, 네 줄 겹쳐 있으면 3절, 4절까지 있다. 절은 멜로디가 같아도 V1, V2, V3, V4로 나눠 따로 적는다. 가사가 한 줄만 있는 후렴·브릿지는 한 섹션이다.
+3-2. 「Chorus」「후렴」 표시 아래에도 가사가 두 줄 이상 겹쳐 있으면, 절마다 후렴 가사가 다른 곡이다. 윗줄부터 C1, C2, C3로 나눠 적는다(1절 뒤 후렴이 C1, 2절 뒤 후렴이 C2). 후렴 가사를 한 섹션으로 이어 붙이지 않는다. 「Verse」는 V, 「Chorus」는 C, 「Pre-Chorus」는 PC, 「Bridge」는 Bridge로 적는다.
 3-1. 2절·3절 가사는 1절과 같은 자리에 겹쳐 있지 않고, 악보 뒷부분(예: 후렴 뒤, D.S.로 돌아오는 단)에 "2." "3." 번호와 함께 따로 적혀 있는 경우가 많다. 이때 그 단들의 가사가 2절·3절의 전부이거나 일부다. 1절 자리의 멜로디를 따라 다시 부른다고 보고 V2, V3로 따로 적는다. 2절·3절 가사가 일부만 적혀 있으면 적힌 만큼만 적고 confidence를 낮춘다.
 4. 도돌이표, 1번·2번 괄호, D.S., Coda가 있으면 절마다 실제로 부르는 마디 순서대로 펼쳐서 그 절의 가사를 만든다. 1번 괄호 안 가사는 1절에만, 2번 괄호 안 가사는 2절에만 넣는다.
 5. lines는 부르는 프레이즈 단위(쉼표, 긴 음표, 마디 끝의 숨 쉬는 자리)로 나눈다. 한 줄은 대략 한글 5~14자다. 음절 사이의 하이픈과 늘임표는 지우고 띄어쓰기를 되살린다.
@@ -7280,37 +7281,46 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       const canon = { bridge: 'Bridge', chorus: 'C', prechorus: 'PC', tag: 'Tag' }[p.type] || (p.type === 'verse' ? 'V' : null); // B·후렴·브릿지처럼 적어도 송폼의 이름과 맞춘다
       [sec.label, p.label, base + (p.number || ''), p.number ? null : base, canon && canon + (p.number || ''), canon && !p.number ? canon : null, canon && canon !== 'V' && p.number === 1 ? canon : null].forEach((k) => { if (k && !(k in lyrics)) lyrics[k] = text; });
     });
-    splitStackedVerses(lyrics);
+    splitStackedVerses(lyrics); splitStackedVerses(lyrics, 'C');
     const fixed = verseForm(formText, lyrics); if (fixed !== formText) return lopDraftFinish(fixed, lyrics);
     return lopDraftFinish(formText, lyrics);
   }
   /* 「V」 한 칸에 1절·2절이 같이 적힌 경우: 줄 앞 번호(1. 2.)로 나눠 V1·V2로 둔다 */
-  function splitStackedVerses(lyrics) {
-    const src = lyrics.V; if (!src) return; if (!lyrics.V1 && lyrics.V2) lyrics.V1 = src;
+  function splitStackedVerses(lyrics, L = 'V') {
+    const src = lyrics[L]; if (!src) return; if (!lyrics[L + '1'] && lyrics[L + '2']) lyrics[L + '1'] = src;
     const parts = {}; let cur = 0;
     src.split('\n').forEach((line) => { const m = line.match(/^\s*([1-9])\s*[.)]\s*(.*)$/); if (m) { cur = +m[1]; line = m[2]; } if (cur) (parts[cur] = parts[cur] || []).push(line); });
     const nums = Object.keys(parts).map(Number).sort((a, b) => a - b); if (nums.length < 2) return;
-    nums.forEach((n) => { const t = parts[n].join('\n').trim(); if (t && !lyrics['V' + n]) lyrics['V' + n] = t; });
-    lyrics.V = lyrics.V1 || lyrics.V;
+    nums.forEach((n) => { const t = parts[n].join('\n').trim(); if (t && !lyrics[L + n]) lyrics[L + n] = t; });
+    lyrics[L] = lyrics[L + '1'] || lyrics[L];
   }
   /* 송폼에 번호 없는 V만 있는데 가사는 1절·2절이 따로 있을 때:
      V가 여러 번이면 차례로 V1, V2…  V가 한 번뿐이면(또는 Vx2) 그 자리에 1절·2절을 모두 넣는다 */
   function verseForm(formText, lyrics) {
     const toks = formText.split(/\s*-\s*/), isV = (t) => t.replace(/\s+/g, '').match(/^(?:v|verse|벌스|절)(?:[x×*](\d+))?$/i);
     const named = new Set(toks.map((t) => (t.replace(/\s+/g, '').match(/^(?:v|verse)([1-9])/i) || [])[1]).filter(Boolean).map(Number)); // 송폼에 V2처럼 번호로 적힌 절
-    const nums = []; for (let n = 1; n < 10; n++) if ((lyrics['V' + n] || '').trim() && (!named.has(n) || n === 1)) nums.push(n);
-    if (named.size) { nums.splice(0, nums.length, ...nums.filter((n) => !named.has(n))); if (!nums.length) nums.push(1); }
-    if (nums.length < 2 && !named.size) return formText;
-    const total = toks.reduce((a, t) => { const m = isV(t); return a + (m ? +(m[1] || 1) : 0); }, 0); if (!total) return formText;
-    let seen = 0; const out = [];
-    toks.forEach((t) => {
-      const m = isV(t); if (!m) return out.push(t);
-      for (let r = 0; r < +(m[1] || 1); r++) {
-        seen++;
-        if (seen === total && seen <= nums.length) nums.slice(seen - 1).forEach((n) => out.push('V' + n)); // 마지막 V에 남은 절을 모두
-        else out.push('V' + nums[(seen - 1) % nums.length]);
-      }
-    });
+    const nums = []; for (let n = 1; n < 10; n++) if ((lyrics['V' + n] || '').trim() && !named.has(n)) nums.push(n);
+    if (named.size && !nums.length) nums.push(1);
+    let out = toks;
+    if (nums.length >= 2 || named.size) {
+      const total = toks.reduce((a, t) => { const m = isV(t); return a + (m ? +(m[1] || 1) : 0); }, 0);
+      let seen = 0; out = [];
+      toks.forEach((t) => {
+        const m = isV(t); if (!m) return out.push(t);
+        for (let r = 0; r < +(m[1] || 1); r++) {
+          seen++;
+          if (seen === total && seen <= nums.length) nums.slice(seen - 1).forEach((n) => out.push('V' + n)); // 마지막 V에 남은 절을 모두
+          else out.push('V' + nums[Math.min(seen, nums.length) - 1]); // 절이 모자라면 마지막 절을 다시
+        }
+      });
+    }
+    // 절마다 후렴 가사가 다를 때(C1·C2·C3): 번호 없는 C는 바로 앞에서 부른 절 번호의 후렴으로
+    const cn = []; for (let n = 1; n < 10; n++) if ((lyrics['C' + n] || '').trim()) cn.push(n);
+    if (cn.length >= 2) {
+      const isC = (t) => t.replace(/\s+/g, '').match(/^(?:c|chorus|후렴)(?:[x×*](\d+))?$/i); let lastV = 1; const o2 = [];
+      out.forEach((t) => { const v = t.match(/^V(\d)$/); if (v) lastV = +v[1]; const m = isC(t); if (!m) return o2.push(t); const k = cn.includes(lastV) ? lastV : cn[cn.length - 1]; for (let r = 0; r < +(m[1] || 1); r++) o2.push('C' + k); });
+      out = o2;
+    }
     return out.join(' - ');
   }
   function lopDraftFinish(formText, lyrics) {
