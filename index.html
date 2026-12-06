@@ -539,6 +539,11 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 .segbtn b{display:block;font-size:14.5px}.segbtn small{display:block;margin-top:3px;font-size:12.5px;color:var(--sub);line-height:1.45;word-break:keep-all}
 .segbtn.on{border:1px solid var(--pine);background:#eef4ef}.segbtn.on b{color:var(--pine)}
 .pstools button.on{background:#eef4ef;border-color:var(--pine);color:var(--pine)}
+.cp-projector .cp-sb{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;margin:0;white-space:pre}
+.cp-projector .cp-sb span{display:block}
+.cp-font-gowun .cp-sb-label,.cp-font-gowun .cp-sb-title{font-family:PraiseGowunTitle,serif;font-weight:700}
+.cp-font-uelin .cp-sb-label,.cp-font-uelin .cp-sb-title{font-family:PraiseUelinTitle,serif;font-weight:800}
+.cp-sb-label{letter-spacing:-.01em}
 </style>
 </head>
 <body>
@@ -5527,6 +5532,22 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
   }
 
   // ../../lop-backup/source/lib/congregation-pptx.ts
+  // 주일예배 시작 화면: 왼쪽 정렬 표지 (배경 cover_sunday.jpg에 빛의 십자가와 제목 밑줄이 그려져 있다)
+  function sundayCoverBoxes(info) {
+    const label = (info.label || "\uC8FC\uC77C\uC608\uBC30").trim(), out = [];
+    const d = String(info.date || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    const day = d ? `${d[1]}. ${+d[2]}. ${+d[3]}. ${["\uC8FC\uC77C", "\uC6D4\uC694\uC77C", "\uD654\uC694\uC77C", "\uC218\uC694\uC77C", "\uBAA9\uC694\uC77C", "\uAE08\uC694\uC77C", "\uD1A0\uC694\uC77C"][new Date(+d[1], d[2] - 1, +d[3]).getDay()]}` : String(info.date || "").trim();
+    if (info.church) out.push({ role: "church", x: 0.72, y: 0.6, w: 5, h: 0.34, size: 13, lines: [info.church.trim()], color: "F2B37A" });
+    const L = congregationHeadingLayout(label, 64, 6.2, 1.35);
+    out.push({ role: "label", x: 0.68, y: 1.25, w: 6.2, h: 1.35, size: L.size, lines: L.lines, linePitch: L.size * 1.15, color: "FFFFFF", head: true });
+    const t = String(info.title || "").trim();
+    if (t && t !== label) { const T2 = congregationHeadingLayout(t, 26, 6.0, 0.62); out.push({ role: "title", x: 0.72, y: 3.0, w: 6.0, h: 0.62, size: T2.size, lines: T2.lines, linePitch: T2.size * 1.2, color: "F3EEE8", head: true }); }
+    const sub = String(info.subtitle || "").trim();
+    if (sub && sub !== t) out.push({ role: "sub", x: 0.72, y: 3.64, w: 6.0, h: 0.38, size: 15, lines: [sub], color: "F6C9A8" });
+    out.push({ role: "note", x: 0.72, y: 4.3, w: 6.0, h: 0.34, size: 14, lines: [info.note || "\uC228\uC744 \uACE0\uB974\uACE0, \uC8FC\uB2D8 \uC55E\uC5D0 \uB9C8\uC74C\uC744 \uBAA8\uC74D\uC2DC\uB2E4"], color: "DCE3EE" });
+    if (day) out.push({ role: "date", x: 0.72, y: 4.82, w: 5, h: 0.3, size: 11.5, lines: [day], color: "8F9BB3" });
+    return out;
+  }
   function worshipTemplateTitle(template) {
     return template === "friday" ? "\uAE08\uC694\uCCA0\uC57C" : "\uC8FC\uC77C\uC608\uBC30";
   }
@@ -5569,7 +5590,7 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
     const runStyle = `lang="ko-KR" sz="${Math.round(b.size * 100)}" b="${b.bold ? "1" : "0"}" dirty="0"`;
     const font = xml(b.font);
     const face = `<a:solidFill><a:srgbClr val="${b.color ?? colors.white}"/></a:solidFill><a:latin typeface="${font}"/><a:ea typeface="${font}"/><a:cs typeface="${font}"/>`;
-    const paragraphs = b.lines.map((line) => `<a:p><a:pPr algn="ctr"><a:lnSpc>${b.linePitch ? `<a:spcPts val="${Math.round(b.linePitch * 100)}"/>` : '<a:spcPct val="100000"/>'}</a:lnSpc><a:buNone/></a:pPr><a:r><a:rPr ${runStyle}>${face}</a:rPr><a:t xml:space="preserve">${xml(line)}</a:t></a:r><a:endParaRPr ${runStyle}/></a:p>`).join("");
+    const paragraphs = b.lines.map((line) => `<a:p><a:pPr algn="${b.align === "l" ? "l" : "ctr"}"><a:lnSpc>${b.linePitch ? `<a:spcPts val="${Math.round(b.linePitch * 100)}"/>` : '<a:spcPct val="100000"/>'}</a:lnSpc><a:buNone/></a:pPr><a:r><a:rPr ${runStyle}>${face}</a:rPr><a:t xml:space="preserve">${xml(line)}</a:t></a:r><a:endParaRPr ${runStyle}/></a:p>`).join("");
     return `<p:sp><p:nvSpPr><p:cNvPr id="${b.id}" name="${xml(b.name)}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${Math.round(b.x * inch)}" y="${Math.round(b.y * inch)}"/><a:ext cx="${Math.round(b.w * inch)}" cy="${Math.round(b.h * inch)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="${b.linePitch ? "none" : "square"}" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr">${b.linePitch ? "<a:noAutofit/>" : "<a:normAutofit/>"}</a:bodyPr><a:lstStyle/>${paragraphs}</p:txBody></p:sp>`;
   }
   function congregationHeadingLayout(text, preferred, width, height) {
@@ -5624,6 +5645,8 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
         lines: slide.lines ?? [],
         linePitch: bodySize * 1.45
       });
+    } else if (slide.kind === "cover" && options.template === "sunday") {
+      sundayCoverBoxes({ label: slide.label, title, subtitle, church: options.churchName, date: options.date }).forEach((b, i) => boxes.push({ id: i + 2, name: b.role, x: b.x, y: b.y, w: b.w, h: b.h, size: b.size, lines: b.lines, linePitch: b.linePitch || b.size * 1.2, color: b.color, align: "l", bold: b.head ? faces.title.bold : false, font: b.head ? faces.title.name : faces.body.name }));
     } else if (slide.kind === "cover" || slide.kind === "song") {
       const cover = slide.kind === "cover";
       const main = title || (cover ? worshipTemplateTitle(options.template) : "");
@@ -5704,7 +5727,7 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
   function background(slide, template) {
     if (slide.bg && slide.bg.img) return slide.bg.name;
     if (slide.bg && slide.bg.color) return null;
-    if (slide.kind === "cover") return template === "friday" ? "section.png" : "cover.png";
+    if (slide.kind === "cover") return template === "friday" ? "section.png" : template === "sunday" ? "cover_sunday.jpg" : "cover.png";
     return slide.kind === "song" ? "section.png" : "lyrics.png";
   }
   var loadAsset = async (name) => {
@@ -6008,7 +6031,7 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
     }
     return new Uint8Array(await r.arrayBuffer());
   };
-  globalThis.LOP = { buildCongregationPptx: (o) => buildCongregationPptx(o, loader), congregationLyricSize, congregationHeadingLayout, worshipTemplateTitle, getCongregationSongSlides, parseCongregationForm, isInstrumentalSection, congregationLyricIssueLabel, formatRecognizedCongregationLyrics, paginateCongregationLines };
+  globalThis.LOP = { buildCongregationPptx: (o) => buildCongregationPptx(o, loader), congregationLyricSize, congregationHeadingLayout, sundayCoverBoxes, worshipTemplateTitle, getCongregationSongSlides, parseCongregationForm, isInstrumentalSection, congregationLyricIssueLabel, formatRecognizedCongregationLyrics, paginateCongregationLines };
 })();
 </script>
 <script>/* 송폼 PPT — 화면과 무관한 순수 로직 (파서·검사·슬라이드 구성) */
@@ -7347,7 +7370,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   function lopDeck(items) {
     const svc = cur(), whole = items.length > 1 || !items[0].cur;
     let slides = [], warnings = [];
-    if (whole) slides.push({ kind: 'cover', title: (svc && svc.data.title) || LOP.worshipTemplateTitle(S.opts.tpl), subtitle: (svc && svc.data.passage) || '' });
+    if (whole) slides.push({ kind: 'cover', label: (svc && svc.data.listName && svc.data.listName !== '미분류' ? svc.data.listName : '') || LOP.worshipTemplateTitle(S.opts.tpl), title: (svc && svc.data.title) || LOP.worshipTemplateTitle(S.opts.tpl), subtitle: (svc && svc.data.passage) || '' });
     items.forEach((it) => {
       const name = it.song.title || '제목 없음', tag = it.cur ? '' : '[' + name + '] ';
       if (!it.song.sections.some((x) => x.lines.join('').trim())) { if (!whole) warnings.push({ level: 'red', msg: '가사가 없어 슬라이드를 만들 수 없습니다.', sectionId: null }); return; }
@@ -7409,6 +7432,10 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const o = S.opts, svc = cur(), cover = s.kind === 'cover', heading = cover || s.kind === 'song';
     const bg = cover && o.tpl === 'sunday' ? 'cover' : heading ? 'section' : 'lyrics';
     let inner = '';
+    if (cover && o.tpl === 'sunday') {
+      inner = LOP.sundayCoverBoxes({ label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: svc ? svc.data.date : '' }).map((b) => `<span class="cp-sb cp-sb-${b.role}" style="left:${b.x * 10}%;top:${b.y / 5.625 * 100}%;width:${b.w * 10}%;height:${b.h / 5.625 * 100}%;font-size:${b.size / 7.2}cqw;color:#${b.color};line-height:${(b.linePitch || b.size * 1.2) / b.size}">${b.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>`).join('');
+      return `<div class="cp-projector cp-font-${o.cfont} cp-style-sunday cp-cover cp-cover-sunday${s.hidden ? ' cp-hidden' : ''}" style="background-image:url(congregation/cover_sunday.jpg);${bgCss(s)}">${inner}${s.hidden ? '<em class="cp-hide-tag">숨김 · PPT에 안 들어감</em>' : ''}</div>`;
+    }
     if (heading) {
       const L = LOP.congregationHeadingLayout(s.title || '', cover ? 52 : 50, 9.04, 1.4), sub = s.subtitle && s.subtitle !== s.title ? LOP.congregationHeadingLayout(s.subtitle, 22, 9, .68) : null;
       inner = (cover ? `<span class="cp-slide-church">${esc(CHURCH)}</span>` : '') + `<span class="cp-slide-heading" style="font-size:${L.size / 7.2}cqw">${L.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>` + (sub ? `<span class="cp-slide-subtitle" style="font-size:${sub.size / 7.2}cqw">${sub.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>` : '') + (cover ? `<span class="cp-slide-date">${esc(svc ? svc.data.date : '')}</span>` : '');
@@ -7490,7 +7517,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     try {
       const deco = (cur() && S.mode === 'set' && cur().data.deco) || {}, bin = {};
       const bgOut = (s) => { if (!s.bg) return undefined; if (s.bg.t === 'c') return { color: s.bg.c.replace('#', '').toUpperCase() }; if (!bin[s.bg.id]) bin[s.bg.id] = Uint8Array.from(atob(s.bg.src.split(',')[1]), (c) => c.charCodeAt(0)); return { img: bin[s.bg.id], name: 'bg_' + s.bg.id.replace(/[^\w]/g, '') + '.jpg' }; };
-      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: false, transition: { type: deco.tr || 'none', speed: deco.sp || 'med' }, textAnim: deco.an || 'none', title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section, bg: bgOut(s) })) })
+      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: false, transition: { type: deco.tr || 'none', speed: deco.sp || 'med' }, textAnim: deco.an || 'none', title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, label: s.label, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section, bg: bgOut(s) })) })
         : await SFPPT.toFile(window.PptxGenJS, window.JSZip, { title: D.title }, slides, o, D.fs, 'blob');
       await saveFile(name, blob);
       msg.textContent = '받았습니다. 아이폰에서는 공유 창이 뜨면 "파일에 저장"을 고르세요. 가사는 PowerPoint·Keynote에서 바로 고칠 수 있습니다.'; msg.className = 'status';
@@ -7762,12 +7789,14 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const o = S.opts, Wd = 1600, Hd = 900, IN = Wd / 10, PT = IN / 72, c = document.createElement('canvas'); c.width = Wd; c.height = Hd; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle';
     const box = (lines, font, size, color, bx, by, bw, bh, pitch) => { x.font = font.replace('SZ', size * PT + 'px'); x.fillStyle = color; const lh = (pitch || size * 1.2) * PT, y0 = by * IN + bh * IN / 2 - (lines.length - 1) * lh / 2; lines.forEach((l, i) => x.fillText(l, (bx + bw / 2) * IN, y0 + i * lh)); };
     if (D.lop) {
-      const cover = s.kind === 'cover', heading = cover || s.kind === 'song', bg = cover && o.tpl === 'sunday' ? 'cover' : heading ? 'section' : 'lyrics';
+      const cover = s.kind === 'cover', heading = cover || s.kind === 'song', bg = cover && o.tpl === 'sunday' ? 'cover_sunday' : heading ? 'section' : 'lyrics';
       if (s.bg && s.bg.t === 'c') { x.fillStyle = s.bg.c; x.fillRect(0, 0, Wd, Hd); }
       else if (s.bg && s.bg.t === 'i') { const ck = 'i:' + s.bg.id; if (!cache[ck]) cache[ck] = await loadImg(s.bg.src); x.drawImage(cache[ck], 0, 0, Wd, Hd); }
-      else { if (!cache[bg]) cache[bg] = await loadImg('congregation/' + bg + '.png'); x.drawImage(cache[bg], 0, 0, Wd, Hd); }
+      else { if (!cache[bg]) cache[bg] = await loadImg('congregation/' + bg + (bg === 'cover_sunday' ? '.jpg' : '.png')); x.drawImage(cache[bg], 0, 0, Wd, Hd); }
       const body = o.cfont === 'uelin' ? '600 SZ PraiseUelin, sans-serif' : '700 SZ PraiseGowun, sans-serif', head = o.cfont === 'uelin' ? '800 SZ PraiseUelinTitle, sans-serif' : '700 SZ PraiseGowunTitle, serif';
-      if (heading) {
+      if (cover && o.tpl === 'sunday') {
+        x.textAlign = 'left'; LOP.sundayCoverBoxes({ label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: cur() ? cur().data.date : '' }).forEach((b) => { x.font = (b.head ? head : body).replace('SZ', b.size * PT + 'px'); x.fillStyle = '#' + b.color; const lh = (b.linePitch || b.size * 1.2) * PT, y0 = b.y * IN + b.h * IN / 2 - (b.lines.length - 1) * lh / 2; b.lines.forEach((l, i) => x.fillText(l, b.x * IN, y0 + i * lh)); }); x.textAlign = 'center';
+      } else if (heading) {
         const L = LOP.congregationHeadingLayout(s.title || '', cover ? 52 : 50, 9.04, 1.4); box(L.lines, head, L.size, '#ffffff', .48, cover ? 1.46 : 1.25, 9.04, 1.4);
         if (s.subtitle && s.subtitle !== s.title) { const sub = LOP.congregationHeadingLayout(s.subtitle, 22, 9, .68); box(sub.lines, body, sub.size, '#f6c9a8', .5, cover ? 3.02 : 2.83, 9, .68); }
         if (cover) { box([CHURCH], body, 15, o.tpl === 'friday' ? '#f6c9a8' : '#ffa055', .5, .48, 9, .45); box([cur() ? cur().data.date : ''], body, 13, '#ffffff', .5, 4.85, 9, .4); }
