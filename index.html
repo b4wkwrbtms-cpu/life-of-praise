@@ -7107,7 +7107,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const cv = ensureCanvas(im);
     for (const top of [0, 0.45]) {
       const c = document.createElement('canvas'); c.width = cv.width; c.height = Math.round(cv.height * 0.55);
-      c.getContext('2d').drawImage(cv, 0, -Math.round(cv.height * top)); out.push(await canvasBlob(c));
+      const hx = c.getContext('2d'); hx.fillStyle = '#fff'; hx.fillRect(0, 0, c.width, c.height); hx.drawImage(cv, 0, -Math.round(cv.height * top)); out.push(await canvasBlob(c));
     }
     return out;
   }
@@ -7209,7 +7209,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   function ensureCanvas(im) { // AI 읽기용: 긴 변 2000px 이하의 그림으로
     if (im.canvas) return im.canvas;
     const k = Math.min(1, 2000 / Math.max(im.el.naturalWidth, im.el.naturalHeight)), c = document.createElement('canvas');
-    c.width = Math.round(im.el.naturalWidth * k); c.height = Math.round(im.el.naturalHeight * k); c.getContext('2d').drawImage(im.el, 0, 0, c.width, c.height); im.canvas = c; return c;
+    c.width = Math.round(im.el.naturalWidth * k); c.height = Math.round(im.el.naturalHeight * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im.el, 0, 0, c.width, c.height); im.canvas = c; return c; // 투명 PNG는 JPEG로 바꾸면 까맣게 되므로 흰 바탕을 먼저 깐다
   }
 
   /* 1·2절이 겹쳐 적힌 가상 악보 그리기 (AI 읽기 시험용) */
