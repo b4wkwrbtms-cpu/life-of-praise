@@ -6438,7 +6438,7 @@ const SF = (() => {
     return song;
   }
 
-  const AI_PROMPT = (pages, split, formHint, need) => `너는 찬양 악보를 읽는 도구다. 첨부한 이미지는 찬양 악보 ${pages}쪽이다.${formHint ? ' 이 곡을 부르는 순서(송폼)는 「' + formHint + '」다. 이 순서에 나오는 절과 후렴의 가사를 모두 찾아라.' : ''}${need && need.length ? ' 특히 ' + need.join(', ') + ' 가사가 아직 없다. 이 절들을 반드시 찾아 적어라.' : ''}${split ? ' 글자가 잘 보이도록 각 쪽을 위 조각, 아래 조각 순서로 잘라서 보냈고 두 조각은 조금 겹친다. 겹친 부분의 가사를 두 번 적지 마라.' : ''} 악보에 인쇄되었거나 손으로 적힌 가사와 송폼(곡 진행 순서)을 읽어 아래 형식의 JSON 하나만 답하라. 설명 문장은 쓰지 마라.
+  const AI_PROMPT = (pages, split, formHint, need, marks) => `너는 찬양 악보를 읽는 도구다. 첨부한 이미지는 찬양 악보 ${pages}쪽이다.${marks ? ' 찬양팀이 악보 위에 구간이 시작되는 곳을 직접 표시해 두었다: ' + marks + '. 이 표시를 가장 먼저 믿고, 표시된 곳부터 다음 표시 전까지를 그 구간의 가사로 나눈다. 예를 들어 「C (위에서 54%)」와 「V2 (위에서 77%)」가 있으면 77% 아래 가사는 C가 아니라 V2다.' : ''}${formHint ? ' 이 곡을 부르는 순서(송폼)는 「' + formHint + '」다. 이 순서에 나오는 절과 후렴의 가사를 모두 찾아라.' : ''}${need && need.length ? ' 특히 ' + need.join(', ') + ' 가사가 아직 없다. 이 절들을 반드시 찾아 적어라.' : ''}${split ? ' 글자가 잘 보이도록 각 쪽을 위 조각, 아래 조각 순서로 잘라서 보냈고 두 조각은 조금 겹친다. 겹친 부분의 가사를 두 번 적지 마라.' : ''} 악보에 인쇄되었거나 손으로 적힌 가사와 송폼(곡 진행 순서)을 읽어 아래 형식의 JSON 하나만 답하라. 설명 문장은 쓰지 마라.
 
 규칙
 1. 눈에 보이는 글자만 옮긴다. 아는 곡이라도 기억으로 가사를 채우거나 지어내지 않는다. 읽지 못한 글자는 [?]로 남기고 unreadable에 어디인지 적는다.
@@ -7567,7 +7567,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         let need = songMissing(g0), out = null, read = null, seen = [];
         for (let pass = 0; pass < 2; pass++) { // 1차로 읽고, 송폼·절 번호와 맞춰 보아 빠진 절이 있으면 그 절만 한 번 더 읽는다
           if (pass) { BA.state[g0.id] = 'read2'; renderBatch(true); }
-          const j = await sample.json(SF.AI_PROMPT(ims.length, split, formHint, need), { images: blobs, modelTier: 'complex', cache: false, signal: BA.ctl.signal, onText: ({ text }) => { BA.state[g0.id] = (pass ? 'read2:' : 'read:') + text.length; renderBatch(true); } });
+          const marks = (g0.markers || []).filter((m) => m.type && /^(V|C|PC|B|Bridge|Tag|Pre|Verse|Chorus)/i.test(m.type)).map((m) => ({ m, pi: (g0.pages || []).findIndex((p) => p.id === m.pageId) })).filter((o) => o.pi >= 0).sort((a, b) => a.pi - b.pi || a.m.y - b.m.y).map((o) => `${o.m.type} (${(g0.pages || []).length > 1 ? o.pi + 1 + '쪽 ' : ''}위에서 ${Math.round(o.m.y * 100)}%)`).join(', ');
+          const j = await sample.json(SF.AI_PROMPT(ims.length, split, formHint, need, marks), { images: blobs, modelTier: 'complex', cache: false, signal: BA.ctl.signal, onText: ({ text }) => { BA.state[g0.id] = (pass ? 'read2:' : 'read:') + text.length; renderBatch(true); } });
           if (!j || typeof j !== 'object' || !Array.isArray(j.sections)) throw { code: 'invalid_json' };
           seen = (Array.isArray(j.verseNumbersSeen) ? j.verseNumbersSeen : []).map(Number).filter((n) => n > 0 && n < 10);
           const now = cur(), k = now ? now.data.songs.findIndex((x) => x.id === g0.id) : -1; if (k < 0) { BA.state[g0.id] = 'gone'; out = null; break; }
