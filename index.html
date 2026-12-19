@@ -7915,35 +7915,96 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (line) lines.push(line); return lines;
   }
   /* 원본 renderScore와 같은 계산: 원본 악보 위에 송폼 글과 구간 표시를 그린다 */
+  /* 악보 위 송폼 표기: 악보 그림은 절대 덮지 않는다. 위쪽 띠에 진행 순서를, 왼쪽 여백 레일에 각 구간이 시작되는 자리를 같은 색으로 적는다. */
+  const SEC_INK = { verse: '#1f4d3a', pre: '#3d5a80', chorus: '#b46a1c', bridge: '#6d4a7c', tag: '#a8434f', inst: '#8a918c', other: '#4a544e' };
+  const secKind = (t) => { const k = String(t || '').trim(); return /^(intro|inter|outro|inst|link|전주|간주|후주)/i.test(k) ? 'inst' : /^(pc|pre|프리)/i.test(k) ? 'pre' : /^(tag|태그)/i.test(k) ? 'tag' : /^(bridge|br\b|b\d*$|브릿지|브리지)/i.test(k) ? 'bridge' : /^(c|chorus|후렴|코러스)/i.test(k) ? 'chorus' : /^(v|verse|절)/i.test(k) ? 'verse' : 'other'; };
+  const secName = (t) => { const k = String(t || '').trim(); return /^tag$/i.test(k) ? 'Tag' : /^bridge$/i.test(k) ? 'Bridge' : /^verse$/i.test(k) ? 'V' : /^chorus$/i.test(k) ? 'C' : k; };
+  function formSteps(song) { // 같은 구간이 잇따르면 한 칸에 ×2로 모은다
+    const out = [];
+    (song.form || []).forEach((f) => { const m = /^(.*?)\s*[x×*]\s*(\d+)$/i.exec(String(f.type || '').trim()), name = secName(m ? m[1] : f.type), n = m ? Math.max(1, +m[2]) : 1; if (!name) return; const last = out[out.length - 1]; if (last && last.name.toLowerCase() === name.toLowerCase()) last.n += n; else out.push({ name, n, kind: secKind(name) }); });
+    return out;
+  }
+  let scoreFontP = null;
+  const scoreFont = () => scoreFontP || (scoreFontP = Promise.race([document.fonts && document.fonts.load ? document.fonts.load('600 20px PraiseUelin').catch(() => null) : null, new Promise((r) => setTimeout(r, 1500))]));
+  const roundBox = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  /* 악보 그림에서 글자·음표가 없는 빈 자리를 찾는다 (그림을 밀거나 줄이지 않고 그 빈 자리에만 적기 위해) */
+  const INKC = {};
+  function inkMap(id, im) {
+    if (INKC[id]) return INKC[id];
+    const aw = 420, ah = Math.max(1, Math.round(aw * im.naturalHeight / im.naturalWidth)), cv = document.createElement('canvas'); cv.width = aw; cv.height = ah;
+    const x = cv.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, aw, ah); x.drawImage(im, 0, 0, aw, ah);
+    let d; try { d = x.getImageData(0, 0, aw, ah).data; } catch (e) { return (INKC[id] = null); }
+    const S = new Uint32Array((aw + 1) * (ah + 1));
+    for (let r = 0; r < ah; r++) { let run = 0; for (let q = 0; q < aw; q++) { const p = (r * aw + q) * 4; if (d[p] * .3 + d[p + 1] * .59 + d[p + 2] * .11 < 215) run++; S[(r + 1) * (aw + 1) + q + 1] = S[r * (aw + 1) + q + 1] + run; } }
+    const ink = (x0, y0, x1, y1) => { x0 = Math.max(0, Math.floor(x0 * aw)); y0 = Math.max(0, Math.floor(y0 * ah)); x1 = Math.min(aw, Math.ceil(x1 * aw)); y1 = Math.min(ah, Math.ceil(y1 * ah)); if (x1 <= x0 || y1 <= y0) return 0; return S[y1 * (aw + 1) + x1] - S[y0 * (aw + 1) + x1] - S[y1 * (aw + 1) + x0] + S[y0 * (aw + 1) + x0]; };
+    return (INKC[id] = { ink, aw, ah });
+  }
   async function drawScore(canvas, page, song, meta) {
     const got = await rawImage(page.id); if (!got) throw new Error('악보 그림을 불러오지 못했습니다.');
-    const im = got.el, rawWidth = Math.min(1800, page.width || im.naturalWidth), rawHeight = Math.round(rawWidth * (page.height || im.naturalHeight) / (page.width || im.naturalWidth)), layout = page.layout || song.layout || DEF_LAYOUT, size = Math.max(14, rawWidth * layout.size);
-    const markers = (song.markers || []).filter((m) => m.pageId === page.id), inline = layout.markerStyle === 'inline';
-    const offsetX = !inline && markers.length && layout.leftMargin !== false ? Math.max(100, Math.ceil(rawWidth * .13)) : 0, width = rawWidth + offsetX;
-    const pr = document.createElement('canvas').getContext('2d'); pr.font = `600 ${size}px Arial, sans-serif`;
-    const form = (song.form || []).map((s) => s.type).join(' - '), available = Math.min(layout.width, 1 - layout.x) * rawWidth, lines = form ? wrapText(pr, form, available) : [], lineHeight = size * 1.45;
-    const offset = layout.margin ? Math.max(100, Math.ceil(lines.length * lineHeight + size * 2)) : 0;
-    canvas.width = width; canvas.height = rawHeight + offset + 54;
-    const c = canvas.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, canvas.width, canvas.height); c.drawImage(im, offsetX, offset, rawWidth, rawHeight);
-    c.font = `600 ${size}px Arial, sans-serif`; c.fillStyle = '#263c30'; c.textBaseline = 'top';
-    const fx = offsetX + layout.x * rawWidth, fy = layout.margin ? size : layout.y * rawHeight;
-    if (lines.length) { const pad = size * .25, bx = Math.max(offsetX, fx - pad), by = Math.max(0, fy - pad), tw = Math.max(...lines.map((l) => c.measureText(l).width)); c.fillStyle = '#ffffff'; c.fillRect(bx, by, Math.min(width - bx, tw + pad + fx - bx), lines.length * lineHeight + pad + fy - by); c.fillStyle = '#263c30'; }
-    for (let i = 0; i < lines.length; i++) c.fillText(lines[i], fx, fy + i * lineHeight);
-    const markerBoxes = [];
-    for (const m of markers) {
-      const text = markText(m.type), maxWidth = offsetX ? offsetX - 16 : rawWidth * .14;
-      let ms = Math.max(14, m.size * rawWidth); c.font = `700 ${ms}px Arial, sans-serif`;
-      const pad = inline ? .35 : .7, measured = c.measureText(text).width + ms * pad; if (!inline && measured > maxWidth) { ms *= maxWidth / measured; c.font = `700 ${ms}px Arial, sans-serif`; }
-      const w = inline ? Math.max(...['Intro', 'Verse', 'V1', 'V2', 'PC', 'Chorus', 'Inter', 'Bridge', 'Outro'].map((t) => c.measureText(t).width)) + ms * .5 : c.measureText(text).width + ms * pad, h = ms * (inline ? 1.25 : 1.65);
-      const x = inline ? Math.max(1, Math.min((m.x == null ? .02 : m.x) * rawWidth, rawWidth - w - 1)) : offsetX ? (offsetX - w) / 2 : rawWidth * .012, y = offset + Math.max(1, Math.min(m.y * rawHeight, rawHeight - h - 1));
-      if (inline) { c.fillStyle = '#fff'; c.fillRect(x, y, w, h); c.strokeStyle = '#202020'; c.lineWidth = Math.max(1, rawWidth * .001); c.strokeRect(x, y, w, h); c.fillStyle = '#111'; c.textBaseline = 'alphabetic'; const mt = c.measureText('Mg'); c.fillText(text, x + (w - c.measureText(text).width) / 2, y + (h + mt.actualBoundingBoxAscent - mt.actualBoundingBoxDescent) / 2); c.textBaseline = 'top'; }
-      else { c.fillStyle = '#edf3eb'; c.fillRect(x, y, w, h); c.fillStyle = '#315d48'; c.fillRect(x, y, Math.max(2, rawWidth * .002), h); c.fillText(text, x + ms * .35, y + ms * .28); }
-      markerBoxes.push({ id: m.id, x, y, w, h });
+    await scoreFont();
+    const im = got.el, pw = page.width || im.naturalWidth, rawWidth = Math.max(1100, Math.min(1800, pw)), rawHeight = Math.round(rawWidth * (page.height || im.naturalHeight) / pw);
+    const FF = 'PraiseUelin, "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif', fs0 = Math.round(rawWidth * .023), pad = Math.round(rawWidth * .02);
+    const markers = (song.markers || []).filter((m) => m.pageId === page.id).slice().sort((a, b) => a.y - b.y), steps = formSteps(song), IM = inkMap(page.id, im);
+    const offsetX = 0, width = rawWidth;
+    const pr = document.createElement('canvas').getContext('2d'), tw = (t, f) => { pr.font = f; return pr.measureText(t).width; };
+    const free = (x, y, w, h) => !IM || IM.ink((x - 3) / rawWidth, (y - 3) / rawHeight, (x + w + 3) / rawWidth, (y + h + 3) / rawHeight) === 0; // 악보 좌표 기준, 둘레 3px까지 비어 있어야 한다
+    // 진행 순서 칸: 악보 위쪽의 빈 자리에 맞는 크기·줄바꿈을 찾는다. 어디에도 못 넣을 때만 위에 띠를 덧붙인다(악보 크기는 그대로).
+    const layout = (fs, maxW) => {
+      const chipF = `600 ${fs}px ${FF}`, repF = `600 ${Math.round(fs * .8)}px ${FF}`, chipH = Math.round(fs * 1.7), gap = Math.round(fs * .8), rowGap = Math.round(fs * .45);
+      const chips = steps.map((s) => { const a = tw(s.name, chipF), r = s.n > 1 ? tw('×' + s.n, repF) + fs * .28 : 0; return Object.assign({ a, r, w: Math.round(a + r + fs * 1.05) }, s); });
+      const rows = []; let row = [], used = 0;
+      chips.forEach((ch) => { const need = (row.length ? gap : 0) + ch.w; if (row.length && used + need > maxW) { rows.push(row); row = []; used = 0; } ch.x = used + (row.length ? gap : 0); used = ch.x + ch.w; row.push(ch); });
+      if (row.length) rows.push(row);
+      return { fs, chipF, repF, chipH, gap, rowGap, rows, w: Math.max(0, ...rows.map((r) => r[r.length - 1].x + r[r.length - 1].w)), h: rows.length ? rows.length * chipH + (rows.length - 1) * rowGap : 0 };
+    };
+    let band = null, offset = 0;
+    if (steps.length) {
+      const fullW = rawWidth - pad * 2;
+      find: for (const k of [1, .88, .78]) { // 한 줄로 들어갈 때만 악보 안에 둔다
+        const L = layout(Math.round(fs0 * k), fullW); if (L.rows.length !== 1) continue;
+        for (let y = pad * .6; y <= rawHeight * .2; y += rawHeight * .006) for (const x of [pad, rawWidth - pad - L.w]) if (free(x, y, L.w, L.h)) { band = Object.assign(L, { x, y }); break find; }
+      }
+      if (!band) { const L = layout(fs0, fullW), top = Math.round(fs0 * .8); band = Object.assign(L, { x: pad, y: top }); offset = top + L.h + Math.round(fs0 * .9); band.outside = true; }
     }
-    c.fillStyle = '#6b756f'; c.font = '18px Arial, sans-serif'; c.fillText((meta || '').slice(0, 145), 24, rawHeight + offset + 17);
-    const overflow = fx + Math.max(0, ...lines.map((l) => pr.measureText(l).width)) > width + 1 || (!layout.margin && fy + lines.length * lineHeight > rawHeight);
-    return { width, height: canvas.height, rawWidth, rawHeight, offset, offsetX, markerBoxes, formBox: lines.length ? { id: 'form', x: fx, y: fy, w: Math.max(...lines.map((l) => pr.measureText(l).width)), h: lines.length * lineHeight } : null, overflow };
+    canvas.width = width; canvas.height = rawHeight + offset + 54;
+    const c = canvas.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, canvas.width, canvas.height); c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, offset, rawWidth, rawHeight);
+    c.textBaseline = 'middle'; c.lineJoin = 'round';
+    if (band) band.rows.forEach((r, ri) => {
+      const fs = band.fs, y = band.y + ri * (band.chipH + band.rowGap), mid = y + band.chipH / 2;
+      r.forEach((ch, k) => {
+        const x = band.x + ch.x, ink = SEC_INK[ch.kind], hollow = ch.kind === 'inst';
+        if (k) { c.strokeStyle = '#c3cac5'; c.lineWidth = Math.max(2, fs * .1); c.beginPath(); c.moveTo(x - band.gap + fs * .16, mid); c.lineTo(x - fs * .16, mid); c.stroke(); }
+        roundBox(c, x, y, ch.w, band.chipH, fs * .3);
+        if (hollow) { c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#b3bab5'; c.lineWidth = Math.max(1.5, fs * .07); c.stroke(); } else { c.fillStyle = ink; c.fill(); }
+        c.fillStyle = hollow ? '#6d7570' : '#fff'; c.font = band.chipF; c.fillText(ch.name, x + fs * .52, mid + fs * .04);
+        if (ch.n > 1) { c.globalAlpha = hollow ? 1 : .82; c.font = band.repF; c.fillText('×' + ch.n, x + fs * .52 + ch.a + fs * .28, mid + fs * .06); c.globalAlpha = 1; }
+      });
+    });
+    // 구간 이름표: 찍어 둔 자리에서 가장 가까운 빈 자리로 옮겨 앉힌다. 코드·가사·음표는 덮지 않는다.
+    const markerBoxes = [], spots = [];
+    markers.forEach((m) => {
+      const name = secName(m.type), mm = /^(.*?)\s*[x×*]\s*(\d+)$/i.exec(name), label = mm ? mm[1] + ' ×' + mm[2] : name, ink = SEC_INK[secKind(name)];
+      const ax = Math.max(1, (m.x == null ? .004 : m.x) * rawWidth), ay = Math.max(1, m.y * rawHeight); let best = null;
+      for (const k of [1, .86, .74, .64]) {
+        const fs = Math.round(fs0 * .95 * k), f = `600 ${fs}px ${FF}`, w = Math.round(tw(label, f) + fs * .8), h = Math.round(fs * 1.5), step = rawWidth * .004;
+        for (let y = ay - rawHeight * .05; y <= ay + rawHeight * .035; y += step) for (let x = 2; x <= Math.max(ax, rawWidth * .22); x += step) {
+          if (x + w > rawWidth - 2 || y < 2 || y + h > rawHeight - 2 || !free(x, y, w, h)) continue;
+          if (spots.some((o) => x < o.x + o.w + 4 && o.x < x + w + 4 && y < o.y + o.h + 4 && o.y < y + h + 4)) continue;
+          const cost = Math.abs(x - ax) + Math.abs(y - ay) * 3; if (!best || cost < best.cost) best = { x, y, w, h, f, fs, cost };
+        }
+        if (best) break;
+      }
+      if (!best) { const fs = Math.round(fs0 * .64), f = `600 ${fs}px ${FF}`, w = Math.round(tw(label, f) + fs * .8), h = Math.round(fs * 1.5); best = { x: Math.min(ax, rawWidth - w - 2), y: Math.min(ay, rawHeight - h - 2), w, h, f, fs }; }
+      spots.push(best); const X = best.x, Y = best.y + offset;
+      roundBox(c, X, Y, best.w, best.h, best.fs * .28); c.fillStyle = ink; c.fill();
+      c.fillStyle = '#fff'; c.font = best.f; c.textAlign = 'center'; c.fillText(label, X + best.w / 2, Y + best.h / 2 + best.fs * .04); c.textAlign = 'left';
+      markerBoxes.push({ id: m.id, x: X, y: Y, w: best.w, h: best.h });
+    });
+    c.textBaseline = 'top'; c.fillStyle = '#6b756f'; c.font = '18px Arial, sans-serif'; c.fillText((meta || '').slice(0, 145), pad, rawHeight + offset + 17);
+    return { width, height: canvas.height, rawWidth, rawHeight, offset, offsetX, markerBoxes, formBox: band ? { id: 'form', x: band.x, y: band.y + (band.outside ? 0 : offset), w: band.w, h: band.h } : null, overflow: false };
   }
+
+
   const metaOf = (svc, song, i) => `${svc.data.date} · ${song.title || '제목 없음'} · 공식 송폼 v${svc.version || 0} · ${i + 1}/${(song.pages || []).length}`;
 
   const wsong = () => { const s = cur(); if (!s) return null; return s.data.songs.find((x) => x.id === W.songId) || s.data.songs[0] || null; };
