@@ -5534,22 +5534,23 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
   // ../../lop-backup/source/lib/congregation-pptx.ts
   // 주일예배 시작 화면: 왼쪽 정렬 표지 (배경 cover_sunday.jpg에 빛의 십자가와 제목 밑줄이 그려져 있다)
   function sundayCoverBoxes(info) {
+    const X = !!info.xmas;
     const label = (info.label || "\uC8FC\uC77C\uC608\uBC30").trim(), out = [];
     const d = String(info.date || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
     const day = d ? `${d[1]}. ${+d[2]}. ${+d[3]}. ${["\uC8FC\uC77C", "\uC6D4\uC694\uC77C", "\uD654\uC694\uC77C", "\uC218\uC694\uC77C", "\uBAA9\uC694\uC77C", "\uAE08\uC694\uC77C", "\uD1A0\uC694\uC77C"][new Date(+d[1], d[2] - 1, +d[3]).getDay()]}` : String(info.date || "").trim();
-    if (info.church) out.push({ role: "church", x: 0.72, y: 0.6, w: 5, h: 0.34, size: 13, lines: [info.church.trim()], color: "F2B37A" });
+    if (info.church) out.push({ role: "church", x: 0.72, y: 0.6, w: 5, h: 0.34, size: 13, lines: [info.church.trim()], color: X ? "F7CB85" : "F2B37A" });
     const L = congregationHeadingLayout(label, 64, 6.2, 1.35);
     out.push({ role: "label", x: 0.68, y: 1.25, w: 6.2, h: 1.35, size: L.size, lines: L.lines, linePitch: L.size * 1.15, color: "FFFFFF", head: true });
     const t = String(info.title || "").trim();
     if (t && t !== label) { const T2 = congregationHeadingLayout(t, 26, 6.0, 0.62); out.push({ role: "title", x: 0.72, y: 3.0, w: 6.0, h: 0.62, size: T2.size, lines: T2.lines, linePitch: T2.size * 1.2, color: "F3EEE8", head: true }); }
     const sub = String(info.subtitle || "").trim();
-    if (sub && sub !== t) out.push({ role: "sub", x: 0.72, y: 3.64, w: 6.0, h: 0.38, size: 15, lines: [sub], color: "F6C9A8" });
-    out.push({ role: "note", x: 0.72, y: 4.3, w: 6.0, h: 0.34, size: 14, lines: [info.note || "\uC228\uC744 \uACE0\uB974\uACE0, \uC8FC\uB2D8 \uC55E\uC5D0 \uB9C8\uC74C\uC744 \uBAA8\uC74D\uC2DC\uB2E4"], color: "DCE3EE" });
+    if (sub && sub !== t) out.push({ role: "sub", x: 0.72, y: 3.64, w: 6.0, h: 0.38, size: 15, lines: [sub], color: X ? "F7CB85" : "F6C9A8" });
+    out.push({ role: "note", x: 0.72, y: 4.3, w: 6.0, h: 0.34, size: 14, lines: [info.note || X && "어둠 속에 있던 우리에게 빛으로 오셨습니다" || "\uC228\uC744 \uACE0\uB974\uACE0, \uC8FC\uB2D8 \uC55E\uC5D0 \uB9C8\uC74C\uC744 \uBAA8\uC74D\uC2DC\uB2E4"], color: "DCE3EE" });
     if (day) out.push({ role: "date", x: 0.72, y: 4.82, w: 5, h: 0.3, size: 11.5, lines: [day], color: "8F9BB3" });
     return out;
   }
   function worshipTemplateTitle(template) {
-    return template === "friday" ? "\uAE08\uC694\uCCA0\uC57C" : "\uC8FC\uC77C\uC608\uBC30";
+    return template === "xmas" ? "성탄예배" : template === "friday" ? "\uAE08\uC694\uCCA0\uC57C" : "\uC8FC\uC77C\uC608\uBC30";
   }
   var header = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   var drawing = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -5645,8 +5646,8 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
         lines: slide.lines ?? [],
         linePitch: bodySize * 1.45
       });
-    } else if (slide.kind === "cover" && options.template === "sunday") {
-      sundayCoverBoxes({ label: slide.label, title, subtitle, church: options.churchName, date: options.date }).forEach((b, i) => boxes.push({ id: i + 2, name: b.role, x: b.x, y: b.y, w: b.w, h: b.h, size: b.size, lines: b.lines, linePitch: b.linePitch || b.size * 1.2, color: b.color, align: "l", bold: b.head ? faces.title.bold : false, font: b.head ? faces.title.name : faces.body.name }));
+    } else if (slide.kind === "cover" && (options.template === "sunday" || options.template === "xmas")) {
+      sundayCoverBoxes({ xmas: options.template === "xmas", label: slide.label, title, subtitle, church: options.churchName, date: options.date }).forEach((b, i) => boxes.push({ id: i + 2, name: b.role, x: b.x, y: b.y, w: b.w, h: b.h, size: b.size, lines: b.lines, linePitch: b.linePitch || b.size * 1.2, color: b.color, align: "l", bold: b.head ? faces.title.bold : false, font: b.head ? faces.title.name : faces.body.name }));
     } else if (slide.kind === "cover" || slide.kind === "song") {
       const cover = slide.kind === "cover";
       const main = title || (cover ? worshipTemplateTitle(options.template) : "");
@@ -5725,7 +5726,7 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
     return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst><p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${effects}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${ids.map((id) => `<p:bldP spid="${id}" grpId="0"/>`).join("")}</p:bldLst></p:timing>`;
   }
   function background(slide, template) {
-    if (slide.bg && slide.bg.img) return slide.bg.name;
+    if (slide.bg && slide.bg.name) return slide.bg.name;
     if (slide.bg && slide.bg.color) return null;
     if (slide.kind === "cover") return template === "friday" ? "section.png" : template === "sunday" ? "cover_sunday.jpg" : "cover.png";
     return slide.kind === "song" ? "section.png" : "lyrics.png";
@@ -7399,12 +7400,19 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     });
     if (slides[0] && slides[0].kind === 'cover') slides[0].key = 'cover';
     if (whole && svc) slides = applyDeco(slides, svc.data.deco || {});
+    if (S.opts.tpl === 'xmas') slides = xmasBg(slides);
     const lines = []; slides.forEach((s) => { if (s.kind === 'lyrics' && !s.placeholder && !s.hidden) (s.lines || []).forEach((l) => lines.push(l)); });
     return { all: slides, slides: slides.filter((s) => !s.placeholder && !s.hidden), warnings, fs: LOP.congregationLyricSize(lines, S.opts.cfont), lop: true, title: svc ? svc.data.title : '찬양' };
   }
   /* ───── PPT 꾸미기: 숨기기 · 페이지 추가 · 배경 · 전환 효과 (예배 자료 data.deco에 함께 저장해 팀이 같이 본다) ───── */
   const DECO_TR = [['none', '없음'], ['fade', '페이드'], ['black', '검은 화면 거쳐'], ['dissolve', '디졸브'], ['push', '밀어 올리기'], ['wipe', '닦아내기'], ['zoom', '확대']];
   const DECO_SW = [['#0e1626', '밤하늘'], ['#000000', '검정'], ['#1d2b4a', '남색'], ['#13281f', '숲'], ['#2c1a33', '보라'], ['#33221a', '갈색'], ['#3a1418', '와인'], ['#25282d', '먹색']];
+  const xmasBg = (slides) => {
+    const ids = []; slides.forEach((s) => { if (s.songId && !ids.includes(s.songId)) ids.push(s.songId); });
+    slides.forEach((s) => { if (s.bg) return; const n = s.kind === 'cover' ? 'cover' : s.kind === 'song' ? 'title' : (() => { const i = ids.indexOf(s.songId); return i <= 0 ? '1' : i === ids.length - 1 ? '3' : '2'; })(); s.bg = { t: 'i', id: 'xmas_' + n, src: 'congregation/xmas_' + n + '.jpg', file: 'xmas_' + n + '.jpg' }; });
+    return slides;
+  };
+  const syncTpl = () => { const v = cur(); if (!v || S.tplFor === v.id) return; S.tplFor = v.id; if (v.data.tpl) S.opts.tpl = v.data.tpl; else if (S.opts.tpl === 'xmas') S.opts.tpl = 'sunday'; };
   function applyDeco(slides, deco) {
     const out = slides.slice(), ex = (deco.extra || []).slice(), hide = deco.hide || {};
     const pageOf = (x) => {
@@ -7434,10 +7442,10 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   const bgCss = (s) => s.bg ? (s.bg.t === 'c' ? `background:${s.bg.c};` : `background-image:url(${s.bg.src});`) : '';
   function lopSlideHtml(s, D) {
     const o = S.opts, svc = cur(), cover = s.kind === 'cover', heading = cover || s.kind === 'song';
-    const bg = cover && o.tpl === 'sunday' ? 'cover' : heading ? 'section' : 'lyrics';
+    const bg = cover && o.tpl !== 'friday' ? 'cover' : heading ? 'section' : 'lyrics';
     let inner = '';
-    if (cover && o.tpl === 'sunday') {
-      inner = LOP.sundayCoverBoxes({ label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: svc ? svc.data.date : '' }).map((b) => `<span class="cp-sb cp-sb-${b.role}" style="left:${b.x * 10}%;top:${b.y / 5.625 * 100}%;width:${b.w * 10}%;height:${b.h / 5.625 * 100}%;font-size:${b.size / 7.2}cqw;color:#${b.color};line-height:${(b.linePitch || b.size * 1.2) / b.size}">${b.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>`).join('');
+    if (cover && o.tpl !== 'friday') {
+      inner = LOP.sundayCoverBoxes({ xmas: o.tpl === 'xmas', label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: svc ? svc.data.date : '' }).map((b) => `<span class="cp-sb cp-sb-${b.role}" style="left:${b.x * 10}%;top:${b.y / 5.625 * 100}%;width:${b.w * 10}%;height:${b.h / 5.625 * 100}%;font-size:${b.size / 7.2}cqw;color:#${b.color};line-height:${(b.linePitch || b.size * 1.2) / b.size}">${b.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>`).join('');
       return `<div class="cp-projector cp-font-${o.cfont} cp-style-sunday cp-cover cp-cover-sunday${s.hidden ? ' cp-hidden' : ''}" style="background-image:url(congregation/cover_sunday.jpg);${bgCss(s)}">${inner}${s.hidden ? '<em class="cp-hide-tag">숨김 · PPT에 안 들어감</em>' : ''}</div>`;
     }
     if (heading) {
@@ -7448,10 +7456,10 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   }
   function renderSlides() {
     // 예배에 곡이 있으면 언제나 예배 전체를 보여 준다. 한 곡만 보는 것은 가사 화면에서 일부러 넘어왔을 때뿐이다
-    S.mode = S.solo && S.song ? 'song' : S.set.length ? 'set' : S.song ? 'song' : 'set';
+    S.mode = S.solo && S.song ? 'song' : S.set.length ? 'set' : S.song ? 'song' : 'set'; syncTpl();
     const o = S.opts, th = T[o.theme] || T.night, G = SFPPT.geometry(o.layout), lop = lopOn();
     $('#opts').innerHTML = `
-      <div class="row"><span>예배 서식</span>${seg('tpl', [['sunday', '주일예배'], ['friday', '금요철야'], ['plain', '단색']])}</div>` + (lop ? `
+      <div class="row"><span>예배 서식</span>${seg('tpl', [['sunday', '주일예배'], ['friday', '금요철야'], ['xmas', '성탄'], ['plain', '단색']])}</div>` + (lop ? `
       <div class="row"><span>글꼴 (PPT 안에 함께 들어갑니다)</span>${seg('cfont', [['uelin', '유엘인 산스'], ['gowun', '고운 바탕·돋움']])}</div>
       <p class="muted">생명의 찬양 원래 서식입니다. 가사에 빈 줄을 넣으면 그 자리에서 슬라이드가 나뉘고, 빈 줄이 없으면 알맞게 나눕니다. 전주·간주·후주는 슬라이드를 만들지 않습니다.</p>` : `
       <div class="row"><span>한 슬라이드 줄 수</span>${seg('lines', [[1, '1줄'], [2, '2줄'], [3, '3줄']])}</div>
@@ -7468,7 +7476,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       ${S.set.map((it, i) => `<div class="librow"><span class="t"><b>${i + 1}. ${esc(it.song.title || '제목 없음')}</b><small>${esc(it.song.form || '송폼 없음')}</small></span><button class="mini" data-act="set-up" data-i="${i}" aria-label="위로">▲</button><button class="mini" data-act="set-down" data-i="${i}" aria-label="아래로">▼</button><button class="mini" data-act="set-rm" data-i="${i}" aria-label="빼기">✕</button></div>`).join('') || '<p class="muted">이 예배에 저장된 곡이 없습니다.</p>'}
       ${S.set.length && S.song ? `<div class="seg"><button data-act="mode" data-v="song" class="${S.mode === 'song' ? 'on' : ''}">편집 중인 곡만</button><button data-act="mode" data-v="set" class="${S.mode === 'set' ? 'on' : ''}">예배 전체 (${S.set.length}곡)</button></div>` : ''}`;
     $('#set-sum').textContent = (cur() ? cur().date + ' ' + cur().title : '예배') + (S.set.length ? ' · ' + S.set.length + '곡' : ' · 곡 없음');
-    $('#opt-sum').textContent = lop ? '서식 · ' + (o.tpl === 'friday' ? '금요철야' : '주일예배') + ' · ' + (o.cfont === 'uelin' ? '유엘인 산스' : '고운 바탕·돋움') : '옵션 · 단색 · ' + o.lines + '줄 · ' + SF.LAYOUTS[o.layout].name + ' · ' + th.name;
+    $('#opt-sum').textContent = lop ? '서식 · ' + (o.tpl === 'friday' ? '금요철야' : o.tpl === 'xmas' ? '성탄' : '주일예배') + ' · ' + (o.cfont === 'uelin' ? '유엘인 산스' : '고운 바탕·돋움') : '옵션 · 단색 · ' + o.lines + '줄 · ' + SF.LAYOUTS[o.layout].name + ' · ' + th.name;
     const D = deck();
     const slides = D.slides, fs = D.fs, view = D.all || D.slides;
     const pct = (b) => `left:${(b.x / SFPPT.W) * 100}%;top:${(b.y / SFPPT.H) * 100}%;width:${(b.w / SFPPT.W) * 100}%;height:${(b.h / SFPPT.H) * 100}%`;
@@ -7520,7 +7528,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     S.busy = true; $('#btn-dl').disabled = true; msg.textContent = 'PPT를 만드는 중…'; msg.className = 'status busy';
     try {
       const deco = (cur() && S.mode === 'set' && cur().data.deco) || {}, bin = {};
-      const bgOut = (s) => { if (!s.bg) return undefined; if (s.bg.t === 'c') return { color: s.bg.c.replace('#', '').toUpperCase() }; if (!bin[s.bg.id]) bin[s.bg.id] = Uint8Array.from(atob(s.bg.src.split(',')[1]), (c) => c.charCodeAt(0)); return { img: bin[s.bg.id], name: 'bg_' + s.bg.id.replace(/[^\w]/g, '') + '.jpg' }; };
+      const bgOut = (s) => { if (!s.bg) return undefined; if (s.bg.t === 'c') return { color: s.bg.c.replace('#', '').toUpperCase() }; if (s.bg.file) return { name: s.bg.file }; if (!bin[s.bg.id]) bin[s.bg.id] = Uint8Array.from(atob(s.bg.src.split(',')[1]), (c) => c.charCodeAt(0)); return { img: bin[s.bg.id], name: 'bg_' + s.bg.id.replace(/[^\w]/g, '') + '.jpg' }; };
       const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: false, transition: { type: deco.tr || 'none', speed: deco.sp || 'med' }, textAnim: deco.an || 'none', title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, label: s.label, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section, bg: bgOut(s) })) })
         : await SFPPT.toFile(window.PptxGenJS, window.JSZip, { title: D.title }, slides, o, D.fs, 'blob');
       await saveFile(name, blob);
@@ -7619,7 +7627,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   function openPS(svcId) {
     if (W.timer && W.dirty) { clearTimeout(W.timer); flushSave(); }
     if (svcId && !pickSvc(svcId)) return; const svc = cur(); if (!svc) return;
-    S.solo = false; S.mode = 'set'; syncSet(); PS.i = 0; PS.open = true; PS.edit = false; BA.note = ''; if (!BA.run) BA.state = {};
+    S.solo = false; S.mode = 'set'; syncSet(); syncTpl(); PS.i = 0; PS.open = true; PS.edit = false; BA.note = ''; if (!BA.run) BA.state = {};
     $('#ps').hidden = false; document.body.style.overflow = 'hidden'; renderPS();
     if (!Lib.ro && !BA.run && batchTargets().length) batchAI('');
   }
@@ -7668,7 +7676,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       <div class="psbtns"><button class="btn sec" data-act="dl-pdf" ${hasLyr && !S.busy ? '' : 'disabled'}>PDF 받기</button><button class="btn ${!WEB.on ? 'sec' : ''}" data-act="dl" ${hasLyr && !S.busy ? '' : 'disabled'}>PPTX 받기</button></div>`;
     if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; if ($('#ps-deco')) $('#ps-deco').innerHTML = decoCard(); stripScroll(); return; }
     el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button class="psref" data-act="ps-refresh" aria-label="최신 내용으로 다시 만들기" ${PS.refreshing ? 'disabled' : ''}>${PS.refreshing ? '…' : '↻'}</button><button data-act="ps-close" aria-label="닫기">✕</button></header>
-      <div class="psbody"><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' ? 'on' : ''}">주일예배</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
+      <div class="psbody"><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' && o.tpl !== 'xmas' ? 'on' : ''}">주일예배</button><button data-act="ps-tpl" data-v="xmas" class="${o.tpl === 'xmas' ? 'on' : ''}">성탄</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
         <div class="psfont"><div><b>교회 PC 글꼴</b><small>PPT 글꼴이 다르게 보이면 받아서 그 PC에 한 번만 설치하세요.</small></div><button data-act="ps-fonts">글꼴 받기</button></div>
         <div id="ps-prev">${prev}</div>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<div id="ps-stat">${stat}</div>
         <details class="psd" id="ps-edit" ${PS.edit ? 'open' : ''}><summary>가사·송폼 직접 수정</summary><div id="ps-edit-body">${PS.edit ? psEditHtml() : ''}</div></details>
@@ -7794,13 +7802,13 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const o = S.opts, Wd = 1600, Hd = 900, IN = Wd / 10, PT = IN / 72, c = document.createElement('canvas'); c.width = Wd; c.height = Hd; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle';
     const box = (lines, font, size, color, bx, by, bw, bh, pitch) => { x.font = font.replace('SZ', size * PT + 'px'); x.fillStyle = color; const lh = (pitch || size * 1.2) * PT, y0 = by * IN + bh * IN / 2 - (lines.length - 1) * lh / 2; lines.forEach((l, i) => x.fillText(l, (bx + bw / 2) * IN, y0 + i * lh)); };
     if (D.lop) {
-      const cover = s.kind === 'cover', heading = cover || s.kind === 'song', bg = cover && o.tpl === 'sunday' ? 'cover_sunday' : heading ? 'section' : 'lyrics';
+      const cover = s.kind === 'cover', heading = cover || s.kind === 'song', bg = cover && o.tpl !== 'friday' ? 'cover_sunday' : heading ? 'section' : 'lyrics';
       if (s.bg && s.bg.t === 'c') { x.fillStyle = s.bg.c; x.fillRect(0, 0, Wd, Hd); }
       else if (s.bg && s.bg.t === 'i') { const ck = 'i:' + s.bg.id; if (!cache[ck]) cache[ck] = await loadImg(s.bg.src); x.drawImage(cache[ck], 0, 0, Wd, Hd); }
       else { if (!cache[bg]) cache[bg] = await loadImg('congregation/' + bg + (bg === 'cover_sunday' ? '.jpg' : '.png')); x.drawImage(cache[bg], 0, 0, Wd, Hd); }
       const body = o.cfont === 'uelin' ? '600 SZ PraiseUelin, sans-serif' : '700 SZ PraiseGowun, sans-serif', head = o.cfont === 'uelin' ? '800 SZ PraiseUelinTitle, sans-serif' : '700 SZ PraiseGowunTitle, serif';
-      if (cover && o.tpl === 'sunday') {
-        x.textAlign = 'left'; LOP.sundayCoverBoxes({ label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: cur() ? cur().data.date : '' }).forEach((b) => { x.font = (b.head ? head : body).replace('SZ', b.size * PT + 'px'); x.fillStyle = '#' + b.color; const lh = (b.linePitch || b.size * 1.2) * PT, y0 = b.y * IN + b.h * IN / 2 - (b.lines.length - 1) * lh / 2; b.lines.forEach((l, i) => x.fillText(l, b.x * IN, y0 + i * lh)); }); x.textAlign = 'center';
+      if (cover && o.tpl !== 'friday') {
+        x.textAlign = 'left'; LOP.sundayCoverBoxes({ xmas: o.tpl === 'xmas', label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: cur() ? cur().data.date : '' }).forEach((b) => { x.font = (b.head ? head : body).replace('SZ', b.size * PT + 'px'); x.fillStyle = '#' + b.color; const lh = (b.linePitch || b.size * 1.2) * PT, y0 = b.y * IN + b.h * IN / 2 - (b.lines.length - 1) * lh / 2; b.lines.forEach((l, i) => x.fillText(l, b.x * IN, y0 + i * lh)); }); x.textAlign = 'center';
       } else if (heading) {
         const L = LOP.congregationHeadingLayout(s.title || '', cover ? 52 : 50, 9.04, 1.4); box(L.lines, head, L.size, '#ffffff', .48, cover ? 1.46 : 1.25, 9.04, 1.4);
         if (s.subtitle && s.subtitle !== s.title) { const sub = LOP.congregationHeadingLayout(s.subtitle, 22, 9, .68); box(sub.lines, body, sub.size, '#f6c9a8', .5, cover ? 3.02 : 2.83, 9, .68); }
