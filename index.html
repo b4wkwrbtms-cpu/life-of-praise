@@ -764,6 +764,9 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
 .rnote{display:block;width:100%;text-align:left;font-family:PraiseGowun,sans-serif;font-size:15px;line-height:24px;height:30px;padding:0 16px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rnote[hidden]{display:none}.rnote.full{height:auto;max-height:9em;white-space:normal;overflow:auto}
 .steps{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 22px),transparent);padding:2px 22px 2px 12px}
 #reader .rjump{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 26px),transparent);padding:4px 26px 0 12px}
+
+/* 빛효과 PPT 받기 */
+.fxbox{margin:0 0 10px}.fxbox .btn{width:100%;min-height:52px}.fxbox p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--muted);word-break:keep-all}
 </style>
 </head>
 <body>
@@ -7897,6 +7900,22 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     } catch (e) { say(e && e.code === 'declined' ? '저장을 취소했습니다.' : '글꼴 파일을 만들지 못했습니다. 다시 눌러 주세요.', 'warn'); }
   }
   mcpP.then((m) => { PS.mcp = !!m; if (PS.open) renderPS(true); });
+  const FXPPT = { '07a91044-efdc-4afe-8c99-51922f825ffa': { file: 'files/2026-12-25-xmas-fx.pptx', name: '2026-12-25 성탄예배 가사PPT 빛효과.pptx', sig: '71-t320wy' } };
+  const deckSig = (D) => { let h = 5381; for (const c of D.slides.map((s) => [s.kind, s.title || '', ...(s.lines || [])].join('/')).join('|')) h = (h * 33 + c.codePointAt(0)) >>> 0; return D.slides.length + '-' + h.toString(36); };
+  function fxBox(svc, D) {
+    const f = FXPPT[svc.id]; if (!f) return ''; const g = deckSig(D);
+    return `<div class="fxbox" data-sig="${g}"><button class="btn" data-act="dl-fx" ${S.busy ? 'disabled' : ''}>빛효과 PPT 받기</button><p>${g === f.sig ? '배경과 가사가 부드럽게 이어집니다. PowerPoint 슬라이드쇼로 틀어 주세요.' : '이 파일을 만든 뒤에 가사나 순서가 바뀌었습니다. 고친 내용은 아래 PPTX 받기에만 들어 있습니다.'}</p></div>`;
+  }
+  async function downloadFx() {
+    const svc = cur(), f = svc && FXPPT[svc.id], msg = $('#dl-status'); if (!f) return;
+    S.busy = true; msg.textContent = '빛효과 PPT를 받는 중…'; msg.className = 'status busy';
+    try {
+      const r = await fetch(f.file); if (!r.ok) throw new Error('fx'); const b = await r.arrayBuffer(); if (new Uint8Array(b, 0, 2).join() !== '80,75') throw new Error('fx');
+      await saveFile(f.name, new Blob([b], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }));
+      msg.textContent = '받았습니다. 아이폰에서는 공유 창이 뜨면 "파일에 저장"을 고르세요.'; msg.className = 'status';
+    } catch (e) { msg.textContent = e && e.code === 'declined' ? '저장을 취소했습니다.' : '빛효과 PPT를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; msg.className = 'status warn'; }
+    finally { S.busy = false; if (PS.open) renderPS(true); }
+  }
   function renderPS(previewOnly) { keepScroll($('#ps'), () => drawPS(previewOnly)); }
   function drawPS(previewOnly) {
     const el = $('#ps'); if (!PS.open) return; const svc = cur(); if (!svc) return closePS(); setTheme(svc);
@@ -7914,7 +7933,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       ${svc.data.songs.some((g) => g.aiRead) && !BA.run && !Lib.ro ? '<button class="btn sec" data-act="ai-ok">AI가 읽은 가사, 확인했어요</button>' : ''}`;
     const foot = `<p id="ps-status" class="status" role="status">${esc($('#dl-status').textContent || '')}</p><p class="pscount">${targets.length ? '가사 대기 ' + targets.length + '곡 · ' : ''}슬라이드 ${real}장${D.warnings.length ? ' · 확인할 것 ' + D.warnings.length + '개' : ''}</p>
       ${!WEB.on && !Lib.ro ? `<button class="btn ${isSynced(svc) ? 'done' : ''} psshare" data-act="web-share" ${PS.sharing ? 'disabled' : ''}>${PS.sharing ? esc(PS.sharing) : isSynced(svc) ? '✓ 웹앱에 공유됨 · 다시 보내기' : '확인 끝 · 웹앱으로 공유하기'}</button>` : ''}
-      <div class="psbtns"><button class="btn sec" data-act="dl-pdf" ${hasLyr && !S.busy ? '' : 'disabled'}>PDF 받기</button><button class="btn ${!WEB.on ? 'sec' : ''}" data-act="dl" ${hasLyr && !S.busy ? '' : 'disabled'}>PPTX 받기</button></div>`;
+      ${fxBox(svc, D)}<div class="psbtns"><button class="btn sec" data-act="dl-pdf" ${hasLyr && !S.busy ? '' : 'disabled'}>PDF 받기</button><button class="btn ${!WEB.on || (FXPPT[svc.id] && deckSig(D) === FXPPT[svc.id].sig) ? 'sec' : ''}" data-act="dl" ${hasLyr && !S.busy ? '' : 'disabled'}>PPTX 받기</button></div>`;
     if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; if ($('#ps-deco')) $('#ps-deco').innerHTML = decoCard(); stripScroll(); return; }
     el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button class="psref" data-act="ps-refresh" aria-label="최신 내용으로 다시 만들기" ${PS.refreshing ? 'disabled' : ''}>${PS.refreshing ? '…' : '↻'}</button><button data-act="ps-close" aria-label="닫기">✕</button></header>
       <div class="psbody">        <div id="ps-prev">${prev}</div>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<details class="psd"><summary>예배 양식과 글꼴</summary><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' && o.tpl !== 'xmas' ? 'on' : ''}">주일예배</button><button data-act="ps-tpl" data-v="xmas" class="${o.tpl === 'xmas' ? 'on' : ''}">성탄</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
@@ -8637,7 +8656,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const a = b.dataset.act, i = +b.dataset.i, id = b.dataset.id;
-    if (PS.open && (a === 'dl' || a === 'dl-pdf')) setTimeout(() => renderPS(true), 40);
+    if (PS.open && (a === 'dl' || a === 'dl-pdf' || a === 'dl-fx')) setTimeout(() => renderPS(true), 40);
     if (a.indexOf('wb-') === 0) return wbClick(a, b);
     if (a === 'ps-fonts') return fontsZip();
     if (a === 'ps-refresh') { if (PS.refreshing) return; PS.refreshing = true; renderPS();
@@ -8754,7 +8773,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     else if (a === 'reader-next') readerGo(R.i + R.per);
     else if (a === 'reader-go') { const k = R.list.findIndex((p) => p.n === i); if (k >= 0) readerGo(k, true); }
     else if (a === 'opt') { const v = b.dataset.v; S.opts[b.dataset.k] = b.dataset.k === 'lines' ? +v : v; save(); renderSlides(); }
-    else if (a === 'dl') download();
+    else if (a === 'dl') download(); else if (a === 'dl-fx') downloadFx();
     else if (a === 'split') { const sec = S.song.sections.find((x) => x.id === id); sec.lines = SF.splitLong(sec.lines, 14); renderCards(); refreshCheck(); save(); }
     else if (a === 'lib-save') libSave();
     else if (a === 'lib-open') { const sg = cur() && cur().data.songs.find((x) => x.id === id); if (sg) { S.letters = Object.assign({}, SF.LETTER_PRESETS.vcb, sg.letters || {}); S.images = []; S.zoom = -1; S.mode = 'song'; useSong(toEditor(sg)); loadPages(sg); } }
