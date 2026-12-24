@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="theme-color" content="#f7f6f1">
+<meta name="theme-color" content="#0f1c16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="생명의 찬양">
@@ -544,10 +544,164 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 .cp-font-gowun .cp-sb-label,.cp-font-gowun .cp-sb-title{font-family:PraiseGowunTitle,serif;font-weight:700}
 .cp-font-uelin .cp-sb-label,.cp-font-uelin .cp-sb-title{font-family:PraiseUelinTitle,serif;font-weight:800}
 .cp-sb-label{letter-spacing:-.01em}
+
+@font-face{font-family:Pretendard;src:url(fonts/Pretendard-Regular.subset.woff2) format('woff2');font-weight:400 500;font-display:swap}
+@font-face{font-family:Pretendard;src:url(fonts/Pretendard-SemiBold.subset.woff2) format('woff2');font-weight:600 800;font-display:swap}
+/* ══════ 디자인 v4 — 보면대 ══════
+   웹앱은 팀이 악보와 송폼을 보는 곳이다. 색은 악보에 찍힌 구간 색 하나로 통일하고(절·후렴·브릿지…),
+   나머지는 먹색과 흰 종이만 쓴다. 상자 대신 선으로 나누고, 연주자가 먼저 찾는 키를 가장 크게 둔다. */
+:root{--st:#0f1c16;--st2:#1b2b23;--st3:#2c3f35;--stt:#f1f5f2;--stm:#a3b3aa;
+  --paper:#f4f6f5;--card:#fff;--ink:#0f1c16;--sub:#55625b;--hair:#dfe5e1;--pine:#1f4d3a;--pine-soft:#e6eeea;
+  --kv:#1f4d3a;--kp:#3d5a80;--kc:#a85f14;--kb:#6d4a7c;--kt:#a8434f;--ki:#66706a;--ko:#4a544e;
+  --r-card:18px;--r-ctl:12px;--sh:none;--disp:PraiseUelinTitle,Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif}
+.k-verse{--k:var(--kv)}.k-pre{--k:var(--kp)}.k-chorus{--k:var(--kc)}.k-bridge{--k:var(--kb)}.k-tag{--k:var(--kt)}.k-inst{--k:var(--ki)}.k-other{--k:var(--ko)}
+body{background:var(--paper)}
+/* 머리 */
+header.app{background:var(--st);border:0;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--stt)}
+header.app>div{max-width:760px;padding:6px 8px 6px 18px;min-height:52px;gap:2px}
+header.app h1{flex:1;font:800 17px/1 var(--disp);letter-spacing:0;color:var(--stt)}
+header.app .plus,header.app .rnd{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--stt);display:grid;place-items:center}
+header.app .plus svg,header.app .rnd svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header.app .rnd{position:relative}header.app .rnd i{top:4px;right:2px;background:#d98a35;color:#0f1c16;border:0;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px}
+#v-week:not([hidden]),#week{display:block;max-width:none}#v-week>#week{grid-template-columns:none}
+/* 이번 주 */
+.hero{background:var(--st);color:var(--stt);margin:0 -16px;padding:4px 18px 22px;border-radius:0 0 26px 26px}
+.hero .pilltabs.lists{margin:0 -18px 14px;padding:0 18px;gap:20px;border:0}
+.hero .pilltabs.lists button{min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--stm);font-size:15px;font-weight:600;box-shadow:none}
+.hero .pilltabs.lists button.on{color:#fff;box-shadow:inset 0 -2px 0 #fff;background:none}
+.hero .pilltabs.lists button[data-act=list-add]{border:0;color:#7f9187}
+.hd{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;width:fit-content;max-width:100%;font-size:17px;font-weight:600;color:#d5dfd9;margin:0}
+.hd select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:17px;cursor:pointer}
+.hd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.hd em{font-style:normal;font-size:13px;font-weight:700;color:#0f1c16;background:#e9b06a;border-radius:6px;padding:2px 8px}.hd em.dr{background:#a3b3aa}
+.hd:focus-within{outline:2px solid #fff;outline-offset:2px;border-radius:6px}
+.hero h2{font:800 32px/1.22 var(--disp);letter-spacing:-.01em;margin:2px 0 6px;color:#fff;text-wrap:balance}
+.hero .pass{margin:0;color:var(--stm);font-size:17px}
+.play{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:20px 0 6px;padding:0 20px;border-radius:16px;background:#fff;color:var(--st);text-align:left}
+.play svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.play b{flex:1;font:800 20px/1 var(--disp)}.play span{font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.hacts{display:flex;align-items:center;gap:4px;margin:0 -10px;overflow-x:auto;scrollbar-width:none}
+.hacts button{flex:none;min-height:44px;padding:0 10px;color:#d5dfd9;font-size:15px;font-weight:600;white-space:nowrap}
+.hacts button:disabled{opacity:.35}.hacts .ic{margin-left:auto;width:44px;padding:0;display:grid;place-items:center}
+.hacts svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#wk-status{margin:8px 0 0;min-height:0}
+/* 곡 줄: 키 → 제목 → 송폼 띠 */
+.setl{margin:10px 0 0}
+.sln{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;width:100%;padding:16px 0;text-align:left;align-items:start;border-top:1px solid var(--hair);color:var(--ink)}
+.setl>.sln:first-child{border-top:0}
+.key{font:800 32px/1 var(--disp);color:var(--ink);letter-spacing:-.02em;padding-top:1px}.key small{font:600 .72em/1 Pretendard,"Apple SD Gothic Neo",sans-serif;margin-left:-1px;vertical-align:.12em}.key.none{color:#b5c0ba;font-weight:600}
+.sln .bd{display:block;min-width:0}.sln .bd>b{display:block;font:800 20px/1.35 var(--disp);line-height:1.35;letter-spacing:-.015em}
+.sln .bd>small{display:block;margin-top:7px;font-size:15px;color:var(--sub);line-height:1.45}
+.form{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;font-size:13px}
+.form i{font-style:normal;font-weight:700;font-size:13px;line-height:24px;min-width:26px;text-align:center;padding:0 7px;border-radius:6px;background:var(--k);color:#fff;font-variant-numeric:tabular-nums}
+.form i sup{font-size:11px;line-height:0;vertical-align:0;margin-left:3px;opacity:.85}
+.form i.k-inst{background:none;box-shadow:inset 0 0 0 1px #c5ceca;color:var(--ki);font-weight:600}.form em{font-style:normal;color:var(--sub);font-size:15px}
+.sln.jnin{border-top:0;padding-top:4px}.sln.jn{padding-bottom:4px}
+.segl{position:relative;margin:0;padding:3px 0 3px 62px;color:var(--sub);font-size:15px}.segl:before{content:"";position:absolute;left:12px;top:-32px;bottom:-2px;width:2px;background:#c5ceca;border-radius:2px}
+.wkgrid{display:block;margin-top:8px}.nt2,.scr{border-top:1px solid var(--hair);padding:20px 0}
+.nt2 h3,.scr h3{font-size:17px;margin:0 0 6px;color:var(--ink)}.nt2 p,.scr p{margin:0 0 14px;white-space:pre-line;color:#33413a;font-size:17px;line-height:1.65}.scr h3 small{font-weight:500;color:var(--sub);margin-left:8px;font-size:15px}
+.locknote{background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;margin:0;padding:0}
+/* 도서관 */
+h2.big{font:800 24px/1.3 var(--disp);letter-spacing:-.01em;margin:22px 0 6px}
+.pilltabs.under{border-bottom:1px solid var(--hair);gap:20px;margin:0 -16px;padding:0 16px;overflow-x:auto;flex-wrap:nowrap}.pilltabs.under button{padding:0;min-height:48px;font-size:17px;font-weight:600;flex:none}
+.pilltabs.under button.on{color:var(--ink);border-bottom-color:var(--ink)}
+input.search{background-color:#e9eeeb;border-color:transparent}
+#lib-lists .pilltabs button{min-height:36px;padding:0 14px;border-color:var(--hair);font-size:15px}#lib-lists .pilltabs button.on{background:var(--ink);border-color:var(--ink)}
+.mon{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 2px}
+.lsv{border-top:1px solid var(--hair)}.mon+.lsv{border-top:0}
+.lh{display:grid;grid-template-columns:52px minmax(0,1fr) 24px;gap:10px;align-items:center;width:100%;min-height:72px;padding:12px 0;text-align:left}
+.lh .ld b{display:inline-block;font:800 24px/1 var(--disp);font-variant-numeric:tabular-nums}.lh .ld small{display:block;font-size:13px;color:var(--sub);margin-top:3px}
+.lh .lt b{display:block;font-size:17px;line-height:1.35;letter-spacing:-.01em}.lh .lt small{display:block;color:var(--sub);font-size:15px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lh svg{width:24px;height:24px;fill:none;stroke:#8a968f;stroke-width:2;stroke-linecap:round;transition:transform .18s}.lsv.open .lh svg{transform:rotate(180deg)}
+.lb{padding:0 0 14px}.lb .sln{padding:12px 0}.lb .key{font-size:24px}.lb .sln .bd>b{font-size:17px}
+.lacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.lacts .btn{min-height:48px}
+.lsub{display:flex;gap:4px;margin:6px -10px 0}.lsub button{min-height:44px;padding:0 10px;font-size:15px;font-weight:600;color:var(--sub)}.lsub .danger{margin-left:auto;color:var(--red)}
+.fxl .lsub{margin:-8px -10px 6px 52px}
+.empty{border:0;background:none;box-shadow:none;padding:48px 0}
+/* 단추·상자 */
+.btn{border-radius:14px;background:var(--ink);box-shadow:none}.btn.sec{background:var(--card)}
+.svc,.note{box-shadow:none}
+/* 아래 메뉴 */
+nav.bottom{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}nav.bottom>div{grid-template-columns:repeat(3,1fr)!important;max-width:560px;margin:0 auto}
+nav.bottom button{font-size:13px}nav.bottom button.on{color:var(--ink)}nav.bottom button.on svg{background:none;color:var(--ink);stroke-width:2.3}
+/* 편집 */
+nav.tabs{background:var(--paper)}nav.tabs button.on{border-bottom-color:var(--ink)}
+.wbtop h2{font:800 24px/1.2 var(--disp)}
+.pal{display:flex;flex-wrap:wrap;gap:6px}.pal button{min-height:44px;min-width:52px;padding:0 14px;border-radius:10px;border:0;background:var(--k);color:#fff;font-weight:700}
+.pal button.k-inst{background:#fff;color:var(--ki);box-shadow:inset 0 0 0 1px #c5ceca}
+.sq{border-color:var(--k)!important;background:#fff!important}.sq b{color:var(--k)!important}
+.sc.on{background:#fff;border-color:var(--ink)}
+/* PPT 창 */
+.psd>.psopts{margin-top:4px}
+@media(max-width:699px){#ps{padding:0!important}.pssheet{max-width:none;height:100%;max-height:none;border:0;border-radius:0}.pssheet>header{padding-top:calc(12px + env(safe-area-inset-top))}#ps-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
+/* ── 합주 화면 ── */
+.rtog{flex:none;min-height:40px;padding:0 13px;border-radius:11px;background:var(--st3);font-size:15px;font-weight:700}
+#reader{background:var(--st);color:var(--stt);display:flex;flex-direction:column;touch-action:manipulation;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+#reader button{color:inherit}#reader :focus-visible{outline-color:#fff}
+.rload{position:static;flex:1;color:var(--stt)}.rx{background:#fff;color:var(--st)}
+.rtop{flex:none;display:flex;align-items:center;gap:6px;padding:calc(4px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) 4px calc(4px + env(safe-area-inset-left));min-height:54px}
+.ri{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}.ri svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ri.on{background:#fff;color:var(--st)!important;--st:#fff}
+.ri.on svg{stroke:#0f1c16}
+.rkey{flex:none;font:800 32px/1 var(--disp);min-width:26px;text-align:center;color:#fff;margin-right:4px}
+.rinfo{flex:1;min-width:0}.rinfo b{display:block;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rinfo small{display:block;font-size:13px;color:var(--stm);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rseg{flex:none;display:flex;background:var(--st3);border-radius:11px;padding:3px}.rseg button{min-height:38px;padding:0 12px;border-radius:9px;font-size:15px;font-weight:600;color:#d5dfd9!important}.rseg button.on{background:#fff;color:#0f1c16!important}
+.rtools{flex:none;padding:6px 16px 12px;border-top:1px solid var(--st3)}.rtools>div{display:flex;align-items:center;justify-content:space-between;min-height:54px;gap:12px}.rtools span{font-size:15px;color:var(--stm)}.rtools .edt{min-height:44px;font-size:15px;font-weight:600;color:#d5dfd9;text-decoration:underline;text-underline-offset:4px}
+.rnote{flex:none;padding:0 16px 8px;font-size:15px;line-height:1.45;color:#e9b06a;white-space:pre-line;max-height:4.6em;overflow:auto}
+.rmid{flex:1;position:relative;min-height:0}
+#reader .rtrack{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0;height:auto}
+#reader .rslide{flex:0 0 100%;height:100%;overflow:auto;scroll-snap-align:start;scroll-snap-stop:always;display:flex;padding:0;background:none;border:0;scrollbar-width:none}
+#reader.two .rslide{flex-basis:50%;border:0}
+.stand{position:relative;flex:none;margin:auto;background:#fff}.clip{position:absolute;inset:0;overflow:hidden}.stand:not(.ok){width:100%;height:100%;background:none;display:grid;place-items:center}
+.stand .cv{position:absolute;max-width:none;max-height:none;border:0;box-shadow:none;background:none}.stand .ink{position:absolute;pointer-events:none}
+#reader.pen .ink{pointer-events:auto;touch-action:none;cursor:crosshair}#reader.pen .rtrack{overflow:hidden}
+#reader.dark .cv{filter:invert(.93) hue-rotate(180deg)}#reader.dark .stand.ok{background:#121212}
+.hl{position:absolute;left:-4px;right:-4px;pointer-events:none;border:solid var(--k);border-width:0 4px}
+#reader.dark .hl{filter:brightness(1.7)}
+.rwait{color:var(--stm);margin:0}.rnone{margin:auto;display:grid;gap:8px;justify-items:center;text-align:center;color:var(--stt);background:none}.rnone span{color:var(--stm)}.rnone button{margin-top:8px;min-height:48px;padding:0 20px;border-radius:14px;background:#fff;color:#0f1c16!important;font-weight:700}
+.rbot{flex:none;padding:8px 0 calc(6px + env(safe-area-inset-bottom))}
+.rail{display:flex;align-items:center;gap:8px;padding-right:calc(10px + env(safe-area-inset-right))}
+.steps{flex:1;min-width:0;position:relative;display:flex;gap:6px;overflow-x:auto;padding:2px 12px;scrollbar-width:none}
+.stp{flex:none;min-width:46px;height:46px;padding:0 12px;border-radius:12px;font-size:17px;font-weight:700;background:color-mix(in srgb,var(--k) 62%,#0f1c16);color:#f1f5f2!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+#reader .hl{--kv:#3b7f63}.stp.k-verse{--k:#3b7f63}.stp.k-inst{background:none;color:var(--stm)!important}.stp.past{opacity:.45}.stp.on{background:#fff;color:#0f1c16!important;opacity:1;box-shadow:inset 0 -5px 0 var(--k)}
+.nost{color:var(--stm);line-height:46px}
+.nx{flex:none;min-height:46px;padding:0 16px;border-radius:12px;background:#e9b06a;color:#0f1c16!important;font-weight:800;font-size:17px}.nx:disabled{opacity:.3}
+#reader .rjump{position:static;transform:none;background:none;display:flex;gap:2px;overflow-x:auto;padding:4px 8px 0;scrollbar-width:none}
+#reader .rjump button{flex:none;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;font-size:15px;font-weight:600;color:var(--stm);white-space:nowrap;position:relative}.rjump i{font-style:normal;font-weight:800;color:#d5dfd9;margin-right:6px}
+#reader .rjump button.on{background:var(--st3);color:#fff}
+#reader.bare .rtop,#reader.bare .rbot,#reader.bare .rnote,#reader.bare .rtools{display:none}
+.rpen{flex:none;display:flex;gap:2px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));justify-content:center}.rpen[hidden]{display:none}
+.rpen button{flex:1;max-width:96px;min-height:56px;padding:0 2px;border-radius:12px;font-size:13px;font-weight:600;display:grid;place-items:center;align-content:center;gap:5px;white-space:nowrap}.rpen button.on{background:var(--st3)}.rpen i{width:14px;height:14px;border-radius:50%;background:var(--c)}.p-red{--c:#ff5a4e}.p-blue{--c:#6ea0ff}.p-hi{--c:#ffd21f}.p-rub i{background:none;box-shadow:inset 0 0 0 2px var(--stm);border-radius:4px}.rpen .ok{background:#fff;color:#0f1c16!important}
+.rlyr{position:absolute;inset:0;z-index:2;overflow-y:auto;background:var(--st);padding:0 14px 40vh}
+#reader:not(.dark) .rlyr{background:#fff;color:#0f1c16}
+.lyh h3{color:inherit;font:800 24px/1.3 var(--disp);margin:18px 0 10px 4px}
+.lys{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;width:100%;text-align:left;padding:14px 4px;border-radius:14px;align-items:start}
+.lys b{justify-self:start;font-size:15px;line-height:28px;min-width:36px;text-align:center;padding:0 8px;border-radius:7px;background:var(--k);color:#fff}.lys.k-inst b{background:none;box-shadow:inset 0 0 0 1px #9aa69f;color:inherit}
+#reader.dark .lys{--kv:#3b7f63;--kp:#5b7fb0;--kb:#9268a4}
+.lys span{font-size:var(--fs);line-height:1.55;font-weight:600;letter-spacing:-.01em}.lys em{font-style:normal;font-size:17px;font-weight:500;opacity:.65}
+.lys.on{background:color-mix(in srgb,var(--k) 13%,transparent)}#reader.dark .lys.on{background:var(--st3)}.lyn{color:inherit;opacity:.7;padding:0 4px}
+@media(min-width:700px){.hero{border-radius:26px;margin:14px 0 0;padding:8px 30px 24px}.hero h2{font-size:42px}.setl{column-gap:40px}.rjump{justify-content:safe center}.steps{justify-content:safe center}.rlyr{padding:0 max(24px,calc(50vw - 340px)) 40vh}}
+@media(prefers-reduced-motion:reduce){.lh svg{transition:none}}
+/* 글씨: 제목·키·송폼은 유엘인 산스, 읽는 글은 프리텐다드. 크기는 13·15·17·20·24·32 여섯 단계, 본문 줄 간격 1.65 */
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.6;letter-spacing:-.01em;font-synthesis:none;text-rendering:optimizeLegibility}
+h2,h3,.btn,.play b,.stp,.nx,.form i,.lys b,.rinfo b,.lh .lt b,.pal button,.sq b,.rkey,.key{font-family:var(--disp)}
+.form i,.stp,.lys b,.pal button,.nx{font-weight:800;letter-spacing:0}.btn{font-weight:800;font-size:17px;letter-spacing:0}.btn.sec{font-weight:600;font-family:inherit}
+h3{font-size:17px;line-height:1.4}.muted,.lead,.status,.svc .pass,.tip,.hint,.tipline{font-size:15px;line-height:1.6;color:var(--sub)}.status.warn{color:var(--yellow)}
+label.f,.lab{font-size:15px!important;font-weight:600;color:var(--sub)}textarea{line-height:1.65}
+p,.sln .bd>small{text-wrap:pretty}h2,h3,.sln .bd>b{text-wrap:balance}
+.svc h3{font-size:20px}.svc.login p{margin:6px 0 14px}.pssheet h2{font:800 20px/1.3 var(--disp)}.pssheet>header p,.psnav span,.psfont small,.brow span,.pscount{font-size:15px}
+.wbseg button,nav.tabs button,.dock .btn{font-size:17px}.strip2 .nm{font-size:17px}
+#reader{letter-spacing:-.01em}.rinfo b{font-weight:800}.lys span{font-family:Pretendard,-apple-system,sans-serif}
+#reader.low .rjump{display:none}#reader.low.topen .rjump{display:flex}#reader.low .rtop{min-height:46px;padding-top:env(safe-area-inset-top);padding-bottom:0}#reader.low .rbot{padding-top:4px;padding-bottom:4px}#reader.low .stp,#reader.low .nx{height:44px;min-height:44px}#reader.low .rtools{display:flex;flex-wrap:wrap;gap:0 24px;padding-bottom:6px}#reader.low .rtools[hidden]{display:none}#reader.low.topen .rnote,#reader.low.pen .rnote{display:none}
+#reader.rot{right:auto;bottom:auto;top:0;transform-origin:0 0;transform:rotate(90deg)}#reader.rot .rtop{padding:0 14px 0 calc(6px + env(safe-area-inset-top))}#reader.rot .rbot{padding-bottom:4px}
+.rhint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;padding:10px 16px;border-radius:12px;background:var(--st3);color:#fff;font-size:15px;white-space:nowrap;pointer-events:none;z-index:3}
+header.app>div{max-width:1084px}
+.sd{align-items:center;border:0!important;padding-top:0!important}.sd .wbh.sm{margin:0;padding:0;border:0}.sd span{display:none}.sd .danger{margin-left:auto}
+.wbbar{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}
+.wbtop{margin-top:10px}.wbseg{background:#e4eae7;border:0}
 </style>
 </head>
 <body>
-<header class="app"><div><button class="plus" data-edit data-act="plus" aria-label="새 예배 만들기">+</button><h1>생명의 찬양</h1><button class="rnd" data-act="bell" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15zM10 20a2 2 0 004 0"/></svg><i id="bell-n" hidden></i></button><button class="rnd me" id="me-btn" data-act="nav" data-v="me" aria-label="내 정보">나</button></div></header>
+<header class="app"><div><h1>생명의 찬양</h1><button class="rnd" data-act="bell" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20a2 2 0 004 0"/></svg><i id="bell-n" hidden></i></button><button class="plus" data-edit data-act="plus" aria-label="새 예배 만들기"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="me-btn" hidden></button></div></header>
 <nav class="tabs" hidden>
   <button class="backb" data-act="back" aria-label="목록으로 돌아가기">‹</button>
   <button id="tab-score" data-act="tab" data-v="score">예배 준비</button>
@@ -560,12 +714,10 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 
 <section id="v-library" hidden>
   <h2 class="big">악보도서관</h2>
-  <p class="lead">예배 전체를 열거나, 곡 이름으로 원하는 악보를 바로 여세요.</p>
-  <div id="lib-lists"></div>
   <div class="pilltabs under" id="lib-tabs"></div>
-  <input id="q-lib" class="search" type="search" placeholder="곡 이름 · 날짜 · 본문으로 검색" aria-label="도서관 검색">
+  <input id="q-lib" class="search" type="search" placeholder="곡 이름, 날짜, 본문 찾기" aria-label="도서관 검색">
+  <div id="lib-lists"></div>
   <div id="lib-list"></div>
-  <button class="ghost sm" data-act="lib-export">전체 자료를 파일로 내보내기(백업)</button>
 </section>
 
 <section id="v-fixed" hidden>
@@ -584,7 +736,6 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 
 <section id="v-me" hidden>
   <h2 class="big">내 정보</h2>
-  <p class="lead">이름과 맡은 자리, 자료 백업을 여기서 다룹니다.</p>
   <div id="me"></div>
 </section>
 
@@ -715,8 +866,6 @@ kbd{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--pine-soft)
 <nav class="bottom"><div>
   <button data-act="nav" data-v="week"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>이번 주</span></button>
   <button data-act="nav" data-v="library"><svg viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 4v16M16 5l4 15"/></svg><span>악보도서관</span></button>
-  <button data-act="nav" data-v="fixed"><svg viewBox="0 0 24 24"><circle cx="9" cy="17" r="3"/><path d="M12 17V4l6 3"/></svg><span>고정찬양</span></button>
-  <button data-act="nav" data-v="talk"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 9 3.400 9 7.500S17 19 12 19c-.900 0-1.800-.100-2.600-.300L5 20.500l1-3.600C4.200 15.500 3 13.600 3 11.500 3 7.400 7 4 12 4z"/></svg><span>소통</span></button>
   <button data-act="nav" data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0114 0"/></svg><span>내 정보</span></button>
 </div></nav>
 <div id="bell" hidden></div>
@@ -6832,6 +6981,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   function go(v) { if (location.hash !== '#' + v) location.hash = v; else show(); }
   function show() {
     let v = location.hash.slice(1);
+    if (v === 'fixed') { v = 'library'; S.libTab = 'fixed'; }
     if (!VIEWS.includes(v)) v = 'week';
     if (v === 'score' && !cur()) v = 'library';
     if (v === 'check' && !S.song) v = cur() ? 'score' : 'week';
@@ -6872,7 +7022,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   const listPills = () => `<div class="pilltabs lists"><button data-act="list" data-v="" class="${S.list ? '' : 'on'}">전체</button>${allLists().map((n) => `<button data-act="list" data-v="${esc(n)}" class="${S.list === n ? 'on' : ''}">${esc(n)}</button>`).join('')}<button data-edit data-act="list-add">+ 목록 추가</button></div>`;
   const ago = (t) => { const d = new Date(t); return isNaN(d) ? '' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   /* 알림: 팀에 공개된 예배. 확인 여부는 이 기기에 적는다 */
-  const notices = () => Lib.live.filter((x) => !x.fixed && x.published && x.version > 0).sort((a, b) => (b.noticeAt || b.updated || 0) - (a.noticeAt || a.updated || 0)).slice(0, 12);
+  const notices = () => Lib.live.filter((x) => !x.fixed && x.published && x.version > 0 && x.data.date >= new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)).sort((a, b) => (b.noticeAt || b.updated || 0) - (a.noticeAt || a.updated || 0)).slice(0, 12);
   const unread = (x) => SEEN[x.id] !== x.version;
   function renderChrome() {
     const n = Lib.ready ? notices().filter(unread).length : 0, c = $('#bell-n'); c.textContent = n; c.hidden = !n;
@@ -6928,7 +7078,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         ${ACC.members.slice().sort((a, b) => (a.role === 'pending' ? -1 : 0) - (b.role === 'pending' ? -1 : 0)).map((x) => `<div class="mem">${x.avatar ? `<img src="${esc(x.avatar)}" alt="" referrerpolicy="no-referrer">` : `<i class="av">${esc((x.name || '?').slice(0, 1))}</i>`}<b>${esc(x.name || '이름 없음')}${m && x.user_id === m.user_id ? ' (나)' : ''}</b><span>${esc(x.position || PROV_KO[x.provider] || '')}</span>
           ${AUTH.owner && x.user_id !== m.user_id ? `<select class="rolesel" data-uid="${esc(x.user_id)}" aria-label="${esc(x.name)} 권한">${['pending', 'member', 'admin'].map((r) => `<option value="${r}" ${x.role === r ? 'selected' : ''}>${ROLE_KO[r]}</option>`).join('')}<option value="remove">명단에서 빼기</option></select>` : `<em class="role ${x.role}">${ROLE_KO[x.role]}</em>`}</div>`).join('')}
         ${AUTH.owner ? '<p class="muted" style="margin-top:10px">새로 로그인한 사람은 「승인 대기」로 들어옵니다. 팀원으로 바꾸면 예배를 고칠 수 있습니다.</p>' : ''}</div>` : '';
-    const data = `<div class="svc"><h3 style="margin-top:0">자료</h3><p class="pass">예배 ${all.length}건 · 곡 ${songs.size}곡 · 이 주소를 여는 모든 기기에 보입니다.</p>
+    const data = `<div class="svc"><h3 style="margin-top:0">자료</h3><p class="pass">예배 ${all.length}건, 곡 ${songs.size}곡 · 이 주소를 여는 모든 기기에 보입니다.</p>
         <div class="acts"><button class="btn sec" data-act="lib-export">전체 백업 내보내기</button><button class="btn sec" data-edit data-act="imp">백업·PPT·가사 파일 가져오기</button></div><p id="me-status" class="status" role="status"></p></div>`;
     const pass = Lib.ro ? `<div class="svc"><h3 style="margin-top:0">비밀번호로 편집 열기</h3><p class="pass">로그인 연결 전까지 쓰는 임시 방법입니다.</p><label class="f" for="wp-pass">비밀번호</label><input id="wp-pass" type="password" inputmode="numeric" autocomplete="current-password"><button class="btn" data-act="web-unlock" style="margin-top:10px">편집 열기</button><p id="wp-status" class="status" role="status"></p></div>`
       : WEB.pass ? '<div class="svc"><p class="meta"><b>✓ 이 기기는 비밀번호로 편집이 열려 있습니다</b></p></div>' : '';
@@ -6952,7 +7102,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
           : `<p class="meta"><b>이 기기는 편집할 수 있습니다</b></p><div class="acts"><button class="btn sec" data-act="web-lock">이 기기 잠그기</button><button class="btn sec" data-act="web-change">팀 암호 바꾸기</button></div>${S.wpChange ? '<label class="f" for="wp-new">새 팀 암호 (6자 이상)</label><input id="wp-new" type="password" autocomplete="new-password"><button class="btn" data-act="web-set" style="margin-top:10px">새 암호로 바꾸기</button>' : ''}`}
         <p id="wp-status" class="status" role="status"></p></div>` : '';
     $('#me').innerHTML = webCard + login + `
-      <div class="svc"><h3 style="margin-top:0">자료</h3><p class="pass">예배 ${all.length}건 · 곡 ${songs.size}곡 · ${WEB.on ? '이 주소를 여는 모든 기기에 보입니다.' : Lib.col ? '이 페이지를 함께 쓰는 팀원 모두에게 보입니다.' : '지금은 이 기기에만 저장됩니다.'}${Lib.ro ? (WEB.on ? ' 지금은 보기만 됩니다.' : ' 보기 전용 권한입니다.') : ''}</p>
+      <div class="svc"><h3 style="margin-top:0">자료</h3><p class="pass">예배 ${all.length}건, 곡 ${songs.size}곡 · ${WEB.on ? '이 주소를 여는 모든 기기에 보입니다.' : Lib.col ? '이 페이지를 함께 쓰는 팀원 모두에게 보입니다.' : '지금은 이 기기에만 저장됩니다.'}${Lib.ro ? (WEB.on ? ' 지금은 보기만 됩니다.' : ' 보기 전용 권한입니다.') : ''}</p>
       <div class="acts"><button class="btn sec" data-act="lib-export">전체 백업 내보내기</button><button class="btn sec" data-edit data-act="imp">백업·PPT·가사 파일 가져오기</button></div><p class="muted">${LS('lop-backup-at', 0) ? '마지막 백업: ' + ago(LS('lop-backup-at', 0)) : '아직 백업한 적이 없습니다. 가끔 내보내 두면 안전합니다.'}</p><p id="me-status" class="status" role="status"></p></div>
       ${WEB.on ? '' : '<div class="tip"><b>원래 생명의 찬양과 다른 점</b>로그인은 Claude 계정으로 합니다(따로 만든 아이디·비밀번호는 없습니다). 교회를 여러 개로 나누는 기능, 휴대폰 푸시 알림, PDF 악보는 이 페이지에 없습니다.</div>'}`;
   }
@@ -6962,16 +7112,20 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const picked = S.weekId && all.find((x) => x.id === S.weekId); if (picked) return picked;
     return next || pool.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0] || null;
   }
-  const formHtml = (x) => (x.form || []).map((f) => `<i class="${/^C/.test(f.type) ? 'c' : ''}">${esc(f.type)}</i>`).join('<u>›</u>') || '<i>송폼 없음</i>';
+  const formHtml = (x) => { const st = formSteps(x); return st.length ? st.map((f) => `<i class="k-${f.kind}">${esc(f.name)}${f.n > 1 ? `<sup>×${f.n}</sup>` : ''}</i>`).join('') : '<em>송폼 없음</em>'; };
+  const keyOf = (x) => (x.key || '').trim().split(/\s+/)[0] || '';
+  const keyHtml = (x) => { const k = keyOf(x), m = /^([A-Ga-g])([#b♯♭]?)(.*)$/.exec(k); return k ? `<b class="key">${m ? m[1].toUpperCase() + (m[2] ? '<small>' + (/[#♯]/.test(m[2]) ? '♯' : '♭') + '</small>' : '') + esc(m[3]) : esc(k)}</b>` : '<b class="key none">–</b>'; };
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  const wdOf = (t) => WD[new Date(t + 'T12:00:00').getDay()] || '';
+  const songLine = (x, sid, extra) => `<button class="sln" data-act="card-song" data-id="${esc(sid)}|${esc(x.id)}">${keyHtml(x)}<span class="bd"><b>${esc(x.title || '제목 없음')}</b><span class="form">${formHtml(x)}</span>${extra || ''}</span></button>`;
   function svcCard(svc) {
-    const d = svc.data, id = esc(svc.id);
-    return `<article class="svc"><p class="meta"><b>${esc(d.date)}</b><span>${svc.published ? '완성본' : '초안'}</span>${svc.version ? `<em>v${svc.version}</em>` : ''}</p>
-      <h3>${esc(d.title || '예배')}</h3>${d.passage ? `<p class="pass">${esc(d.passage)}</p>` : ''}
-      ${S.openCard === svc.id ? '' : `<button class="sum" data-act="card-open" data-id="${id}"><span>${d.songs.map((x) => esc(x.title || '제목 없음')).join(' · ') || '아직 곡이 없습니다'}</span><b>${d.songs.length}곡 ▾</b></button>`}
-      ${S.openCard !== svc.id ? '' : `<ol>${d.songs.map((x, i) => `<li><button data-act="card-song" data-id="${id}|${esc(x.id)}"><span>${String(i + 1).padStart(2, '0')}</span><b>${esc(x.title || '제목 없음')}</b>${x.key ? `<kbd>${esc(x.key)}</kbd>` : ''}</button></li>`).join('') || '<li class="none">아직 곡이 없습니다</li>'}</ol><button class="sum fold" data-act="card-open" data-id="${id}"><b>곡 목록 접기 ▴</b></button>`}
-      <div class="acts three"><button class="btn" data-act="card-reader" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>합주하기</button><button class="btn sec" data-act="card-edit" data-id="${id}">${Lib.ro ? '자세히' : '열기'}</button><button class="btn sec ic" data-act="card-more" data-id="${id}" aria-expanded="${S.more === svc.id}" aria-label="더보기">⋯</button></div>
-      ${S.more === svc.id ? `<div class="more"><button data-act="card-share" data-id="${id}">카톡으로 공유</button><button data-act="card-ppt" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>회중 가사 PPT · PDF</button><button data-act="card-zip" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>악보 전체 저장</button><button data-edit data-act="card-copy" data-id="${id}">다음 주로 복사</button><button data-edit class="danger" data-act="card-trash" data-id="${id}">${S.delArm === 'tr' + svc.id ? '정말 휴지통으로' : '휴지통으로'}</button></div>` : ''}</article>`;
+    const d = svc.data, id = esc(svc.id), open = S.openCard === svc.id;
+    return `<article class="lsv${open ? ' open' : ''}"><button class="lh" data-act="card-open" data-id="${id}" aria-expanded="${open}"><span class="ld"><b>${+String(d.date).slice(8, 10) || ''}</b><small>${wdOf(d.date)}</small></span><span class="lt"><b>${esc(d.title || '예배')}</b><small>${esc(listOf(d) === '미분류' ? '' : listOf(d) + ', ')}${d.songs.length}곡${d.passage ? ', ' + esc(d.passage) : ''}</small></span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+      ${!open ? '' : `<div class="lb">${d.songs.map((x) => songLine(x, svc.id)).join('') || '<p class="muted">아직 곡이 없습니다.</p>'}
+      <div class="lacts"><button class="btn" data-act="card-reader" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>악보 보기</button><button class="btn sec" data-act="card-share" data-id="${id}">카톡 공유</button><button class="btn sec" data-act="card-ppt" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>가사 PPT</button><button class="btn sec" data-act="card-zip" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>악보 저장</button></div>
+      <p class="lsub" data-edit><button data-act="card-edit" data-id="${id}">고치기</button><button data-act="card-copy" data-id="${id}">다음 주로 복사</button><button class="danger" data-act="card-trash" data-id="${id}">${S.delArm === 'tr' + svc.id ? '정말 휴지통으로' : '휴지통으로'}</button></p></div>`}</article>`;
   }
+  const byMonth = (list) => { let m = ''; return list.map((x) => { const k = String(x.data.date).slice(0, 7), h = k !== m ? `<h3 class="mon">${+k.slice(0, 4)}년 ${+k.slice(5)}월</h3>` : ''; m = k; return h + svcCard(x); }).join(''); };
   function renderHome() {
     renderChrome();
     if (!$('#v-talk').hidden) renderTalk();
@@ -6986,43 +7140,43 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       else {
         const d = w.data, id = esc(w.id), ym = String(d.date).slice(0, 7).replace('-', '.'), day = String(d.date).slice(8, 10), wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(d.date + 'T12:00:00').getDay()] || '', pages = d.songs.reduce((n, x) => n + (x.pages || []).length, 0);
         const lockNote = WEB.on && Lib.ro ? `<button class="locknote" data-act="web-go"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>${WEB.offline ? '인터넷이 끊겨 마지막 자료를 보여 줍니다' : '보기 전용'}</span>${WEB.offline ? '' : '<b>편집 열기</b>'}</button>` : '';
-        el.innerHTML = lockNote + `<div class="wkhead"><p class="dt"><span>${esc(ym)}</span><b>${esc(day)}</b></p><div><p class="k">${wd ? wd + '요일 ' : ''}예배 순서지</p><h2>${esc(d.title || '이번 주 예배')}</h2>${d.passage ? `<p class="pass">${esc(d.passage)}</p>` : ''}</div></div>
-        ${listPills()}
-        <div class="wkpick"><select id="week-pick" aria-label="볼 예배 고르기">${Lib.live.filter((x) => !x.fixed).map((x) => `<option value="${esc(x.id)}" ${x.id === w.id ? 'selected' : ''}>${esc(x.date)} · ${esc(x.title)}${x.published ? '' : ' · 초안'}</option>`).join('')}</select><div class="wkmeta"><span class="tag ${w.published ? 'pub' : 'dr'}">${w.published ? '팀 공개' + (w.version ? ' · v' + w.version : '') : '초안'}</span><button class="ic" data-act="refresh" aria-label="새로 고침"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14.500-4M4 4v4h4M4 13a8 8 0 0014.500 4M20 20v-4h-4"/></svg></button><button class="open" data-act="card-edit" data-id="${id}">${Lib.ro ? '자세히 보기' : '예배 준비 열기'}</button></div></div>
-        ${w.published && w.version > 0 && unread(w) ? `<div class="news"><p><em>새 소식</em>이번 주 말씀과 찬양이 공개되었습니다.</p><button data-act="bell-ok" data-id="${id}">확인했어요</button></div>` : ''}
-        <div class="quad"><button class="main" data-act="card-reader" data-id="${id}" ${d.songs.length ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/></svg><span><b>합주하기</b><small>악보 ${pages}장 · 옆으로 넘겨 보기</small></span><i>›</i></button>
-          <button data-act="card-ppt" data-id="${id}" ${d.songs.length ? '' : 'disabled'}><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21l4-5 4 5"/></svg><b>가사 PPT</b></button>
-          <button data-act="card-share" data-id="${id}"><svg viewBox="0 0 24 24"><path d="M12 4c5 0 9 3.4 9 7.5S17 19 12 19c-.9 0-1.800-.1-2.600-.3L5 20.500l1-3.600C4.200 15.500 3 13.600 3 11.500 3 7.400 7 4 12 4z"/></svg><b>카톡 공유</b></button>
-          <button data-act="card-zip" data-id="${id}" ${pages ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg><b>악보 저장</b></button></div>
-        <p id="wk-status" class="status" role="status"></p>
-        <article class="order"><header><h3>찬양 순서</h3><p>${d.songs.length}곡 / 악보 ${pages}장</p></header>
-          ${d.songs.map((x, i) => `<button data-act="card-song" data-id="${id}|${esc(x.id)}"><span class="no">${String(i + 1).padStart(2, '0')}</span><span class="bd"><b>${esc(x.title || '제목 없음')}${x.key ? `<kbd>${esc(x.key)}</kbd>` : ''}</b><small>악보 ${(x.pages || []).length}장${(x.lyrics || []).length ? ' · 가사 있음' : ''}${isSegue(x) && i < d.songs.length - 1 ? ' · <em class="segtag">↓ 다음 곡으로 바로 이어감</em>' : ''}</small><span class="form">${formHtml(x)}</span></span><span class="go">›</span></button>`).join('') || '<p class="none">아직 곡이 없습니다. 편집에서 곡을 담아 주세요.</p>'}</article>
-        <div class="wkgrid"><article class="word"><img src="images/dawn.webp" alt=""><div><p class="k">이번 주 말씀${d.translation ? `<span>${esc(d.translation)}</span>` : ''}</p><h3>${esc(d.passage || '본문을 아직 적지 않았습니다')}</h3>${d.scripture ? `<p class="s">${esc(d.scripture)}</p>` : ''}</div></article>
-        <article class="note"><h3>연습 안내</h3><p>${esc(d.rehearsal || '아직 등록된 연습 안내가 없습니다.')}</p>${d.notice ? `<h3>공지</h3><p>${esc(d.notice)}</p>` : ''}</article></div>`;
+        const diff = Math.round((new Date(d.date + 'T12:00:00') - new Date(today() + 'T12:00:00')) / 864e5), when = diff === 0 ? '오늘' : diff === 1 ? '내일' : diff > 1 && diff < 15 ? diff + '일 뒤' : '';
+        el.innerHTML = `<div class="hero"><div class="hin">${listPills()}
+          <label class="hd"><span>${+String(d.date).slice(5, 7)}월 ${+day}일 ${wd}요일</span>${when ? `<em>${when}</em>` : ''}${w.published ? '' : '<em class="dr">초안</em>'}<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg><select id="week-pick" aria-label="볼 예배 고르기">${Lib.live.filter((x) => !x.fixed).map((x) => `<option value="${esc(x.id)}" ${x.id === w.id ? 'selected' : ''}>${esc(x.date)} ${esc(x.title)}${x.published ? '' : ' (초안)'}</option>`).join('')}</select></label>
+          <h2>${esc(d.title || '이번 주 예배')}</h2>${d.passage ? `<p class="pass">${esc(d.passage)}</p>` : ''}
+          <button class="play" data-act="card-reader" data-id="${id}" ${d.songs.length ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg><b>악보 펴기</b><span>${d.songs.length}곡, ${pages}장</span></button>
+          <div class="hacts"><button data-act="card-share" data-id="${id}">카톡 공유</button><button data-act="card-zip" data-id="${id}" ${pages ? '' : 'disabled'}>악보 저장</button><button data-act="card-ppt" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>가사 PPT</button><button data-edit data-act="card-edit" data-id="${id}">고치기</button><button class="ic" data-act="refresh" aria-label="새로 고침"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14.5-4M4 4v4h4M4 13a8 8 0 0014.5 4M20 20v-4h-4"/></svg></button></div></div></div>
+        ${lockNote}<p id="wk-status" class="status" role="status"></p>
+        <section class="setl" aria-label="찬양 순서">${d.songs.map((x, i) => { const sg = isSegue(x) && i < d.songs.length - 1; return songLine(x, w.id, x.notes ? `<small>${esc(x.notes)}</small>` : '').replace('class="sln"', `class="sln${sg ? ' jn' : ''}${i && isSegue(d.songs[i - 1]) ? ' jnin' : ''}"`) + (sg ? '<p class="segl"><span>쉬지 않고 이어서</span></p>' : ''); }).join('') || '<p class="none">아직 곡이 없습니다.</p>'}</section>
+        <div class="wkgrid">${d.rehearsal || d.notice ? `<section class="nt2">${d.rehearsal ? `<h3>연습 안내</h3><p>${esc(d.rehearsal)}</p>` : ''}${d.notice ? `<h3>공지</h3><p>${esc(d.notice)}</p>` : ''}</section>` : ''}
+        ${d.scripture ? `<section class="scr"><h3>${esc(d.passage || '이번 주 말씀')}${d.translation ? `<small>${esc(d.translation)}</small>` : ''}</h3><p>${esc(d.scripture)}</p></section>` : ''}</div>`;
+        clearTimeout(S.preT); S.preT = setTimeout(() => d.songs.forEach((x) => (x.pages || []).forEach((p) => rawImage(p.id))), 1200); // 이번 주 악보를 미리 받아 두어 예배실에서 인터넷이 끊겨도 열리게 한다
+        if (w.published && w.version > 0 && unread(w)) { SEEN[w.id] = w.version; LSset('lop-seen', SEEN); setTimeout(renderChrome, 0); }
       }
     }
     if (!$('#v-library').hidden) {
       const all = Lib.live.filter((x) => !x.fixed && inList(x)), pub = onePerSlot(all.filter((x) => x.published)), dr = all.filter((x) => !x.published && !isEmptySvc(x)), bin = Lib.items.filter((x) => x.deleted), tab = S.libTab || 'svc', q = (S.q || '').trim().toLowerCase();
       $('#lib-lists').innerHTML = listPills();
-      $('#lib-tabs').innerHTML = [['svc', '예배별 · ' + pub.length], ['song', '곡별 찾기'], ['draft', '초안 · ' + dr.length], ['bin', '휴지통' + (bin.length ? ' · ' + bin.length : '')]].map(([k, t]) => `<button data-act="lib-tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('');
+      $('#lib-tabs').innerHTML = [['svc', '예배'], ['song', '곡 찾기'], ['fixed', '고정찬양']].concat(Lib.ro ? [] : [['draft', '초안 ' + dr.length], ['bin', '휴지통']]).map(([k, t]) => `<button data-act="lib-tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('');
       const hit = (svc) => !q || [svc.data.title, svc.data.date, svc.data.passage].concat(svc.data.songs.map((x) => x.title)).join(' ').toLowerCase().includes(q);
       let html = '';
+      $('#lib-lists').hidden = tab !== 'svc' && tab !== 'draft';
       if (!Lib.ready) html = wait;
+      else if (tab === 'fixed') html = fixedHtml(q);
       else if (tab === 'song') {
         const seen = new Map();
         Lib.live.filter((s) => s.fixed || (s.published && pub.includes(s))).forEach((svc) => svc.data.songs.forEach((x) => { const t = (x.title || '').trim(); if (!t) return; const o = seen.get(t); if (!o) seen.set(t, { svc, x, n: 1 }); else o.n++; }));
         const rows = [...seen.values()].filter((r) => !q || (r.x.title + ' ' + (r.x.key || '')).toLowerCase().includes(q)).sort((a, b) => a.x.title.localeCompare(b.x.title, 'ko'));
-        html = rows.map((r) => `<button class="songrow" data-act="card-song" data-id="${esc(r.svc.id)}|${esc(r.x.id)}"><b>${esc(r.x.title)}${r.x.key ? `<kbd>${esc(r.x.key)}</kbd>` : ''}</b><span class="form">${formHtml(r.x)}</span><small>${r.svc.fixed ? '고정찬양' : esc(r.svc.date)} · ${r.n}번 사용 · 악보 ${(r.x.pages || []).length}페이지${(r.x.lyrics || []).length ? ' · 가사 있음' : ''}</small></button>`).join('') || '<div class="empty"><b>찾는 곡이 없습니다</b></div>';
+        html = '<div class="setl">' + rows.map((r) => songLine(r.x, r.svc.id, `<small>${r.svc.fixed ? '고정찬양' : '최근 ' + esc(r.svc.date.slice(5).replace('-', '/'))}, ${r.n}번 부름${(r.x.pages || []).length ? '' : ', 악보 없음'}</small>`)).join('') + '</div>'; if (!rows.length) html = ''; html = html || '<div class="empty"><b>찾는 곡이 없습니다</b></div>';
       } else if (tab === 'bin') html = bin.map((x) => `<article class="svc"><p class="meta"><b>${esc(x.data.date)}</b><span>지움 · ${ago(x.deleted)}</span></p><h3>${esc(x.data.title)}</h3><p class="pass">${x.data.songs.length}곡</p><div class="acts" data-edit><button class="btn sec" data-act="bin-back" data-id="${esc(x.id)}">되살리기</button><button class="btn sec" data-act="bin-kill" data-id="${esc(x.id)}">${S.delArm === 'kill' + x.id ? '정말 완전히 지우기' : '완전히 지우기'}</button></div></article>`).join('') || '<div class="empty"><b>휴지통이 비어 있습니다</b></div>';
-      else html = (tab === 'draft' ? dr : pub).filter(hit).map(svcCard).join('') || `<div class="empty"><b>${q ? '찾는 예배가 없습니다' : tab === 'draft' ? '초안이 없습니다' : '완성본 예배가 없습니다'}</b></div>`;
+      else html = byMonth((tab === 'draft' ? dr : pub).filter(hit)) || `<div class="empty"><b>${q ? '찾는 예배가 없습니다' : tab === 'draft' ? '초안이 없습니다' : '완성본 예배가 없습니다'}</b></div>`;
       $('#lib-list').innerHTML = html;
     }
-    if (!$('#v-fixed').hidden) {
-      const fx = Lib.live.find((x) => x.fixed), q = (S.qf || '').trim().toLowerCase();
-      const rows = fx ? fx.data.songs.filter((x) => !q || ((x.title || '') + ' ' + (x.key || '')).toLowerCase().includes(q)) : [];
-      const wk = weekSvc();
-      $('#fixed-list').innerHTML = !Lib.ready ? wait : rows.map((x) => `<div class="songrow fx"><button class="mainb" data-act="card-song" data-id="${esc(fx.id)}|${esc(x.id)}"><b>${esc(x.title || '제목 없음')}${x.key ? `<kbd>${esc(x.key)}</kbd>` : ''}</b><span class="form">${formHtml(x)}</span><small>악보 ${(x.pages || []).length}페이지${(x.lyrics || []).length ? ' · 가사 있음' : ''}</small></button><p class="ops" data-edit>${wk ? `<button data-act="fx-take" data-id="${esc(x.id)}">${esc(wk.data.date.slice(5).replace('-', '/'))} 예배에 담기</button>` : ''}<button data-act="fx-edit" data-id="${esc(x.id)}">고치기</button><button class="danger" data-act="fx-rm" data-id="${esc(x.id)}">${S.delArm === 'fx' + x.id ? '정말 빼기' : '보관함에서 빼기'}</button></p></div>`).join('') || '<div class="empty"><b>보관한 고정찬양이 없습니다</b><p>예배 준비의 곡 설정에서 "새 고정찬양으로 저장"을 누르면 여기에 모입니다.</p></div>';
-    }
+    if (!$('#v-fixed').hidden) $('#fixed-list').innerHTML = !Lib.ready ? wait : fixedHtml((S.qf || '').trim().toLowerCase());
+  }
+  function fixedHtml(q) {
+    const fx = Lib.live.find((x) => x.fixed), rows = fx ? fx.data.songs.filter((x) => !q || ((x.title || '') + ' ' + (x.key || '')).toLowerCase().includes(q)) : [], wk = weekSvc();
+    return rows.length ? '<div class="setl fxl">' + rows.map((x) => songLine(x, fx.id) + `<p class="lsub" data-edit>${wk ? `<button data-act="fx-take" data-id="${esc(x.id)}">${esc(wk.data.date.slice(5).replace('-', '/'))} 예배에 담기</button>` : ''}<button data-act="fx-edit" data-id="${esc(x.id)}">고치기</button><button class="danger" data-act="fx-rm" data-id="${esc(x.id)}">${S.delArm === 'fx' + x.id ? '정말 빼기' : '빼기'}</button></p>`).join('') + '</div>' : '<div class="empty"><b>보관한 고정찬양이 없습니다</b><p>곡 설정에서 "새 고정찬양으로 저장"을 누르면 여기에 모입니다.</p></div>';
   }
   let toastT; const toast = (t) => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3200); };
   const wkStatus = (t, cls) => { const m = $('#wk-status'); if (m && !$('#v-week').hidden) { m.textContent = t; m.className = 'status ' + (cls || ''); } else toast(t); };
@@ -7676,9 +7830,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       <div class="psbtns"><button class="btn sec" data-act="dl-pdf" ${hasLyr && !S.busy ? '' : 'disabled'}>PDF 받기</button><button class="btn ${!WEB.on ? 'sec' : ''}" data-act="dl" ${hasLyr && !S.busy ? '' : 'disabled'}>PPTX 받기</button></div>`;
     if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; if ($('#ps-deco')) $('#ps-deco').innerHTML = decoCard(); stripScroll(); return; }
     el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button class="psref" data-act="ps-refresh" aria-label="최신 내용으로 다시 만들기" ${PS.refreshing ? 'disabled' : ''}>${PS.refreshing ? '…' : '↻'}</button><button data-act="ps-close" aria-label="닫기">✕</button></header>
-      <div class="psbody"><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' && o.tpl !== 'xmas' ? 'on' : ''}">주일예배</button><button data-act="ps-tpl" data-v="xmas" class="${o.tpl === 'xmas' ? 'on' : ''}">성탄</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
-        <div class="psfont"><div><b>교회 PC 글꼴</b><small>PPT 글꼴이 다르게 보이면 받아서 그 PC에 한 번만 설치하세요.</small></div><button data-act="ps-fonts">글꼴 받기</button></div>
-        <div id="ps-prev">${prev}</div>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<div id="ps-stat">${stat}</div>
+      <div class="psbody">        <div id="ps-prev">${prev}</div>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<details class="psd"><summary>예배 양식과 글꼴</summary><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' && o.tpl !== 'xmas' ? 'on' : ''}">주일예배</button><button data-act="ps-tpl" data-v="xmas" class="${o.tpl === 'xmas' ? 'on' : ''}">성탄</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
+        <div class="psfont"><div><b>교회 PC 글꼴</b><small>PPT 글꼴이 다르게 보이면 받아서 그 PC에 한 번만 설치하세요.</small></div><button data-act="ps-fonts">글꼴 받기</button></div></details><div id="ps-stat">${stat}</div>
         <details class="psd" id="ps-edit" ${PS.edit ? 'open' : ''}><summary>가사·송폼 직접 수정</summary><div id="ps-edit-body">${PS.edit ? psEditHtml() : ''}</div></details>
         ${D.warnings.length ? `<details class="psd"><summary>확인할 것 ${D.warnings.length}개</summary>${D.warnings.map((w) => `<p class="muted" style="margin:8px 0">${esc(w.msg)}</p>`).join('')}</details>` : ''}</div>
       <footer id="ps-foot">${foot}</footer></div>`;
@@ -7852,56 +8005,170 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   }
 
   /* ───── 합주 악보 보기: 발표 화면처럼 한 장씩, 옆으로 넘긴다 ───── */
-  const R = { list: [], i: 0, bar: true };
+  const R = { list: [], i: 0, bar: true, view: 'score', fit: 'fit', dark: false, pen: '', st: {}, geo: {}, tools: false };
+  const INK = LS('lop-ink', {});
+  const rotOn = () => R.rot && innerWidth < innerHeight; // 휴대폰 회전 잠금이 걸려 있어도 화면을 눕혀 가로로 꽉 채운다
+  const vw = () => (rotOn() ? innerHeight : innerWidth), vh = () => (rotOn() ? innerWidth : innerHeight), low = () => vh() < 500;
+  /* 부르는 순서 그대로 한 칸씩 펼친 송폼. 가사 PPT와 같은 계산을 써서 V를 두 번 부르면 V1, V2로 나온다 */
+  function songSteps(g) {
+    let names = null, lyr = {};
+    try { const d = lopDraft(toEditor(g), Object.assign({}, SF.LETTER_PRESETS.vcb, g.letters || {})); lyr = d.lyrics; names = LOP.parseCongregationForm(d.formText); } catch (e) { names = null; }
+    if (!names || !names.length) { names = []; (g.form || []).forEach((f) => { const m = /^(.*?)\s*[x×*]\s*(\d+)$/i.exec(String(f.type || '').trim()), n = m ? Math.min(9, +m[2]) : 1; for (let k = 0; k < n; k++) names.push(secName(m ? m[1] : f.type)); }); }
+    return names.map((k) => { const nm = secName(k), kind = secKind(nm), t = kind === 'inst' ? '' : lyr[k] || lyr[nm] || lyr[nm.replace(/\d+$/, '')] || ''; return { name: nm, kind, lines: String(t).split('\n') }; });
+  }
+  const rsong = () => (R.list[R.i] || {}).song || null;
   async function openReader(startSong) {
     const svc = cur(), el = $('#reader'); if (!svc) return;
     el.hidden = false; document.body.style.overflow = 'hidden';
-    el.innerHTML = '<p class="rload">악보를 불러오는 중…</p><button class="rx" data-act="reader-close">닫기</button>';
-    const fs = el.requestFullscreen || el.webkitRequestFullscreen; if (fs) { try { const r = fs.call(el); if (r && r.catch) r.catch(() => {}); } catch (err) { /* 전체 화면이 막힌 곳에서는 화면을 가득 채운 창으로 본다 */ } }
-    const per = await Promise.all(svc.data.songs.map(async (x) => {
-      const raws = await Promise.all((x.pages || []).map((p) => rawImage(p.id)));
-      if (raws.length && raws.every(Boolean)) return x.pages.map((p) => ({ page: p, url: '' }));
-      const ids = (x.exports && x.exports.length === (x.pages || []).length && x.exports.length ? x.exports : (x.pages || []).map((p) => p.id));
-      return (await Promise.all(ids.map(pageImage))).filter(Boolean);
-    }));
-    if (el.hidden) return;
-    R.list = []; svc.data.songs.forEach((x, n) => { const g = per[n]; if (g.length) g.forEach((im, k) => R.list.push({ n, song: x, url: im.url, page: im.page, k, of: g.length })); else R.list.push({ n, song: x, url: '', k: 0, of: 0 }); });
-    R.i = Math.max(0, R.list.findIndex((p) => p.song.id === startSong)); R.bar = true;
-    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { R.lock = l; }, () => {}); } catch (err) { /* 지원하지 않는 기기 */ }
+    const root = document.documentElement, fs = root.requestFullscreen || root.webkitRequestFullscreen; if (fs) { try { const r = fs.call(root); if (r && r.catch) r.catch(() => {}); } catch (err) { /* 전체 화면이 막힌 곳에서는 화면을 가득 채운 창으로 본다 */ } }
+    R.svc = svc; R.list = []; R.st = {}; R.geo = {}; R.done = {}; R.pen = ''; R.tools = false; R.bar = true;
+    R.hold = false; R.rot = LS('lop-rrot', false); R.view = LS('lop-rview', 'score'); R.fit = LS('lop-rfit', 'fit'); R.dark = LS('lop-rdark', false); R.fs = LS('lop-rfs', 22);
+    svc.data.songs.forEach((x, n) => { const ps = x.pages || []; if (ps.length) ps.forEach((p, k) => R.list.push({ n, song: x, page: p, k, of: ps.length })); else R.list.push({ n, song: x, page: null, k: 0, of: 0 }); });
+    keepAwake();
     if (!R.list.length) { el.innerHTML = '<p class="rload">이 예배에는 곡이 없습니다.</p><button class="rx" data-act="reader-close">닫기</button>'; return; }
-    el.innerHTML = `<div class="rtrack">${R.list.map((p, i) => `<div class="rslide" data-i="${i}">${p.page ? `<canvas data-rp="${i}" aria-label="${esc(p.song.title)} 악보 ${p.k + 1}쪽"></canvas>` : p.url ? `<img src="${p.url}" alt="${esc(p.song.title)} 악보 ${p.k + 1}쪽" draggable="false">` : `<div class="rnone"><b>${esc(p.song.title || '제목 없음')}</b><span>저장된 악보가 없습니다</span></div>`}</div>`).join('')}</div>
-      <div class="rbar"><div class="rinfo"><b id="r-title"></b><small id="r-form"></small></div><span id="r-count"></span><button class="twob" data-act="reader-two" id="r-two"></button><button data-edit data-act="reader-edit">편집</button><button data-act="reader-close">닫기</button></div>
-      <div class="rjump">${svc.data.songs.map((x, n) => `<button data-act="reader-go" data-i="${n}">${n + 1}. ${esc(x.title || '제목 없음')}</button>`).join('')}</div>
-      <button class="rnav prev" data-act="reader-prev" aria-label="이전 장">‹</button><button class="rnav next" data-act="reader-next" aria-label="다음 장">›</button>`;
-    R.svc = svc; R.done = {}; R.per = LS('lop-two', innerWidth >= 1024 && innerWidth > innerHeight ? 2 : 1); readerLayout();
-    const tr = el.querySelector('.rtrack'); let tick = 0;
-    tr.addEventListener('scroll', () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(() => { const i = Math.min(R.list.length - 1, Math.round(tr.scrollLeft / tr.clientWidth) * R.per); if (i !== R.i) { R.i = i; readerInfo(); } }); }, { passive: true });
-    tr.addEventListener('click', (ev) => { const x = ev.clientX / tr.clientWidth; if (x < .28) readerGo(R.i - R.per); else if (x > .72) readerGo(R.i + R.per); else { R.bar = !R.bar; readerInfo(); } });
-    if (R.i) { R.i -= R.i % R.per; tr.scrollLeft = R.i / R.per * tr.clientWidth; }
-    readerInfo();
+    R.steps = {}; svc.data.songs.forEach((x) => { R.steps[x.id] = songSteps(x); });
+    R.i = Math.max(0, R.list.findIndex((p) => p.song.id === startSong));
+    const ic = { x: '<path d="M6 6l12 12M18 6L6 18"/>', rot: '<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>', more: '<path d="M5 8h14M5 16h14"/><circle cx="9" cy="8" r="2.4" fill="var(--st)"/><circle cx="15" cy="16" r="2.4" fill="var(--st)"/>' };
+    el.innerHTML = `<div class="rtop"><button class="ri" data-act="reader-close" aria-label="닫기"><svg viewBox="0 0 24 24">${ic.x}</svg></button><b class="rkey" id="r-key"></b><div class="rinfo"><b id="r-title"></b><small id="r-sub"></small></div>
+        <button class="rtog" id="r-tog" data-act="r-view"></button>
+        <button class="ri" id="r-rot" data-act="r-rot" aria-label="가로로 눕혀 꽉 채우기"><svg viewBox="0 0 24 24">${ic.rot}</svg></button><button class="ri" data-act="r-tools" id="r-tools-b" aria-label="보기 설정"><svg viewBox="0 0 24 24">${ic.more}</svg></button></div>
+      <div class="rtools" id="r-tools" hidden></div>
+      <div class="rnote" id="r-note" hidden></div>
+      <div class="rmid"><div class="rtrack">${R.list.map((p, i) => `<div class="rslide" data-i="${i}">${p.page ? `<div class="stand" data-s="${i}"><p class="rwait">악보를 불러오는 중…</p></div>` : `<div class="rnone"><b>${esc(p.song.title || '제목 없음')}</b><span>올린 악보가 없습니다</span><button data-act="r-view" data-v="lyric">가사로 보기</button></div>`}</div>`).join('')}</div><div class="rlyr" id="r-lyr" hidden></div></div>
+      <div class="rpen" id="r-penbar" hidden></div>
+      <div class="rbot" id="r-bot"><div class="rail"><div class="steps" id="r-steps"></div><button class="nx" data-act="r-next" id="r-next"></button></div>
+        <div class="rjump">${svc.data.songs.map((x, n) => `<button data-act="reader-go" data-i="${n}"><i>${esc((x.key || '').split(/\s/)[0] || '·')}</i>${esc(x.title || '제목 없음')}</button>`).join('')}</div></div>`;
+    R.per = LS('lop-two', innerWidth >= 1024 && innerWidth > innerHeight ? 2 : 1); readerLayout();
+    const tr = el.querySelector('.rtrack'); let tick = 0, down = null;
+    tr.addEventListener('scroll', () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(() => { if (R.moving && Date.now() < R.moving) return; const pg = Math.round(tr.scrollLeft / tr.clientWidth), i = Math.min(R.list.length - 1, pg * R.per); if (pg !== Math.floor(R.i / R.per)) { R.i = i; readerInfo(); } }); }, { passive: true });
+    tr.addEventListener('pointerdown', (ev) => { down = [ev.clientX, ev.clientY]; });
+    tr.addEventListener('click', (ev) => { if (R.pen || ev.target.closest('button')) return; if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12) return; if (R.tools) { R.tools = false; return readerInfo(); } const x = rotOn() ? ev.clientY / innerHeight : ev.clientX / tr.clientWidth; if (x < .22) readerTurn(-1); else if (x > .78) readerTurn(1); else { R.bar = !R.bar; R.hold = R.bar; readerInfo(); readerFit(); } });
+    readerGo(R.i, true);
   }
-  function readerLayout() { const el = $('#reader'), wide = innerWidth >= 700 && innerWidth > innerHeight; if (!wide) R.per = 1; el.classList.toggle('two', R.per === 2); const b = $('#r-two'); if (b) { b.hidden = !wide; b.textContent = R.per === 2 ? '한 쪽씩' : '두 쪽씩'; } }
+  /* 쪽 넘김: 화면보다 긴 악보는 먼저 아래로 내리고, 끝까지 봤을 때 다음 장으로 간다 (화면 누르기·페달 공통) */
+  function readerTurn(d) {
+    const p0 = Math.floor(R.i / R.per) * R.per, sl = document.querySelector(`#reader .rslide[data-i="${R.i}"]`), room = sl ? (d > 0 ? sl.scrollHeight - sl.clientHeight - sl.scrollTop : sl.scrollTop) : 0;
+    if (R.view === 'score' && room > 12) return sl.scrollBy({ top: d * sl.clientHeight * .82, behavior: 'smooth' });
+    if (d > 0 ? p0 + R.per < R.list.length : p0 > 0) { readerGo(p0 + d * R.per); const n = document.querySelector(`#reader .rslide[data-i="${R.i}"]`); if (n) n.scrollTop = 0; }
+  }
+  /* 위아래 막대가 악보를 작게 만들 때만 잠시 뒤 스스로 접는다. 악보 옆에 빈 자리가 있으면 송폼 띠를 그대로 둔다 */
+  function autoHide() {
+    clearTimeout(R.hideT); R.hideT = setTimeout(() => { const g = R.geo[R.i]; if (!R.svc || R.hold || R.pen || R.tools || !R.bar || R.view !== 'score' || !g || !g.tight) return; R.bar = false; readerInfo(); readerFit(); const n = LS('lop-rhint', 0); if (n < 1) { LSset('lop-rhint', n + 1); const h = document.createElement('p'); h.className = 'rhint'; h.textContent = '가운데를 누르면 송폼이 다시 나옵니다'; $('#reader').appendChild(h); setTimeout(() => h.remove(), 2000); } }, 3500);
+  }
+  function keepAwake() { try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then((l) => { R.lock = l; }, () => {}); } catch (err) { /* 지원하지 않는 기기 */ } }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && R.svc && !$('#reader').hidden) keepAwake(); }); // 다른 앱을 보고 돌아와도 화면이 꺼지지 않게 다시 건다
+  function readerLayout() { const el = $('#reader'), wide = vw() >= 900 && vw() > vh() && !low(); R.wide = wide; if (!wide) R.per = 1; el.classList.toggle('two', R.per === 2); el.classList.toggle('rot', rotOn()); el.classList.toggle('low', low()); el.style.cssText = rotOn() ? `width:${innerHeight}px;height:${innerWidth}px;left:${innerWidth}px` : ''; }
+  /* 악보 둘레의 흰 여백을 잘라 음표를 더 크게 보여 준다. 송폼 띠와 구간 이름표가 있는 자리는 자르지 않는다 */
+  function cropOf(p, g) {
+    const IM = inkMap(p.page.id, g.im), W0 = g.rawWidth, H0 = g.rawHeight, none = (a, b, c, d) => !!IM && IM.ink(a, b, c, d) <= (d - b > .5 ? 1 : 2); // 스캔 얼룩 한두 점은 빈 자리로 본다
+    let l = 0, r = 1, t = 0, b = 1; while (l < .2 && none(0, 0, l + .005, 1)) l += .005; while (r > .8 && none(r - .005, 0, 1, 1)) r -= .005; while (t < .2 && none(0, 0, 1, t + .005)) t += .005; while (b > .4 && none(0, b - .005, 1, 1)) b -= .005;
+    const box = [l * W0, g.offset + t * H0, r * W0, g.offset + b * H0], add = (x, y, w, h) => { box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x + w); box[3] = Math.max(box[3], y + h); };
+    g.markerBoxes.forEach((m) => add(m.x, m.y, m.w, m.h)); if (g.formBox) add(g.formBox.x, g.formBox.y, g.formBox.w, g.formBox.h);
+    const pad = W0 * .006; return { l: Math.max(0, box[0] - pad), t: Math.max(0, box[1] - pad), r: Math.min(W0, box[2] + pad), b: Math.min(g.height, box[3] + pad) };
+  }
+  function fitSheet(i) {
+    const g = R.geo[i], el = $('#reader'), sh = el.querySelector(`.stand[data-s="${i}"]`), sl = sh && sh.parentElement; if (!g || !sh) return;
+    const aw = sl.clientWidth - 8, ah = sl.clientHeight, C = g.crop, cw = C.r - C.l, ch = C.b - C.t, wide = aw / cw, tight = g.tight = low() || R.fit !== 'fit' || ah / ch < wide, s = g.s = R.fit === 'fit' && !low() ? Math.min(wide, ah / ch) : wide * (R.fit === 'big' ? 1.6 : 1);
+    sh.style.width = cw * s + 'px'; sh.style.height = ch * s + 'px';
+    const cv = sh.querySelector('.cv'); cv.style.cssText = `width:${g.width * s}px;height:${g.height * s}px;left:${-C.l * s}px;top:${-C.t * s}px`;
+    const k = sh.querySelector('.ink'), dpr = Math.min(2, window.devicePixelRatio || 1); k.style.cssText = `width:${g.rawWidth * s}px;height:${g.rawHeight * s}px;left:${-C.l * s}px;top:${(g.offset - C.t) * s}px`;
+    k.width = Math.round(g.rawWidth * s * dpr); k.height = Math.round(g.rawHeight * s * dpr); inkDraw(i); markStep(i); if (i === R.i) autoHide();
+  }
+  const readerFit = () => requestAnimationFrame(() => { if (!R.svc) return; R.list.forEach((p, i) => { if (R.geo[i]) fitSheet(i); }); const tr = $('#reader .rtrack'); if (tr) tr.scrollLeft = Math.floor(R.i / R.per) * tr.clientWidth; });
   function readerPaint() {
-    const el = $('#reader'); if (!R.svc) return;
+    const el = $('#reader'), svc = R.svc; if (!svc) return;
     R.list.forEach((p, i) => {
-      if (!p.page) return; const c = el.querySelector(`canvas[data-rp="${i}"]`); if (!c) return;
-      if (i >= R.i - R.per && i < R.i + 2 * R.per) { if (!R.done[i]) { R.done[i] = true; drawScore(c, p.page, p.song, metaOf(R.svc, p.song, p.k)).catch(() => { R.done[i] = false; }); } }
-      else if (R.done[i] && Math.abs(i - R.i) > 2 * R.per + 1) { R.done[i] = false; const w = c.width, h = c.height; c.style.aspectRatio = w + '/' + h; c.width = 1; c.height = 1; }
+      if (!p.page) return; const sh = el.querySelector(`.stand[data-s="${i}"]`); if (!sh) return;
+      const p0 = Math.floor(R.i / R.per) * R.per; if (i >= p0 - R.per && i < p0 + 2 * R.per) { if (R.done[i]) return; R.done[i] = true;
+        const cv = document.createElement('canvas'); cv.className = 'cv'; cv.setAttribute('aria-label', (p.song.title || '') + ' 악보 ' + (p.k + 1) + '쪽');
+        rawImage(p.page.id).then((raw) => { if (!raw) throw new Error('img'); return drawScore(cv, p.page, p.song, '').then((g) => { if (R.svc !== svc || !R.done[i]) return; g.im = raw.el; g.crop = cropOf(p, g); R.geo[i] = g; sh.innerHTML = '<div class="hl" hidden></div><div class="clip"><canvas class="ink"></canvas></div>'; sh.querySelector('.clip').prepend(cv); sh.classList.add('ok'); fitSheet(i); inkBind(sh.querySelector('.ink'), i); }); })
+          .catch(() => { R.done[i] = false; if (R.svc === svc) sh.innerHTML = `<div class="rnone"><b>악보를 불러오지 못했습니다</b><span>인터넷 연결을 확인해 주세요</span><button data-act="r-retry">다시 불러오기</button></div>`; }); }
+      else if (R.done[i] && Math.abs(i - R.i) > 2 * R.per + 1) { R.done[i] = false; delete R.geo[i]; const c = sh.querySelector('.cv'); if (c) { c.width = 1; c.height = 1; } sh.classList.remove('ok'); sh.innerHTML = '<p class="rwait">악보를 불러오는 중…</p>'; }
     });
   }
-  function readerInfo() {
-    const el = $('#reader'), p = R.list[R.i]; if (!p) return; readerPaint();
-    el.classList.toggle('bare', !R.bar);
-    $('#r-title').textContent = (p.n + 1) + '. ' + (p.song.title || '제목 없음') + (p.song.key ? ' · ' + p.song.key + '키' : '') + (p.of > 1 ? ' (' + (p.k + 1) + '/' + p.of + '쪽)' : '');
-    $('#r-form').textContent = [(p.song.form || []).map((f) => f.type).join(' - '), p.song.notes, MINE[p.song.id] && '내 메모: ' + MINE[p.song.id]].filter(Boolean).join('  ·  ');
-    $('#r-count').textContent = (R.i / R.per + 1) + ' / ' + Math.ceil(R.list.length / R.per);
-    el.querySelectorAll('.rjump button').forEach((b, n) => b.classList.toggle('on', n === p.n));
-    el.querySelector('.rnav.prev').disabled = R.i === 0; el.querySelector('.rnav.next').disabled = R.i + R.per >= R.list.length;
+  /* 지금 부르는 구간: 송폼 띠에서 누른 칸과 악보 위 그 구간을 같은 색으로 잇는다 */
+  function stepMarker(song, name) {
+    const ms = (song.markers || []).map((m) => ({ m, k: secName(String(m.type || '').replace(/\s*[x×*]\s*\d+$/i, '')).toLowerCase() })), k = name.toLowerCase(), base = k.replace(/\d+$/, '');
+    const hit = ms.find((x) => x.k === k) || ms.find((x) => x.k === base) || ms.find((x) => x.k.replace(/\d+$/, '') === base && !/\d$/.test(k)); return hit ? hit.m : null;
   }
-  function readerGo(i, instant) { const tr = $('#reader .rtrack'); if (!tr) return; i = Math.max(0, Math.min(R.list.length - 1, i)); i -= i % R.per; tr.scrollTo({ left: i / R.per * tr.clientWidth, behavior: instant ? 'auto' : 'smooth' }); R.i = i; readerInfo(); }
-  function closeReader() { const el = $('#reader'); if (el.hidden) return; if (R.lock) { try { R.lock.release(); } catch (err) { /* 무시 */ } R.lock = null; } R.svc = null; el.hidden = true; el.innerHTML = ''; document.body.style.overflow = ''; const out = document.exitFullscreen || document.webkitExitFullscreen; if (out && (document.fullscreenElement || document.webkitFullscreenElement)) { try { out.call(document); } catch (err) { /* 무시 */ } } }
-  document.addEventListener('keydown', (ev) => { if ($('#reader').hidden) return; if (ev.key === 'ArrowRight' || ev.key === 'PageDown' || ev.key === ' ') { ev.preventDefault(); readerGo(R.i + R.per); } else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); readerGo(R.i - R.per); } else if (ev.key === 'Escape') closeReader(); });
-  window.addEventListener('resize', () => { if (!$('#reader').hidden && R.list.length) { const want = LS('lop-two', 0); if (want === 2 && R.per === 1 && innerWidth >= 700 && innerWidth > innerHeight) R.per = 2; readerLayout(); readerGo(R.i, true); } });
+  function markStep(i, scroll) {
+    const g = R.geo[i], p = R.list[i], sh = $(`#reader .stand[data-s="${i}"]`), hl = sh && sh.querySelector('.hl'); if (!g || !hl) return;
+    const k = R.st[p.song.id], st = k == null ? null : R.steps[p.song.id][k], m = st && stepMarker(p.song, st.name); if (!m || m.pageId !== p.page.id) { hl.hidden = true; return; }
+    const nx = (p.song.markers || []).filter((o) => o.pageId === m.pageId && o.y > m.y + .08).sort((a, b) => a.y - b.y)[0], bx = g.markerBoxes.find((b) => b.id === m.id), C = g.crop, s = g.s;
+    const y0 = Math.min(bx ? bx.y : 1e9, g.offset + m.y * g.rawHeight) - 4, nb = nx && g.markerBoxes.find((b) => b.id === nx.id), y1 = nx ? Math.min(nb ? nb.y : 1e9, g.offset + nx.y * g.rawHeight) - 6 : C.b;
+    hl.hidden = false; hl.style.cssText = `top:${(y0 - C.t) * s}px;height:${Math.max(20, (y1 - y0) * s)}px;--k:${SEC_INK[st.kind]}`;
+    if (scroll) { const sl = sh.parentElement; sl.scrollTo({ top: Math.max(0, sh.offsetTop + (y0 - C.t) * s - 24), behavior: 'smooth' }); }
+  }
+  function setStep(k) {
+    const p = R.list[R.i], sg = p && p.song; if (!sg) return; const steps = R.steps[sg.id]; if (!steps[k]) return; R.st[sg.id] = k;
+    const m = stepMarker(sg, steps[k].name), at = m ? R.list.findIndex((x) => x.song === sg && x.page && x.page.id === m.pageId) : -1;
+    if (at >= 0 && Math.floor(at / R.per) !== Math.floor(R.i / R.per)) readerGo(at); else readerInfo();
+    R.list.forEach((x, i) => { if (x.song === sg) markStep(i, true); });
+  }
+  function nextStep() {
+    const sg = rsong(); if (!sg) return; const steps = R.steps[sg.id], k = R.st[sg.id]; if (steps.length && (k == null || k < steps.length - 1)) return setStep(k == null ? 0 : k + 1);
+    const n = R.list.findIndex((p) => p.n === R.list[R.i].n + 1); if (n < 0) return; delete R.st[R.list[n].song.id]; readerGo(n); if (R.steps[R.list[n].song.id].length) setStep(0);
+  }
+  const chipHtml = (s, on, act, i) => `<button data-act="${act}" data-i="${i}" class="stp k-${s.kind}${on ? ' on' : ''}" ${on ? 'aria-current="step"' : ''}>${esc(s.name)}</button>`;
+  function readerInfo() {
+    const el = $('#reader'), p = R.list[R.i]; if (!p || !R.svc) return; const sg = p.song, steps = R.steps[sg.id], k = R.st[sg.id], lyric = R.view === 'lyric'; readerPaint();
+    el.classList.toggle('bare', !R.bar && !R.pen); el.classList.toggle('dark', !!R.dark); el.classList.toggle('pen', !!R.pen); el.classList.toggle('lyr', lyric);
+    const key = (sg.key || '').trim().split(/\s+/); $('#r-key').textContent = key[0] || ''; $('#r-key').hidden = !key[0];
+    $('#r-title').textContent = sg.title || '제목 없음';
+    $('#r-sub').textContent = [`${p.n + 1} / ${R.svc.data.songs.length}곡`, p.of > 1 && !lyric ? `악보 ${p.k + 1} / ${p.of}쪽` : '', sg.bpm ? sg.bpm + ' BPM' : '', key.slice(1).join(' ')].filter(Boolean).join(', ');
+    const note = [sg.notes, isSegue(sg) && p.n < R.svc.data.songs.length - 1 ? '끝나면 다음 곡으로 바로 이어감' : sg.transition, MINE[sg.id] && '내 메모: ' + MINE[sg.id]].filter(Boolean).join('\n'), nt = $('#r-note'); nt.textContent = note; nt.hidden = !note;
+    const tg = $('#r-tog'); tg.textContent = lyric ? '악보' : '가사'; tg.dataset.v = lyric ? 'score' : 'lyric'; tg.setAttribute('aria-label', lyric ? '악보로 보기' : '가사로 보기'); el.classList.toggle('topen', R.tools); $('#r-rot').hidden = innerWidth > innerHeight; $('#r-rot').classList.toggle('on', rotOn()); $('#r-tools-b').classList.toggle('on', R.tools);
+    const sb = $('#r-steps'); if (sb.dataset.s !== sg.id) { sb.dataset.s = sg.id; sb.innerHTML = steps.map((s, i) => chipHtml(s, false, 'r-step', i)).join('') || '<span class="nost">송폼이 없습니다</span>'; sb.scrollLeft = 0; }
+    [...sb.children].forEach((b, i) => { b.classList.toggle('on', i === k); b.classList.toggle('past', k != null && i < k); }); const on = sb.children[k]; if (on && k != null) sb.scrollTo({ left: on.offsetLeft - sb.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' });
+    const last = !steps.length || k === steps.length - 1, nx = R.svc.data.songs[p.n + 1], nb = $('#r-next'); nb.textContent = last ? '다음 곡' : k == null ? '시작' : '다음'; nb.disabled = last && !nx;
+    const js = el.querySelectorAll('.rjump button'); js.forEach((b, n) => { const was = b.classList.contains('on'); b.classList.toggle('on', n === p.n); if (n === p.n && !was) b.parentElement.scrollTo({ left: b.offsetLeft - 16, behavior: 'smooth' }); });
+    const tb = $('#r-tools'); tb.hidden = !R.tools; if (R.tools) tb.innerHTML = lyric ? `<div><span>글자 크기</span><div class="rseg"><button data-act="r-font" data-d="-2" aria-label="작게">작게</button><button data-act="r-font" data-d="2" aria-label="크게">크게</button></div></div>` + darkRow() + editRow()
+      : `<div><span>악보 크기</span><div class="rseg">${[['fit', low() ? '꽉 채움' : '한눈에'], ['wide', '폭 맞춤'], ['big', '더 크게']].filter((o) => !low() || o[0] !== 'wide').map(([v, t]) => `<button data-act="r-fit" data-v="${v}" class="${R.fit === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>${R.wide ? `<div><span>한 화면에</span><div class="rseg"><button data-act="reader-two" class="${R.per === 1 ? 'on' : ''}">한 쪽</button><button data-act="reader-two" class="${R.per === 2 ? 'on' : ''}">두 쪽</button></div></div>` : ''}` + darkRow() + '<div><span>내 필기 (이 기기에만 저장)</span><button class="rtog" data-act="r-pen">필기하기</button></div>' + editRow();
+    const pb = $('#r-penbar'); pb.hidden = !R.pen; if (R.pen) pb.innerHTML = [['red', '빨강'], ['blue', '파랑'], ['hi', '형광'], ['rub', '지우개']].map(([v, t]) => `<button data-act="r-ptool" data-v="${v}" class="p-${v} ${R.pen === v ? 'on' : ''}"><i></i>${t}</button>`).join('') + '<button data-act="r-undo">되돌리기</button><button class="ok" data-act="r-pen">완료</button>';
+    $('#r-bot').hidden = !!R.pen; const ly = $('#r-lyr'); ly.hidden = !lyric; if (lyric) lyricView(sg, steps, k);
+  }
+  const darkRow = () => `<div><span>바탕</span><div class="rseg"><button data-act="r-dark" data-v="" class="${R.dark ? '' : 'on'}">밝게</button><button data-act="r-dark" data-v="1" class="${R.dark ? 'on' : ''}">어둡게</button></div></div>`;
+  const editRow = () => (Lib.ro ? '' : '<button class="edt" data-edit data-act="reader-edit">이 곡의 송폼·구간 표시 고치기</button>');
+  function lyricView(sg, steps, k) {
+    const ly = $('#r-lyr'); ly.style.setProperty('--fs', R.fs + 'px');
+    if (ly.dataset.s !== sg.id) { ly.dataset.s = sg.id; ly.scrollTop = 0; const any = steps.some((s) => s.lines.join('').trim());
+      ly.innerHTML = `<div class="lyh"><h3>${esc(sg.title || '제목 없음')}</h3></div>` + (steps.map((s, i) => `<button class="lys k-${s.kind}" data-act="r-step" data-i="${i}"><b>${esc(s.name)}</b><span>${s.kind === 'inst' ? '<em>' + (/^intro/i.test(s.name) ? '전주' : /^outro/i.test(s.name) ? '후주' : '간주') + '</em>' : s.lines.join('').trim() ? s.lines.map((l) => (l.trim() ? esc(l) + '<br>' : '')).join('') : '<em>가사를 아직 넣지 않았습니다</em>'}</span></button>`).join('') || '') + (any ? '' : '<p class="lyn">이 곡은 아직 가사가 없습니다. 악보로 봐 주세요.</p>'); }
+    [...ly.querySelectorAll('.lys')].forEach((b, i) => b.classList.toggle('on', i === k)); const on = k == null ? null : ly.querySelectorAll('.lys')[k]; if (on && R.lk !== sg.id + k) { R.lk = sg.id + k; ly.scrollTo({ top: Math.max(0, on.offsetTop - ly.clientHeight * .22), behavior: 'smooth' }); }
+  }
+  /* 필기: 악보 좌표(0~2000)로 이 기기에만 저장한다. 같은 악보를 다음 예배에 다시 써도 따라온다 */
+  const PENS = { red: ['#d6281e', .0034, 1], blue: ['#1d5fd1', .0034, 1], hi: ['#ffd21f', .018, .42] };
+  function inkDraw(i) {
+    const sh = $(`#reader .stand[data-s="${i}"]`), k = sh && sh.querySelector('.ink'), p = R.list[i]; if (!k) return; const x = k.getContext('2d'), W1 = k.width, H1 = k.height; x.clearRect(0, 0, W1, H1); x.lineCap = x.lineJoin = 'round';
+    (INK[p.page.id] || []).forEach((s) => { const t = PENS[s.c] || PENS.red; x.strokeStyle = t[0]; x.globalAlpha = t[2]; x.lineWidth = Math.max(1.5, t[1] * W1); x.beginPath(); for (let n = 0; n < s.p.length; n += 2) { const a = s.p[n] / 2000 * W1, b = s.p[n + 1] / 2000 * H1; if (n) x.lineTo(a, b); else { x.moveTo(a, b); x.lineTo(a + .1, b); } } x.stroke(); }); x.globalAlpha = 1;
+  }
+  function inkSave() { try { localStorage.setItem('lop-ink', JSON.stringify(INK)); } catch (e) { toast('이 기기에 저장 공간이 모자라 필기를 남기지 못했습니다.'); } }
+  function inkBind(k, i) {
+    let s = null; const id = R.list[i].page.id, at = (ev) => { const r = k.getBoundingClientRect(); return (rotOn() ? [(ev.clientY - r.top) / r.height, (r.right - ev.clientX) / r.width] : [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height]).map((v) => Math.round(v * 2000)); };
+    const rub = (a) => { const l = INK[id] || [], ar = k.height / k.width, keep = l.filter((o) => { for (let n = 0; n < o.p.length; n += 2) if (Math.hypot(o.p[n] - a[0], (o.p[n + 1] - a[1]) * ar) < 34) return false; return true; }); if (keep.length !== l.length) { INK[id] = keep; inkDraw(i); } };
+    k.addEventListener('pointerdown', (ev) => { if (!R.pen || !ev.isPrimary) return; ev.preventDefault(); try { k.setPointerCapture(ev.pointerId); } catch (e) { /* 무시 */ } const a = at(ev); if (R.pen === 'rub') { s = 'rub'; return rub(a); } s = { c: R.pen, p: a }; (INK[id] = INK[id] || []).push(s); inkDraw(i); });
+    k.addEventListener('pointermove', (ev) => { if (!s || !ev.isPrimary) return; const a = at(ev); if (s === 'rub') return rub(a); const n = s.p.length; if (Math.abs(s.p[n - 2] - a[0]) + Math.abs(s.p[n - 1] - a[1]) < 4) return; s.p.push(a[0], a[1]); inkDraw(i); });
+    const up = () => { if (s) { s = null; inkSave(); } }; k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up);
+  }
+  function readerAct(a, b) {
+    if (a === 'r-step' || a === 'r-next' || a === 'r-tools') R.hold = true;
+    if (a === 'r-view') { R.view = b.dataset.v; R.pen = ''; R.lk = ''; LSset('lop-rview', R.view); readerInfo(); if (R.view === 'score') readerFit(); }
+    else if (a === 'r-step') setStep(+b.dataset.i);
+    else if (a === 'r-next') nextStep();
+    else if (a === 'r-rot') { R.rot = !R.rot; R.hold = false; LSset('lop-rrot', R.rot); readerLayout(); readerInfo(); readerFit(); }
+    else if (a === 'r-tools') { R.tools = !R.tools; readerInfo(); }
+    else if (a === 'r-fit') { R.fit = b.dataset.v; LSset('lop-rfit', R.fit); readerInfo(); readerFit(); }
+    else if (a === 'r-dark') { R.dark = !!b.dataset.v; LSset('lop-rdark', R.dark); readerInfo(); }
+    else if (a === 'r-font') { R.fs = Math.max(16, Math.min(40, R.fs + +b.dataset.d)); LSset('lop-rfs', R.fs); readerInfo(); }
+    else if (a === 'r-pen') { R.pen = R.pen ? '' : 'red'; R.tools = false; readerInfo(); readerFit(); }
+    else if (a === 'r-ptool') { R.pen = b.dataset.v; readerInfo(); }
+    else if (a === 'r-undo') { const p = R.list[R.i], l = p && p.page && INK[p.page.id]; if (l && l.length) { l.pop(); inkSave(); inkDraw(R.i); } }
+    else if (a === 'r-retry') { R.list.forEach((p, i) => { if (p.page && !R.geo[i]) { delete IMGC[p.page.id]; const sh = $(`#reader .stand[data-s="${i}"]`); if (sh) sh.innerHTML = '<p class="rwait">악보를 불러오는 중…</p>'; } }); readerPaint(); }
+  }
+  function readerGo(i, instant) { const tr = $('#reader .rtrack'); if (!tr) return; i = Math.max(0, Math.min(R.list.length - 1, i)); if (!instant) R.moving = Date.now() + 600; tr.scrollTo({ left: Math.floor(i / R.per) * tr.clientWidth, behavior: instant ? 'auto' : 'smooth' }); R.i = i; readerInfo(); }
+  function closeReader() { const el = $('#reader'); if (el.hidden) return; if (R.lock) { try { R.lock.release(); } catch (err) { /* 무시 */ } R.lock = null; } clearTimeout(R.hideT); R.svc = null; el.hidden = true; el.className = ''; el.style.cssText = ''; el.innerHTML = ''; document.body.style.overflow = ''; const out = document.exitFullscreen || document.webkitExitFullscreen; if (out && (document.fullscreenElement || document.webkitFullscreenElement)) { try { out.call(document); } catch (err) { /* 무시 */ } } }
+  /* 블루투스 페달·키보드: 좌우·PageUp/Down은 쪽 넘김, 아래·스페이스는 다음 구간 */
+  document.addEventListener('keydown', (ev) => { if ($('#reader').hidden || !R.svc) return; if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { ev.preventDefault(); readerTurn(1); } else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); readerTurn(-1); } else if (ev.key === 'ArrowDown' || ev.key === ' ') { ev.preventDefault(); nextStep(); } else if (ev.key === 'ArrowUp') { ev.preventDefault(); const sg = rsong(), k = sg && R.st[sg.id]; if (k > 0) setStep(k - 1); } else if (ev.key === 'Escape') closeReader(); });
+  window.addEventListener('resize', () => { if (!$('#reader').hidden && R.svc && R.list.length) { const want = LS('lop-two', 0); if (want === 2 && R.per === 1 && innerWidth >= 900 && innerWidth > innerHeight) R.per = 2; readerLayout(); readerInfo(); readerFit(); } });
   document.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('[role=button][data-act]')) { ev.preventDefault(); ev.target.click(); } });
 
   /* ───── 예배 준비 (원본 생명의 찬양의 편집 화면): 말씀과 예배 · 찬양과 송폼 · 악보 구간 표시 ───── */
@@ -8061,7 +8328,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const act = document.activeElement, keepId = act && el.contains(act) && act.id ? act.id : '', keepPos = keepId && act.selectionStart != null ? [act.selectionStart, act.selectionEnd] : null;
     let body = '';
     if (W.tab === 'word') {
-      body = `<div class="wbform"><p class="eyebrow2">Prepare the word</p><h3 class="wbh">이번 주, 함께 읽을 말씀</h3>
+      body = `<div class="wbform"><h3 class="wbh">이번 주, 함께 읽을 말씀</h3>
         <div class="g2"><div><label class="f" for="wf-listName">예배 목록</label><select id="wf-listName" data-wf="listName">${allLists().map((n) => `<option ${listOf(d) === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div><div><label class="f" for="wf-title">예배 이름</label><input id="wf-title" data-wf="title" type="text" value="${esc(d.title)}"></div></div>
         <label class="f" for="wf-date">예배 날짜</label><input id="wf-date" data-wf="date" type="date" value="${esc(d.date)}" style="max-width:240px">
         <div class="g2"><div><label class="f" for="wf-passage">본문 범위</label><input id="wf-passage" data-wf="passage" type="text" placeholder="예: 시편 95:1-7" value="${esc(d.passage)}"></div><div><label class="f" for="wf-translation">성경 번역본</label><input id="wf-translation" data-wf="translation" type="text" placeholder="예: 개역개정" value="${esc(d.translation)}"></div></div>
@@ -8079,21 +8346,21 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
           <div class="pl">${rows.slice(0, 60).map((r) => `<div class="librow two"><span class="t"><b>${esc(r.sg.title)}${r.sg.key ? ` <kbd>${esc(r.sg.key)}</kbd>` : ''}</b><small>${esc((r.x.fixed ? '고정찬양' : r.x.date) + ' · ' + ((r.sg.form || []).map((f) => f.type).join(' - ') || '송폼 없음') + ' · 악보 ' + (r.sg.pages || []).length + '장')}</small></span><button class="mini" data-act="wb-take" data-id="${esc(r.x.id + '|' + r.sg.id)}">담기</button></div>`).join('') || '<p class="muted" style="padding:10px 4px">불러올 곡이 없습니다.</p>'}</div></div>`;
       })() : '';
       const nAi = songs.filter((x) => !songHasLyrics(x) && (x.pages || []).length).length;
-      const strip = `${songs.length ? `<button class="btn aigo" data-act="ai-ppt">${nAi && !ro ? 'AI로 가사 읽고 PPT 만들기 (' + nAi + '곡 읽기)' : '가사 PPT 보기 · 고치기'}</button>` : ''}<div class="wbacts" data-edit><button class="btn" data-act="wb-pick" data-v="lib">도서관에서 불러오기</button><button class="btn sec" data-act="wb-pick" data-v="fixed">고정찬양 불러오기</button></div>${pick}
+      const strip = `${songs.length ? `<button class="btn aigo" data-act="ai-ppt">${nAi && !ro ? 'AI로 가사 읽고 PPT 만들기 (' + nAi + '곡 읽기)' : '가사 PPT 보기 · 고치기'}</button>` : ''}<div class="wbacts" data-edit><button class="btn sec" data-act="wb-pick" data-v="lib">도서관에서 불러오기</button><button class="btn sec" data-act="wb-pick" data-v="fixed">고정찬양 불러오기</button></div>${pick}
         <div class="strip2">${songs.map((x, i) => `<div class="sc ${g && x.id === g.id ? 'on' : ''}"><button class="nm" data-act="wb-song" data-id="${esc(x.id)}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(x.title || '제목 없음')}</button><button data-edit data-act="wb-mv" data-id="${esc(x.id)}" data-d="-1" ${i ? '' : 'disabled'} aria-label="앞으로">↑</button><button data-edit data-act="wb-mv" data-id="${esc(x.id)}" data-d="1" ${i < songs.length - 1 ? '' : 'disabled'} aria-label="뒤로">↓</button></div>`).join('')}<button class="add" data-edit data-act="wb-add">+ 찬양 추가</button></div>`;
       let detail = '';
       if (!g) detail = `<div class="empty" style="margin-top:20px"><b>이번 주 첫 찬양을 추가해 주세요</b><button class="btn" data-edit data-act="wb-add" style="margin-top:16px;width:auto;padding:0 26px;display:inline-flex">+ 찬양 추가</button></div>`;
       else if (W.pane === 'set') {
         const order = []; (g.form || []).forEach((f) => { if (f.type === 'Cx2') order.push('C 후렴', 'C 후렴(2회차)'); else if (f.type === 'Bridge x 2') order.push('Bridge 브릿지', 'Bridge 브릿지(2회차)'); else order.push(f.type + ' ' + (KO[f.type] || '')); });
-        detail = `<div class="wbform"><div class="sd"><p class="eyebrow2">Song details</p><span></span><button class="danger" data-edit data-act="wb-rm">${W.arm === 'rm' ? '정말 제거' : '곡 제거'}</button></div>
+        detail = `<div class="wbform"><div class="sd"><h3 class="wbh sm">곡 정보</h3><span></span><button class="danger" data-edit data-act="wb-rm">${W.arm === 'rm' ? '정말 제거' : '곡 제거'}</button></div>
           <button class="btn sec" data-edit data-act="wb-fix" style="width:auto;padding:0 18px;display:inline-flex">+ 새 고정찬양으로 저장</button><p id="wb-msg" class="status" role="status"></p>
           <label class="f" for="sf-title">곡 제목</label><input id="sf-title" data-sf="title" type="text" value="${esc(g.title)}">
           <div class="g2"><div><label class="f" for="sf-key">Key</label><input id="sf-key" data-sf="key" type="text" placeholder="예: D" value="${esc(g.key)}"></div><div><label class="f" for="sf-bpm">BPM · 선택</label><input id="sf-bpm" data-sf="bpm" type="text" inputmode="numeric" placeholder="예: 72" value="${esc(g.bpm)}"></div></div>
           <button class="drop" data-edit data-act="wb-up"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b>악보 올리기</b><small>JPG · PNG / 여러 장 가능 (PDF는 화면 캡처로)</small></button>
           <div class="pgs">${(g.pages || []).map((p, i) => `<div class="pg ${i === W.page ? 'on' : ''}"><button class="th" data-act="wb-page" data-i="${i}" aria-label="${i + 1}쪽 보기"><canvas data-thumb="${esc(p.id)}"></canvas><span>${i + 1}</span></button><p data-edit><button data-act="wb-pgmv" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="앞으로">‹</button><button data-act="wb-pgmv" data-i="${i}" data-d="1" ${i < g.pages.length - 1 ? '' : 'disabled'} aria-label="뒤로">›</button><button data-act="wb-pgrm" data-i="${i}" aria-label="이 쪽 빼기">${W.arm === 'pg' + i ? '빼기?' : '×'}</button></p></div>`).join('')}</div>
           <h3 class="wbh sm">송폼 <span>${(g.form || []).length} / 100구간</span></h3><p class="muted">진행 순서대로 눌러 주세요.</p>
-          <div class="pal" data-edit>${FORM_TYPES.map((t) => `<button data-act="wb-fadd" data-v="${t}" ${(g.form || []).length >= 100 ? 'disabled' : ''}>${t} +</button>`).join('')}</div>
-          <div class="seq">${(g.form || []).map((f, i) => `<div class="sq ${/^C/.test(f.type) ? 'c' : ''}"><b>${esc(f.type)}</b><span data-edit><button data-act="wb-fmv" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="앞으로">‹</button><button data-act="wb-fmv" data-i="${i}" data-d="1" ${i < g.form.length - 1 ? '' : 'disabled'} aria-label="뒤로">›</button><button data-act="wb-frm" data-i="${i}" aria-label="빼기">×</button></span></div>`).join('') || '<p class="muted">아직 송폼이 없습니다.</p>'}</div>
+          <div class="pal" data-edit>${FORM_TYPES.map((t) => `<button class="k-${secKind(t)}" data-act="wb-fadd" data-v="${t}" ${(g.form || []).length >= 100 ? 'disabled' : ''}>${t}</button>`).join('')}</div>
+          <div class="seq">${(g.form || []).map((f, i) => `<div class="sq k-${secKind(f.type)}"><b>${esc(f.type)}</b><span data-edit><button data-act="wb-fmv" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="앞으로">‹</button><button data-act="wb-fmv" data-i="${i}" data-d="1" ${i < g.form.length - 1 ? '' : 'disabled'} aria-label="뒤로">›</button><button data-act="wb-frm" data-i="${i}" aria-label="빼기">×</button></span></div>`).join('') || '<p class="muted">아직 송폼이 없습니다.</p>'}</div>
           <div class="aibox"><b>가사 화면에 나올 순서</b><p>${order.length ? order.map(esc).join(' → ') : '송폼을 먼저 넣어 주세요.'}</p><p>전주·간주·후주는 가사 슬라이드를 만들지 않습니다.</p><button class="btn sec" data-act="wb-lyrics">가사 읽기 · 고치기 (${(g.lyrics || []).length ? '가사 ' + g.lyrics.length + '구간' : '가사 없음'})</button></div>
           <label class="f" for="sf-link">유튜브 · 참고 음원 링크</label><input id="sf-link" data-sf="link" type="text" inputmode="url" placeholder="https://…" value="${esc(g.link)}"><p class="muted">팀에 공개하면 카톡 공유에도 함께 들어갑니다.</p>
           <label class="f" for="sf-notes">공통 합주 메모</label><textarea id="sf-notes" data-sf="notes" rows="3">${esc(g.notes)}</textarea>
@@ -8117,7 +8384,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     }
     el.innerHTML = `<div class="wbtop"><h2>예배 준비</h2>${pubBtn(svc, 'pub')}</div>
       <div class="wbbar"><span id="wb-state" class="wbst ${W.kind || ''}">${esc(W.state)}</span>${W.kind === 'bad' && !Lib.ro ? '<button class="wbretry" data-act="save-retry">다시 저장</button>' : ''}<button id="wb-undo" data-edit data-act="wb-undo" ${W.undo.length ? '' : 'disabled'}>↶ 되돌리기</button><button id="wb-redo" data-edit data-act="wb-redo" ${W.redo.length ? '' : 'disabled'}>↷ 다시 실행</button></div>
-      <div class="wbseg"><button data-act="wb-tab" data-v="word" class="${W.tab === 'word' ? 'on' : ''}">01 · 말씀과 예배</button><button data-act="wb-tab" data-v="songs" class="${W.tab === 'songs' ? 'on' : ''}">02 · 찬양과 송폼 <i>${songs.length}</i></button></div>${body}
+      <div class="wbseg"><button data-act="wb-tab" data-v="word" class="${W.tab === 'word' ? 'on' : ''}">말씀과 예배</button><button data-act="wb-tab" data-v="songs" class="${W.tab === 'songs' ? 'on' : ''}">찬양과 송폼 <i>${songs.length}</i></button></div>${body}
       ${W.tab === 'songs' && g ? `<div class="dock duo"><div><button class="btn ${W.pane === 'set' ? '' : 'sec'}" data-act="wb-pane" data-v="set">곡 · 송폼 설정</button><button class="btn ${W.pane === 'score' ? '' : 'sec'}" data-act="wb-pane" data-v="score">악보 · 구간 표시</button></div></div>` : ''}`;
     if (svc.fixed) { const pb = el.querySelector('.pub'); if (pb) pb.hidden = true; }
     const ot = document.querySelector('.oldtools'); if (ot) ot.hidden = !(W.tab === 'songs' && (W.pane === 'set' || !g));
@@ -8318,7 +8585,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (a === 'fx-take') { const fx = Lib.live.find((y) => y.fixed), sg = fx && fx.data.songs.find((y) => y.id === b.dataset.id), wk = weekSvc(); if (!sg || !wk) return; wk.data.songs.push(cloneSong(sg, { fixedId: sg.id })); return Lib.put(wk).then(() => { syncSet(); toast(wk.data.date + ' ' + wk.data.title + '에 담았습니다.'); renderHome(); }, fail); }
     if (a === 'fx-edit') { const fx = Lib.live.find((y) => y.fixed); if (fx && pickSvc(fx.id)) wbOpen('songs', b.dataset.id, 'set'); return; }
     if (a === 'fx-rm') { const fx = Lib.live.find((y) => y.fixed); if (!fx) return; if (S.delArm !== 'fx' + b.dataset.id) { S.delArm = 'fx' + b.dataset.id; return renderHome(); } S.delArm = null; fx.data.songs = fx.data.songs.filter((y) => y.id !== b.dataset.id); return Lib.put(fx).then(() => { toast('고정찬양 보관함에서 뺐습니다.'); renderHome(); }, fail); }
-    if (a === 'reader-two') { R.per = R.per === 2 ? 1 : 2; LSset('lop-two', R.per); const keep = R.i; readerLayout(); readerGo(keep, true); return; }
+    if (a.indexOf('r-') === 0) return readerAct(a, b);
+    if (a === 'reader-two') { R.per = R.per === 2 ? 1 : 2; LSset('lop-two', R.per); const keep = R.i; readerLayout(); readerGo(keep, true); readerFit(); return; }
     if (a === 'sl-edit') return slideEdit(+b.dataset.i);
     if (a === 'sl-close') { $('#sl-sheet').hidden = true; return; }
     if (a === 'sl-save') return slideSave();
