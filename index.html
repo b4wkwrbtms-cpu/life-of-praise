@@ -758,6 +758,12 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
 .sln .bd>small.lk{font-family:var(--disp);font-weight:700;color:var(--pine)}
 .lh{grid-template-columns:38px minmax(0,1fr) 24px;gap:18px}.lh .ld{text-align:center}.fxl .lsub{margin-left:46px}
 #reader .rjump button.jn{margin-right:18px;overflow:visible}#reader .rjump button.jn:after{content:"";position:absolute;left:calc(100% + 2px);width:14px;top:50%;height:2px;border-radius:2px;background:var(--sec);opacity:.55}
+
+/* 넘기기: 옆 장이 절대 비치지 않게 창 밖은 잘라 낸다 */
+#reader .rtrack{overflow:hidden!important;scroll-snap-type:none}#reader .rrow{display:flex;width:100%;height:100%;will-change:transform}#reader .rslide{scroll-snap-align:none;overscroll-behavior:contain;min-width:0}
+.rnote{display:block;width:100%;text-align:left;font-family:PraiseGowun,sans-serif;font-size:15px;line-height:24px;height:30px;padding:0 16px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rnote[hidden]{display:none}.rnote.full{height:auto;max-height:9em;white-space:normal;overflow:auto}
+.steps{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 22px),transparent);padding:2px 22px 2px 12px}
+#reader .rjump{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 26px),transparent);padding:4px 26px 0 12px}
 </style>
 </head>
 <body>
@@ -8114,16 +8120,15 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         <button class="rtog" id="r-tog" data-act="r-view"></button>
         <button class="ri" id="r-rot" data-act="r-rot" aria-label="가로로 눕혀 꽉 채우기"><svg viewBox="0 0 24 24">${ic.rot}</svg></button><button class="ri" data-act="r-tools" id="r-tools-b" aria-label="보기 설정"><svg viewBox="0 0 24 24">${ic.more}</svg></button></div>
       <div class="rtools" id="r-tools" hidden></div>
-      <div class="rnote" id="r-note" hidden></div>
-      <div class="rmid"><div class="rtrack">${R.list.map((p, i) => `<div class="rslide" data-i="${i}">${p.page ? `<div class="stand" data-s="${i}"><p class="rwait">악보를 불러오는 중…</p></div>` : `<div class="rnone"><b>${esc(p.song.title || '제목 없음')}</b><span>올린 악보가 없습니다</span><button data-act="r-view" data-v="lyric">가사로 보기</button></div>`}</div>`).join('')}</div><div class="rlyr" id="r-lyr" hidden></div></div>
+      <button class="rnote" id="r-note" data-act="r-note" hidden></button>
+      <div class="rmid"><div class="rtrack"><div class="rrow">${R.list.map((p, i) => `<div class="rslide" data-i="${i}">${p.page ? `<div class="stand" data-s="${i}"><p class="rwait">악보를 불러오는 중…</p></div>` : `<div class="rnone"><b>${esc(p.song.title || '제목 없음')}</b><span>올린 악보가 없습니다</span><button data-act="r-view" data-v="lyric">가사로 보기</button></div>`}</div>`).join('')}</div></div><div class="rlyr" id="r-lyr" hidden></div></div>
       <div class="rpen" id="r-penbar" hidden></div>
       <div class="rbot" id="r-bot"><div class="rail"><div class="steps" id="r-steps"></div><button class="nx" data-act="r-next" id="r-next"></button></div>
         <div class="rjump">${svc.data.songs.map((x, n) => `<button data-act="reader-go" data-i="${n}" class="${isSegue(x) && n < svc.data.songs.length - 1 ? 'jn' : ''}"><i>${esc((x.key || '').split(/\s/)[0] || '·')}</i>${esc(x.title || '제목 없음')}</button>`).join('')}</div></div>`;
     R.per = LS('lop-two', innerWidth >= 1024 && innerWidth > innerHeight ? 2 : 1); readerLayout();
-    const tr = el.querySelector('.rtrack'); let tick = 0, down = null;
-    tr.addEventListener('scroll', () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(() => { if (R.moving && Date.now() < R.moving) return; const pg = Math.round(tr.scrollLeft / tr.clientWidth), i = Math.min(R.list.length - 1, pg * R.per); if (pg !== Math.floor(R.i / R.per)) { R.i = i; readerInfo(); } }); }, { passive: true });
+    const tr = el.querySelector('.rtrack'); let down = null; pagerBind(tr);
     tr.addEventListener('pointerdown', (ev) => { down = [ev.clientX, ev.clientY]; });
-    tr.addEventListener('click', (ev) => { if (R.pen || ev.target.closest('button')) return; if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12) return; if (R.tools) { R.tools = false; return readerInfo(); } const x = rotOn() ? ev.clientY / innerHeight : ev.clientX / tr.clientWidth; if (x < .22) readerTurn(-1); else if (x > .78) readerTurn(1); else { R.bar = !R.bar; R.hold = R.bar; readerInfo(); readerFit(); } });
+    tr.addEventListener('click', (ev) => { if (R.pen || ev.target.closest('button') || Date.now() - (R.swiped || 0) < 400) return; if (down && Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 12) return; if (R.tools) { R.tools = false; return readerInfo(); } const x = rotOn() ? ev.clientY / innerHeight : ev.clientX / tr.clientWidth; if (x < .22) readerTurn(-1); else if (x > .78) readerTurn(1); else { R.bar = !R.bar; R.hold = R.bar; readerInfo(); readerFit(); } });
     readerGo(R.i, true);
   }
   /* 쪽 넘김: 화면보다 긴 악보는 먼저 아래로 내리고, 끝까지 봤을 때 다음 장으로 간다 (화면 누르기·페달 공통) */
@@ -8135,6 +8140,21 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   /* 위아래 막대가 악보를 작게 만들 때만 잠시 뒤 스스로 접는다. 악보 옆에 빈 자리가 있으면 송폼 띠를 그대로 둔다 */
   function autoHide() {
     clearTimeout(R.hideT); R.hideT = setTimeout(() => { const g = R.geo[R.i]; if (!R.svc || R.hold || R.pen || R.tools || !R.bar || R.view !== 'score' || !g || !g.tight) return; R.bar = false; readerInfo(); readerFit(); const n = LS('lop-rhint', 0); if (n < 1) { LSset('lop-rhint', n + 1); const h = document.createElement('p'); h.className = 'rhint'; h.textContent = '가운데를 누르면 송폼이 다시 나옵니다'; $('#reader').appendChild(h); setTimeout(() => h.remove(), 2000); } }, 3500);
+  }
+  /* 악보 넘기기: 브라우저 스크롤에 맡기지 않고 장 번호로만 자리를 정한다. 그래서 도중에 화면 높이가 바뀌거나 손을 놓쳐도 늘 한 장에 딱 맞게 멈춘다 */
+  const pageNo = () => Math.floor(R.i / R.per), lastPage = () => Math.ceil(R.list.length / R.per) - 1;
+  function pagerSet(px, anim) { const row = $('#reader .rrow'); if (!row) return; row.style.transition = anim ? 'transform .26s cubic-bezier(.22,.8,.3,1)' : 'none'; row.style.transform = `translate3d(calc(${-pageNo() * 100}% + ${px || 0}px),0,0)`; }
+  function pagerBind(tr) {
+    let t = null;
+    const at = (ev) => { const p = ev.touches[0] || ev.changedTouches[0]; return rotOn() ? [p.clientY, -p.clientX] : [p.clientX, p.clientY]; };
+    tr.addEventListener('touchstart', (ev) => { if (R.pen || ev.touches.length > 1) { if (t && t.own) pagerSet(0, true); t = null; return; } const p = at(ev); t = { x: p[0], y: p[1], dx: 0, at: Date.now(), own: null, sl: ev.target.closest('.rslide') }; }, { passive: true });
+    tr.addEventListener('touchmove', (ev) => {
+      if (!t || t.own === false) return; const p = at(ev), dx = p[0] - t.x, dy = p[1] - t.y;
+      if (t.own === null) { if (Math.hypot(dx, dy) < 7) return; const sl = t.sl, room = sl ? (dx < 0 ? sl.scrollWidth - sl.clientWidth - sl.scrollLeft : sl.scrollLeft) : 0; t.own = Math.abs(dx) > Math.abs(dy) * 1.2 && room < 2; if (!t.own) return; t.x = p[0]; t.at = Date.now(); }
+      if (ev.cancelable) ev.preventDefault(); t.dx = p[0] - t.x; const end = (t.dx > 0 && pageNo() === 0) || (t.dx < 0 && pageNo() === lastPage()); pagerSet(end ? t.dx * .25 : t.dx, false);
+    }, { passive: false });
+    const up = () => { if (!t) return; const k = t; t = null; if (!k.own) return; const w = tr.clientWidth, v = Math.abs(k.dx) / Math.max(1, Date.now() - k.at), go = Math.abs(k.dx) > w * .22 || (v > .35 && Math.abs(k.dx) > 24) ? (k.dx < 0 ? 1 : -1) : 0, n = pageNo() + go; if (go && n >= 0 && n <= lastPage()) readerGo(n * R.per); else pagerSet(0, true); R.swiped = Date.now(); };
+    tr.addEventListener('touchend', up); tr.addEventListener('touchcancel', up);
   }
   function keepAwake() { try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then((l) => { R.lock = l; }, () => {}); } catch (err) { /* 지원하지 않는 기기 */ } }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && R.svc && !$('#reader').hidden) keepAwake(); }); // 다른 앱을 보고 돌아와도 화면이 꺼지지 않게 다시 건다
@@ -8155,7 +8175,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const k = sh.querySelector('.ink'), dpr = Math.min(2, window.devicePixelRatio || 1); k.style.cssText = `width:${g.rawWidth * s}px;height:${g.rawHeight * s}px;left:${-C.l * s}px;top:${(g.offset - C.t) * s}px`;
     k.width = Math.round(g.rawWidth * s * dpr); k.height = Math.round(g.rawHeight * s * dpr); inkDraw(i); markStep(i); if (i === R.i) autoHide();
   }
-  const readerFit = () => requestAnimationFrame(() => { if (!R.svc) return; R.list.forEach((p, i) => { if (R.geo[i]) fitSheet(i); }); const tr = $('#reader .rtrack'); if (tr) tr.scrollLeft = Math.floor(R.i / R.per) * tr.clientWidth; });
+  const readerFit = () => requestAnimationFrame(() => { if (!R.svc) return; R.list.forEach((p, i) => { if (R.geo[i]) fitSheet(i); }); pagerSet(0, false); });
   function readerPaint() {
     const el = $('#reader'), svc = R.svc; if (!svc) return;
     R.list.forEach((p, i) => {
@@ -8175,7 +8195,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   function markStep(i, scroll) {
     const g = R.geo[i], p = R.list[i], sh = $(`#reader .stand[data-s="${i}"]`), hl = sh && sh.querySelector('.hl'); if (!g || !hl) return;
     const k = R.st[p.song.id], st = k == null ? null : R.steps[p.song.id][k], m = st && stepMarker(p.song, st.name); if (!m || m.pageId !== p.page.id) { hl.hidden = true; return; }
-    const nx = (p.song.markers || []).filter((o) => o.pageId === m.pageId && o.y > m.y + .08).sort((a, b) => a.y - b.y)[0], bx = g.markerBoxes.find((b) => b.id === m.id), C = g.crop, s = g.s;
+    const nx = (p.song.markers || []).filter((o) => o.pageId === m.pageId && o.y > m.y + .08 && !isTagMark(o)).sort((a, b) => a.y - b.y)[0], bx = g.markerBoxes.find((b) => b.id === m.id), C = g.crop, s = g.s;
     const y0 = Math.min(bx ? bx.y : 1e9, g.offset + m.y * g.rawHeight) - 4, nb = nx && g.markerBoxes.find((b) => b.id === nx.id), y1 = nx ? Math.min(nb ? nb.y : 1e9, g.offset + nx.y * g.rawHeight) - 6 : C.b;
     hl.hidden = false; hl.style.cssText = `top:${(y0 - C.t) * s}px;height:${Math.max(20, (y1 - y0) * s)}px;--k:${SEC_INK[st.kind]}`;
     if (scroll) { const sl = sh.parentElement; sl.scrollTo({ top: Math.max(0, sh.offsetTop + (y0 - C.t) * s - 24), behavior: 'smooth' }); }
@@ -8197,8 +8217,9 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const key = (sg.key || '').trim().split(/\s+/); $('#r-key').textContent = key[0] || ''; $('#r-key').hidden = !key[0];
     $('#r-title').textContent = sg.title || '제목 없음';
     $('#r-sub').textContent = [`${p.n + 1} / ${R.svc.data.songs.length}곡`, p.of > 1 && !lyric ? `악보 ${p.k + 1} / ${p.of}쪽` : '', sg.bpm ? sg.bpm + ' BPM' : '', key.slice(1).join(' ')].filter(Boolean).join(', ');
-    const note = [sg.notes, isSegue(sg) && p.n < R.svc.data.songs.length - 1 ? '바로 이어서' : sg.transition, MINE[sg.id] && '내 메모: ' + MINE[sg.id]].filter(Boolean).join('\n'), nt = $('#r-note'); nt.textContent = note; nt.hidden = !note;
+    const note = [sg.notes, isSegue(sg) && p.n < R.svc.data.songs.length - 1 ? '바로 이어서' : sg.transition, MINE[sg.id] && '내 메모: ' + MINE[sg.id]].filter(Boolean).join(', '), nt = $('#r-note'); nt.textContent = note || ' '; nt.hidden = !R.svc.data.songs.some((x, n) => x.notes || x.transition || MINE[x.id] || (isSegue(x) && n < R.svc.data.songs.length - 1)); nt.classList.toggle('full', R.noteOpen === sg.id); // 곡마다 줄 수가 달라 악보가 위아래로 움직이지 않게 늘 한 줄, 누르면 다 보인다
     const tg = $('#r-tog'); tg.textContent = lyric ? '악보' : '가사'; tg.dataset.v = lyric ? 'score' : 'lyric'; tg.setAttribute('aria-label', lyric ? '악보로 보기' : '가사로 보기'); el.classList.toggle('topen', R.tools); $('#r-rot').hidden = innerWidth > innerHeight; $('#r-rot').classList.toggle('on', rotOn()); $('#r-tools-b').classList.toggle('on', R.tools);
+    const tint = getComputedStyle(el).getPropertyValue('--st').trim(), tm = document.querySelector('meta[name=theme-color]'); el.style.backgroundColor = 'var(--st)'; document.body.style.backgroundColor = tint; if (tm && /^#/.test(tint)) tm.content = tint; // 상태 표시줄과 맨 아래까지 같은 색
     const sb = $('#r-steps'); if (sb.dataset.s !== sg.id) { sb.dataset.s = sg.id; sb.innerHTML = steps.map((s, i) => chipHtml(s, false, 'r-step', i)).join('') || '<span class="nost">송폼이 없습니다</span>'; sb.scrollLeft = 0; }
     [...sb.children].forEach((b, i) => { b.classList.toggle('on', i === k); b.classList.toggle('past', k != null && i < k); }); const on = sb.children[k]; if (on && k != null) sb.scrollTo({ left: on.offsetLeft - sb.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' });
     const last = !steps.length || k === steps.length - 1, nx = R.svc.data.songs[p.n + 1], nb = $('#r-next'); nb.textContent = last ? '다음 곡' : k == null ? '시작' : '다음'; nb.disabled = last && !nx;
@@ -8237,6 +8258,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     else if (a === 'r-next') nextStep();
     else if (a === 'r-rot') { R.rot = !R.rot; R.hold = false; LSset('lop-rrot', R.rot); readerLayout(); readerInfo(); readerFit(); }
     else if (a === 'r-tools') { R.tools = !R.tools; readerInfo(); }
+    else if (a === 'r-note') { const g = rsong(); R.noteOpen = R.noteOpen === g.id ? '' : g.id; readerInfo(); readerFit(); }
     else if (a === 'r-fit') { R.fit = b.dataset.v; LSset('lop-rfit', R.fit); readerInfo(); readerFit(); }
     else if (a === 'r-dark') { R.dark = !!b.dataset.v; LSset('lop-rdark', R.dark); readerInfo(); }
     else if (a === 'r-font') { R.fs = Math.max(16, Math.min(40, R.fs + +b.dataset.d)); LSset('lop-rfs', R.fs); readerInfo(); }
@@ -8245,8 +8267,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     else if (a === 'r-undo') { const p = R.list[R.i], l = p && p.page && INK[p.page.id]; if (l && l.length) { l.pop(); inkSave(); inkDraw(R.i); } }
     else if (a === 'r-retry') { R.list.forEach((p, i) => { if (p.page && !R.geo[i]) { delete IMGC[p.page.id]; const sh = $(`#reader .stand[data-s="${i}"]`); if (sh) sh.innerHTML = '<p class="rwait">악보를 불러오는 중…</p>'; } }); readerPaint(); }
   }
-  function readerGo(i, instant) { const tr = $('#reader .rtrack'); if (!tr) return; i = Math.max(0, Math.min(R.list.length - 1, i)); if (!instant) R.moving = Date.now() + 600; tr.scrollTo({ left: Math.floor(i / R.per) * tr.clientWidth, behavior: instant ? 'auto' : 'smooth' }); R.i = i; readerInfo(); }
-  function closeReader() { const el = $('#reader'); if (el.hidden) return; if (R.lock) { try { R.lock.release(); } catch (err) { /* 무시 */ } R.lock = null; } clearTimeout(R.hideT); R.svc = null; if (!$('#v-week').hidden || !$('#v-library').hidden) setTheme(weekSvc()); el.hidden = true; el.className = ''; el.style.cssText = ''; el.innerHTML = ''; document.body.style.overflow = ''; const out = document.exitFullscreen || document.webkitExitFullscreen; if (out && (document.fullscreenElement || document.webkitFullscreenElement)) { try { out.call(document); } catch (err) { /* 무시 */ } } }
+  function readerGo(i, instant) { if (!$('#reader .rrow')) return; R.i = Math.max(0, Math.min(R.list.length - 1, i)); pagerSet(0, !instant); readerInfo(); }
+  function closeReader() { const el = $('#reader'); if (el.hidden) return; if (R.lock) { try { R.lock.release(); } catch (err) { /* 무시 */ } R.lock = null; } clearTimeout(R.hideT); R.svc = null; if (!$('#v-week').hidden || !$('#v-library').hidden) setTheme(weekSvc()); el.hidden = true; el.className = ''; el.style.cssText = ''; el.innerHTML = ''; document.body.style.backgroundColor = ''; { const tm = document.querySelector('meta[name=theme-color]'); if (tm) tm.content = SEC_THEME[document.documentElement.dataset.th || 'sunday'][5]; } document.body.style.overflow = ''; const out = document.exitFullscreen || document.webkitExitFullscreen; if (out && (document.fullscreenElement || document.webkitFullscreenElement)) { try { out.call(document); } catch (err) { /* 무시 */ } } }
   /* 블루투스 페달·키보드: 좌우·PageUp/Down은 쪽 넘김, 아래·스페이스는 다음 구간 */
   document.addEventListener('keydown', (ev) => { if ($('#reader').hidden || !R.svc) return; if (ev.key === 'ArrowRight' || ev.key === 'PageDown') { ev.preventDefault(); readerTurn(1); } else if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') { ev.preventDefault(); readerTurn(-1); } else if (ev.key === 'ArrowDown' || ev.key === ' ') { ev.preventDefault(); nextStep(); } else if (ev.key === 'ArrowUp') { ev.preventDefault(); const sg = rsong(), k = sg && R.st[sg.id]; if (k > 0) setStep(k - 1); } else if (ev.key === 'Escape') closeReader(); });
   window.addEventListener('resize', () => { if (!$('#reader').hidden && R.svc && R.list.length) { const want = LS('lop-two', 0); if (want === 2 && R.per === 1 && innerWidth >= 900 && innerWidth > innerHeight) R.per = 2; readerLayout(); readerInfo(); readerFit(); } });
@@ -8281,6 +8303,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   }
   const secKind = (t) => { const k = String(t || '').trim(); return /^(intro|inter|outro|inst|link|전주|간주|후주)/i.test(k) ? 'inst' : /^(pc|pre|프리)/i.test(k) ? 'pre' : /^(tag|태그)/i.test(k) ? 'tag' : /^(bridge|br\b|b\d*$|브릿지|브리지)/i.test(k) ? 'bridge' : /^(c|chorus|후렴|코러스)/i.test(k) ? 'chorus' : /^(v|verse|절)/i.test(k) ? 'verse' : 'other'; };
   const secName = (t) => { const k = String(t || '').trim(); return /^tag$/i.test(k) ? 'Tag' : /^bridge$/i.test(k) ? 'Bridge' : /^verse$/i.test(k) ? 'V' : /^chorus$/i.test(k) ? 'C' : k; };
+  const isTagMark = (m) => secKind(secName(String((m && m.type) || '').replace(/\s*[x×*]\s*\d+$/i, ''))) === 'tag';
   function formSteps(song) { // 같은 구간이 잇따르면 한 칸에 ×2로 모은다
     const out = [];
     (song.form || []).forEach((f) => { const m = /^(.*?)\s*[x×*]\s*(\d+)$/i.exec(String(f.type || '').trim()), name = secName(m ? m[1] : f.type), n = m ? Math.max(1, +m[2]) : 1; if (!name) return; const last = out[out.length - 1]; if (last && last.name.toLowerCase() === name.toLowerCase()) last.n += n; else out.push({ name, n, kind: secKind(name) }); });
@@ -8349,10 +8372,10 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     // 구간 이름표: 찍어 둔 자리에서 가장 가까운 빈 자리로 옮겨 앉힌다. 코드·가사·음표는 덮지 않는다.
     const markerBoxes = [], spots = [];
     markers.forEach((m) => {
-      const name = secName(m.type), mm = /^(.*?)\s*[x×*]\s*(\d+)$/i.exec(name), label = mm ? mm[1] + ' ×' + mm[2] : name, ink = SEC_INK[secKind(name)];
+      const name = secName(m.type), mm = /^(.*?)\s*[x×*]\s*(\d+)$/i.exec(name), base = mm ? mm[1] + ' ×' + mm[2] : name, tag = isTagMark(m), ink = SEC_INK[secKind(name)], more = (mm ? mm[1] : name) + ' 끝에 ' + (mm ? mm[2] : '한') + ' 번 더'; let label = base;
       const ax = Math.max(1, (m.x == null ? .004 : m.x) * rawWidth), ay = Math.max(1, m.y * rawHeight); let best = null;
-      for (const k of [1, .86, .74, .64]) {
-        const fs = Math.round(fs0 * .95 * k), f = `600 ${fs}px ${FF}`, w = Math.round(tw(label, f) + fs * .8), h = Math.round(fs * 1.5), step = rawWidth * .004;
+      for (const [k, tx] of tag ? [[.86, more], [.74, more], [1, base], [.86, base], [.74, base], [.64, base]] : [[1, base], [.86, base], [.74, base], [.64, base]]) {
+        label = tx; const fs = Math.round(fs0 * .95 * k), f = `600 ${fs}px ${FF}`, w = Math.round(tw(label, f) + fs * .8), h = Math.round(fs * 1.5), step = rawWidth * .004;
         for (let y = ay - rawHeight * .05; y <= ay + rawHeight * .035; y += step) for (let x = 2; x <= Math.max(ax, rawWidth * .22); x += step) {
           if (x + w > rawWidth - 2 || y < 2 || y + h > rawHeight - 2 || !free(x, y, w, h)) continue;
           if (spots.some((o) => x < o.x + o.w + 4 && o.x < x + w + 4 && y < o.y + o.h + 4 && o.y < y + h + 4)) continue;
@@ -8363,10 +8386,10 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       if (!best) { const fs = Math.round(fs0 * .64), f = `600 ${fs}px ${FF}`, w = Math.round(tw(label, f) + fs * .8), h = Math.round(fs * 1.5); best = { x: Math.min(ax, rawWidth - w - 2), y: Math.min(ay, rawHeight - h - 2), w, h, f, fs }; }
       spots.push(best); const X = best.x, Y = best.y + offset;
       const SV = window.__SV || 'best';
-      if (SV === 'wash' || SV === 'best') { const nx = markers[markers.indexOf(m) + 1], y1 = offset + (nx ? nx.y * rawHeight - fs0 * .3 : rawHeight * .97); c.globalAlpha = SV === 'best' ? .075 : .09; c.fillStyle = ink; c.fillRect(0, Y - fs0 * .2, rawWidth, y1 - Y); c.globalAlpha = 1; }
+      if (!tag && (SV === 'wash' || SV === 'best')) { const nx = markers.slice(markers.indexOf(m) + 1).find((o) => !isTagMark(o)), y1 = offset + (nx ? nx.y * rawHeight - fs0 * .3 : rawHeight * .97); c.globalAlpha = SV === 'best' ? .075 : .09; c.fillStyle = ink; c.fillRect(0, Y - fs0 * .2, rawWidth, y1 - Y); c.globalAlpha = 1; }
       roundBox(c, X, Y, best.w, best.h, best.fs * .28);
-      if (SV === 'line') { c.fillStyle = '#fff'; c.fill(); c.strokeStyle = '#1c2a22'; c.lineWidth = Math.max(1.5, fs0 * .07); c.stroke(); } else { c.fillStyle = ink; c.fill(); }
-      c.fillStyle = SV === 'line' ? '#1c2a22' : '#fff'; c.font = best.f; c.textAlign = 'center'; c.fillText(label, X + best.w / 2, Y + best.h / 2 + best.fs * .04); c.textAlign = 'left';
+      if (tag || SV === 'line') { c.fillStyle = '#fff'; c.fill(); c.strokeStyle = tag ? ink : '#1c2a22'; c.lineWidth = Math.max(1.5, fs0 * .07); c.stroke(); } else { c.fillStyle = ink; c.fill(); }
+      c.fillStyle = tag ? ink : SV === 'line' ? '#1c2a22' : '#fff'; c.font = best.f; c.textAlign = 'center'; c.fillText(label, X + best.w / 2, Y + best.h / 2 + best.fs * .04); c.textAlign = 'left';
       markerBoxes.push({ id: m.id, x: X, y: Y, w: best.w, h: best.h });
     });
     c.textBaseline = 'top'; c.fillStyle = '#6b756f'; c.font = '18px Arial, sans-serif'; c.fillText((meta || '').slice(0, 145), pad, rawHeight + offset + 17);
