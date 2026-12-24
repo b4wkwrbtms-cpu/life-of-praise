@@ -1,8 +1,8 @@
 /* 생명의 찬양 웹앱: 한 번 연 화면·악보·서식은 기기에 남겨 인터넷이 없어도 열리게 한다 */
-const NAME = 'lop-v31';
+const NAME = 'lop-v32';
 /* 악보 그림은 앱을 새로 올려도 지우지 않는다 — 예배실에서 인터넷이 끊겨도 받아 둔 악보가 그대로 열리게 */
 const SCORES = 'lop-scores';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'data/backup.json', 'images/dawn.webp', 'icons/icon-192.png', 'fonts/Pretendard-Regular.subset.woff2', 'fonts/Pretendard-SemiBold.subset.woff2', 'congregation/fonts/UELINSans-SemiBold.woff2', 'congregation/fonts/UELINSans-ExtraBold.woff2'];
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'data/backup.json', 'images/dawn.webp', 'icons/icon-192.png', 'congregation/fonts/GowunDodum-Regular.woff2', 'congregation/fonts/GowunBatang-Bold.woff2', 'images/hero-xmas.jpg', 'images/hero-sunday.jpg', 'images/hero-friday.jpg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(NAME).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== NAME && k !== SCORES).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
