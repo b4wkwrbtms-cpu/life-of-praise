@@ -594,8 +594,6 @@ header.app .rnd{position:relative}header.app .rnd i{top:4px;right:2px;background
 .form i{font-style:normal;font-weight:700;font-size:13px;line-height:24px;min-width:26px;text-align:center;padding:0 7px;border-radius:6px;background:var(--k);color:#fff;font-variant-numeric:tabular-nums}
 .form i sup{font-size:11px;line-height:0;vertical-align:0;margin-left:3px;opacity:.85}
 .form i.k-inst{background:none;box-shadow:inset 0 0 0 1px #c5ceca;color:var(--ki);font-weight:600}.form em{font-style:normal;color:var(--sub);font-size:15px}
-.sln.jnin{border-top:0;padding-top:4px}.sln.jn{padding-bottom:4px}
-.segl{position:relative;margin:0;padding:3px 0 3px 62px;color:var(--sub);font-size:15px}.segl:before{content:"";position:absolute;left:12px;top:-32px;bottom:-2px;width:2px;background:#c5ceca;border-radius:2px}
 .wkgrid{display:block;margin-top:8px}.nt2,.scr{border-top:1px solid var(--hair);padding:20px 0}
 .nt2 h3,.scr h3{font-size:17px;margin:0 0 6px;color:var(--ink)}.nt2 p,.scr p{margin:0 0 14px;white-space:pre-line;color:#33413a;font-size:17px;line-height:1.65}.scr h3 small{font-weight:500;color:var(--sub);margin-left:8px;font-size:15px}
 .locknote{background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;margin:0;padding:0}
@@ -751,6 +749,15 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
 #reader.dark .lys,#reader.dark .stp{--kv:color-mix(in srgb,var(--pine) 72%,#fff)}
 .rhint{background:var(--ink)}#reader:not(.dark) .rlyr{color:var(--ink)}
 .wbtop .pub.done{background:var(--pine-soft);color:var(--pine);border-color:color-mix(in srgb,var(--pine) 25%,#fff)}
+
+/* 이어가는 곡: 키 글자 가운데를 지나는 선 하나. 위 키와 아래 키에서 똑같이 8px 떨어진다 */
+.sln{align-items:stretch;grid-template-columns:38px minmax(0,1fr);gap:18px}.kc{display:flex;flex-direction:column;align-items:center}.key{line-height:32px;height:32px;padding:0;text-align:center;white-space:nowrap}
+.lb .kc .key,.lb .key{font-size:26px;line-height:28px;height:28px}
+.sln.jn{padding-bottom:0}.sln.jn .bd{padding-bottom:20px}.sln.jnin{border-top:0;padding-top:0}
+.sln.jn .kc:after{content:"";flex:1;width:2px;margin:8px 0;border-radius:2px;background:color-mix(in srgb,var(--pine) 38%,#fff)}
+.sln .bd>small.lk{font-family:var(--disp);font-weight:700;color:var(--pine)}
+.lh{grid-template-columns:38px minmax(0,1fr) 24px;gap:18px}.lh .ld{text-align:center}.fxl .lsub{margin-left:46px}
+#reader .rjump button.jn{margin-right:18px;overflow:visible}#reader .rjump button.jn:after{content:"";position:absolute;left:calc(100% + 2px);width:14px;top:50%;height:2px;border-radius:2px;background:var(--sec);opacity:.55}
 </style>
 </head>
 <body>
@@ -7031,7 +7038,23 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
 
   /* ───── 화면 전환 ───── */
   const VIEWS = ['week', 'library', 'fixed', 'talk', 'me', 'score', 'check', 'slides'], EDIT = ['score', 'check', 'slides'];
-  function go(v) { if (location.hash !== '#' + v) location.hash = v; else show(); }
+  /* 화면을 다시 그려도 보던 자리를 지킨다: 옆으로 민 줄, 세로로 내린 창, 이미 그린 악보를 그대로 옮겨 놓는다.
+     새로 고른 칸이 화면 밖에 있을 때만 보일 만큼 움직인다. */
+  const KEEP = '.strip2,.pgs,.pal,.modebar,.mpal,.pl,.vp,.pilltabs,.hacts,.psstrip,.psbody';
+  function keepScroll(root, draw) {
+    if (!root) return draw(); const pos = {}, seen = {}, key = (e, o) => { const k = e.id || String(e.className).split(' ').slice(0, 2).join('.'); o[k] = (o[k] || 0) + 1; return k + '#' + o[k]; };
+    root.querySelectorAll(KEEP).forEach((e) => { pos[key(e, seen)] = [e.scrollLeft, e.scrollTop]; });
+    const pics = {}; root.querySelectorAll('canvas[data-thumb],canvas[data-wbk]').forEach((c) => { if (c.width !== 300 || c.height !== 150) pics[c.dataset.thumb || c.dataset.wbk] = c; });
+    const y = window.scrollY; draw();
+    root.querySelectorAll('canvas[data-thumb],canvas[data-wbk]').forEach((c) => { const o = pics[c.dataset.thumb || c.dataset.wbk]; if (o && o !== c && o.width) { c.width = o.width; c.height = o.height; c.getContext('2d').drawImage(o, 0, 0); } });
+    const now = {}; root.querySelectorAll(KEEP).forEach((e) => {
+      const p = pos[key(e, now)]; if (p) { e.scrollLeft = p[0]; e.scrollTop = p[1]; }
+      const on = e.matches('.strip2,.pilltabs') && e.querySelector(':scope > .on'); if (!on) return; const a = e.getBoundingClientRect(), b = on.getBoundingClientRect(), gap = 16; if (!a.width) return;
+      if (b.left < a.left + gap) e.scrollLeft -= a.left + gap - b.left; else if (b.right > a.right - gap) e.scrollLeft += Math.min(b.right - a.right + gap, b.left - a.left - gap);
+    });
+    if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+  }
+  function go(v) { if (location.hash !== '#' + v) { if (S.view) (S.sy = S.sy || {})[S.view] = window.scrollY; location.hash = v; } else { if (S.sy) S.sy[v] = 0; show(); } }
   function show() {
     let v = location.hash.slice(1);
     if (v === 'fixed') { v = 'library'; S.libTab = 'fixed'; }
@@ -7046,7 +7069,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     document.querySelectorAll('nav.bottom button').forEach((b) => b.classList.toggle('on', b.dataset.v === (EDIT.includes(v) ? S.home || 'library' : v)));
     if (v === 'check' && S.song) $('#f-mine').value = MINE[S.song.id] || '';
     if (v === 'score') { renderScore(); renderWB(); } else if (v === 'check') renderCheck(); else if (v === 'slides') renderSlides(); else renderHome();
-    window.scrollTo(0, 0);
+    S.view = v; window.scrollTo(0, EDIT.includes(v) ? 0 : (S.sy && S.sy[v]) || 0); // 목록으로 돌아오면 아까 보던 자리로
   }
   /* ───── 첫 화면 세 곳: 이번 주 · 악보도서관 · 고정찬양 ───── */
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -7170,16 +7193,18 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   const keyHtml = (x) => { const k = keyOf(x), m = /^([A-Ga-g])([#b♯♭]?)(.*)$/.exec(k); return k ? `<b class="key">${m ? m[1].toUpperCase() + (m[2] ? '<small>' + (/[#♯]/.test(m[2]) ? '♯' : '♭') + '</small>' : '') + esc(m[3]) : esc(k)}</b>` : '<b class="key none">–</b>'; };
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
   const wdOf = (t) => WD[new Date(t + 'T12:00:00').getDay()] || '';
-  const songLine = (x, sid, extra) => `<button class="sln" data-act="card-song" data-id="${esc(sid)}|${esc(x.id)}">${keyHtml(x)}<span class="bd"><b>${esc(x.title || '제목 없음')}</b><span class="form">${formHtml(x)}</span>${extra || ''}</span></button>`;
+  const songLine = (x, sid, extra, link) => `<button class="sln${link ? ' ' + link : ''}" data-act="card-song" data-id="${esc(sid)}|${esc(x.id)}"><span class="kc">${keyHtml(x)}</span><span class="bd"><b>${esc(x.title || '제목 없음')}</b><span class="form">${formHtml(x)}</span>${extra || ''}${/jn/.test(link || '') && !/^jnin$/.test(link) ? '<small class="lk">바로 이어서</small>' : ''}</span></button>`;
+  const setLines = (d, sid) => d.songs.map((x, i) => songLine(x, sid, x.notes ? `<small>${esc(x.notes)}</small>` : '', [isSegue(x) && i < d.songs.length - 1 ? 'jn' : '', i && isSegue(d.songs[i - 1]) ? 'jnin' : ''].filter(Boolean).join(' '))).join('');
   function svcCard(svc) {
     const d = svc.data, id = esc(svc.id), open = S.openCard === svc.id;
     return `<article class="lsv${open ? ' open' : ''}"><button class="lh" data-act="card-open" data-id="${id}" aria-expanded="${open}"><span class="ld"><b>${+String(d.date).slice(8, 10) || ''}</b><small>${wdOf(d.date)}</small></span><span class="lt"><b>${esc(d.title || '예배')}</b><small>${esc(listOf(d) === '미분류' ? '' : listOf(d) + ', ')}${d.songs.length}곡${d.passage ? ', ' + esc(d.passage) : ''}</small></span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
-      ${!open ? '' : `<div class="lb">${d.songs.map((x) => songLine(x, svc.id)).join('') || '<p class="muted">아직 곡이 없습니다.</p>'}
+      ${!open ? '' : `<div class="lb">${setLines(d, svc.id) || '<p class="muted">아직 곡이 없습니다.</p>'}
       <div class="lacts"><button class="btn" data-act="card-reader" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>악보 보기</button><button class="btn sec" data-act="card-share" data-id="${id}">카톡 공유</button><button class="btn sec" data-act="card-ppt" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>가사 PPT</button><button class="btn sec" data-act="card-zip" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>악보 저장</button></div>
       <p class="lsub" data-edit><button data-act="card-edit" data-id="${id}">고치기</button><button data-act="card-copy" data-id="${id}">다음 주로 복사</button><button class="danger" data-act="card-trash" data-id="${id}">${S.delArm === 'tr' + svc.id ? '정말 휴지통으로' : '휴지통으로'}</button></p></div>`}</article>`;
   }
   const byMonth = (list) => { let m = ''; return list.map((x) => { const k = String(x.data.date).slice(0, 7), h = k !== m ? `<h3 class="mon">${+k.slice(0, 4)}년 ${+k.slice(5)}월</h3>` : ''; m = k; return h + svcCard(x); }).join(''); };
-  function renderHome() {
+  function renderHome() { keepScroll(document.querySelector('.wrap'), drawHome); }
+  function drawHome() {
     if (Lib.ready) setTheme(weekSvc()); renderChrome();
     if (!$('#v-talk').hidden) renderTalk();
     if (!$('#v-me').hidden) renderMe();
@@ -7201,7 +7226,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
           <button class="play" data-act="card-reader" data-id="${id}" ${d.songs.length ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg><b>악보 펴기</b><span>${d.songs.length}곡, ${pages}장</span></button>
           <div class="hacts"><button data-act="card-share" data-id="${id}">카톡 공유</button><button data-act="card-zip" data-id="${id}" ${pages ? '' : 'disabled'}>악보 저장</button><button data-act="card-ppt" data-id="${id}" ${d.songs.length ? '' : 'disabled'}>가사 PPT</button><button data-edit data-act="card-edit" data-id="${id}">고치기</button><button class="ic" data-act="refresh" aria-label="새로 고침"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14.5-4M4 4v4h4M4 13a8 8 0 0014.5 4M20 20v-4h-4"/></svg></button></div>
         ${lockNote}<p id="wk-status" class="status" role="status"></p>
-        <section class="setl" aria-label="찬양 순서">${d.songs.map((x, i) => { const sg = isSegue(x) && i < d.songs.length - 1; return songLine(x, w.id, x.notes ? `<small>${esc(x.notes)}</small>` : '').replace('class="sln"', `class="sln${sg ? ' jn' : ''}${i && isSegue(d.songs[i - 1]) ? ' jnin' : ''}"`) + (sg ? '<p class="segl"><span>쉬지 않고 이어서</span></p>' : ''); }).join('') || '<p class="none">아직 곡이 없습니다.</p>'}</section>
+        <section class="setl" aria-label="찬양 순서">${setLines(d, w.id) || '<p class="none">아직 곡이 없습니다.</p>'}</section>
         <div class="wkgrid">${d.rehearsal || d.notice ? `<section class="nt2">${d.rehearsal ? `<h3>연습 안내</h3><p>${esc(d.rehearsal)}</p>` : ''}${d.notice ? `<h3>공지</h3><p>${esc(d.notice)}</p>` : ''}</section>` : ''}
         ${d.scripture ? `<section class="scr"><h3>${esc(d.passage || '이번 주 말씀')}${d.translation ? `<small>${esc(d.translation)}</small>` : ''}</h3><p>${esc(d.scripture)}</p></section>` : ''}</div>`;
         clearTimeout(S.preT); S.preT = setTimeout(() => d.songs.forEach((x) => (x.pages || []).forEach((p) => rawImage(p.id))), 1200); // 이번 주 악보를 미리 받아 두어 예배실에서 인터넷이 끊겨도 열리게 한다
@@ -7263,7 +7288,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     $('#thumbs').innerHTML = S.images.map((im, i) => im.stored ? '' : `<div class="thumb"><img src="${im.url}" alt="악보 ${i + 1}쪽"><button data-act="rm-img" data-i="${i}" aria-label="${i + 1}쪽 지우기">×</button><span>${i + 1}쪽</span></div>`).join('');
     $('#btn-ai').disabled = !S.images.some((im) => !im.stored) || S.busy;
     $('#btn-stop').hidden = !S.busy;
-    $('#resume').hidden = !S.song;
+    $('#resume').hidden = !S.song || Lib.items.some((x) => x.data.songs.some((g) => g.id === S.song.id)); // 이미 예배에 저장된 곡이면 이어서 하라고 묻지 않는다
     if (S.song) $('#resume-name').textContent = S.song.title || '제목 없음';
     renderLib();
   }
@@ -7866,7 +7891,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     } catch (e) { say(e && e.code === 'declined' ? '저장을 취소했습니다.' : '글꼴 파일을 만들지 못했습니다. 다시 눌러 주세요.', 'warn'); }
   }
   mcpP.then((m) => { PS.mcp = !!m; if (PS.open) renderPS(true); });
-  function renderPS(previewOnly) {
+  function renderPS(previewOnly) { keepScroll($('#ps'), () => drawPS(previewOnly)); }
+  function drawPS(previewOnly) {
     const el = $('#ps'); if (!PS.open) return; const svc = cur(); if (!svc) return closePS(); setTheme(svc);
     S.mode = 'set'; const o = S.opts, D = deck(), view = D.all || D.slides, lop = !!D.lop; PS.i = Math.max(0, Math.min(PS.i, view.length - 1));
     const targets = batchTargets(), noScore = svc.data.songs.filter((g) => !songHasLyrics(g) && !(g.pages || []).length), tracked = svc.data.songs.filter((g) => BA.state[g.id]), s = view[PS.i], real = D.slides.length, hasLyr = D.slides.some((x) => x.kind === 'lyrics' || x.kind === 'lyric');
@@ -8092,7 +8118,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       <div class="rmid"><div class="rtrack">${R.list.map((p, i) => `<div class="rslide" data-i="${i}">${p.page ? `<div class="stand" data-s="${i}"><p class="rwait">악보를 불러오는 중…</p></div>` : `<div class="rnone"><b>${esc(p.song.title || '제목 없음')}</b><span>올린 악보가 없습니다</span><button data-act="r-view" data-v="lyric">가사로 보기</button></div>`}</div>`).join('')}</div><div class="rlyr" id="r-lyr" hidden></div></div>
       <div class="rpen" id="r-penbar" hidden></div>
       <div class="rbot" id="r-bot"><div class="rail"><div class="steps" id="r-steps"></div><button class="nx" data-act="r-next" id="r-next"></button></div>
-        <div class="rjump">${svc.data.songs.map((x, n) => `<button data-act="reader-go" data-i="${n}"><i>${esc((x.key || '').split(/\s/)[0] || '·')}</i>${esc(x.title || '제목 없음')}</button>`).join('')}</div></div>`;
+        <div class="rjump">${svc.data.songs.map((x, n) => `<button data-act="reader-go" data-i="${n}" class="${isSegue(x) && n < svc.data.songs.length - 1 ? 'jn' : ''}"><i>${esc((x.key || '').split(/\s/)[0] || '·')}</i>${esc(x.title || '제목 없음')}</button>`).join('')}</div></div>`;
     R.per = LS('lop-two', innerWidth >= 1024 && innerWidth > innerHeight ? 2 : 1); readerLayout();
     const tr = el.querySelector('.rtrack'); let tick = 0, down = null;
     tr.addEventListener('scroll', () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(() => { if (R.moving && Date.now() < R.moving) return; const pg = Math.round(tr.scrollLeft / tr.clientWidth), i = Math.min(R.list.length - 1, pg * R.per); if (pg !== Math.floor(R.i / R.per)) { R.i = i; readerInfo(); } }); }, { passive: true });
@@ -8171,7 +8197,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const key = (sg.key || '').trim().split(/\s+/); $('#r-key').textContent = key[0] || ''; $('#r-key').hidden = !key[0];
     $('#r-title').textContent = sg.title || '제목 없음';
     $('#r-sub').textContent = [`${p.n + 1} / ${R.svc.data.songs.length}곡`, p.of > 1 && !lyric ? `악보 ${p.k + 1} / ${p.of}쪽` : '', sg.bpm ? sg.bpm + ' BPM' : '', key.slice(1).join(' ')].filter(Boolean).join(', ');
-    const note = [sg.notes, isSegue(sg) && p.n < R.svc.data.songs.length - 1 ? '끝나면 다음 곡으로 바로 이어감' : sg.transition, MINE[sg.id] && '내 메모: ' + MINE[sg.id]].filter(Boolean).join('\n'), nt = $('#r-note'); nt.textContent = note; nt.hidden = !note;
+    const note = [sg.notes, isSegue(sg) && p.n < R.svc.data.songs.length - 1 ? '바로 이어서' : sg.transition, MINE[sg.id] && '내 메모: ' + MINE[sg.id]].filter(Boolean).join('\n'), nt = $('#r-note'); nt.textContent = note; nt.hidden = !note;
     const tg = $('#r-tog'); tg.textContent = lyric ? '악보' : '가사'; tg.dataset.v = lyric ? 'score' : 'lyric'; tg.setAttribute('aria-label', lyric ? '악보로 보기' : '가사로 보기'); el.classList.toggle('topen', R.tools); $('#r-rot').hidden = innerWidth > innerHeight; $('#r-rot').classList.toggle('on', rotOn()); $('#r-tools-b').classList.toggle('on', R.tools);
     const sb = $('#r-steps'); if (sb.dataset.s !== sg.id) { sb.dataset.s = sg.id; sb.innerHTML = steps.map((s, i) => chipHtml(s, false, 'r-step', i)).join('') || '<span class="nost">송폼이 없습니다</span>'; sb.scrollLeft = 0; }
     [...sb.children].forEach((b, i) => { b.classList.toggle('on', i === k); b.classList.toggle('past', k != null && i < k); }); const on = sb.children[k]; if (on && k != null) sb.scrollTo({ left: on.offsetLeft - sb.clientWidth / 2 + on.offsetWidth / 2, behavior: 'smooth' });
@@ -8383,7 +8409,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   const wbButtons = () => { const u = $('#wb-undo'), r = $('#wb-redo'); if (u) u.disabled = !W.undo.length; if (r) r.disabled = !W.redo.length; };
   function wbOpen(tab, songId, pane) { W.tab = tab || 'word'; if (songId) W.songId = songId; W.pane = pane || 'set'; W.page = 0; W.mode = 'scroll'; W.placing = null; W.sel = ''; W.controls = false; W.zoom = 100; W.undo = []; W.redo = []; W.picker = ''; W.arm = ''; W.kind = 'ok'; W.state = Lib.col ? '✓ 저장됨' : '✓ 이 기기에 저장됨'; go('score'); }
   const adj = (label, key, kind, min, max, step, value, disabled) => `<div class="adj"><p><span>${label}</span><b id="adj-${kind}-${key}">${(value * 100).toFixed(1).replace(/\.0$/, '')}%</b></p><div><button data-act="wb-adj" data-k="${key}" data-kind="${kind}" data-d="${-step}" ${disabled ? 'disabled' : ''} aria-label="${label} 줄이기">−</button><input type="range" data-adj="${key}" data-kind="${kind}" min="${min}" max="${max}" step="${step}" value="${value}" ${disabled ? 'disabled' : ''} aria-label="${label}"><button data-act="wb-adj" data-k="${key}" data-kind="${kind}" data-d="${step}" ${disabled ? 'disabled' : ''} aria-label="${label} 늘리기">+</button></div></div>`;
-  function renderWB() {
+  function renderWB() { keepScroll($('#wb'), drawWB); }
+  function drawWB() {
     const el = $('#wb'), svc = cur(); if (!el || !svc || $('#v-score').hidden) return; setTheme(svc);
     const d = svc.data, ro = Lib.ro, songs = d.songs, g = wsong(); if (g) W.songId = g.id;
     const act = document.activeElement, keepId = act && el.contains(act) && act.id ? act.id : '', keepPos = keepId && act.selectionStart != null ? [act.selectionStart, act.selectionEnd] : null;
@@ -8434,7 +8461,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         detail = `<div class="sw"><div class="swtop"><button class="save" data-act="wb-png" ${p ? '' : 'disabled'}>악보 이미지 저장</button><span class="pn"><button data-act="wb-pg" data-d="-1" ${p && W.page > 0 ? '' : 'disabled'} aria-label="이전 쪽">‹</button><b>${p ? W.page + 1 : 0} / ${(g.pages || []).length}</b><button data-act="wb-pg" data-d="1" ${p && W.page < g.pages.length - 1 ? '' : 'disabled'} aria-label="다음 쪽">›</button></span></div>
           <div class="modebar">${[['scroll', '스크롤'], ['form', '송폼 이동'], ['markers', '구간 표시']].map(([k, t]) => `<button data-act="wb-mode" data-v="${k}" class="${W.mode === k ? 'on' : ''}" ${p && (!ro || k === 'scroll') ? '' : 'disabled'}>${t}</button>`).join('')}<select id="wb-zoom" aria-label="악보 화면 배율">${[100, 125, 150, 200].map((n) => `<option value="${n}" ${W.zoom === n ? 'selected' : ''}>${n === 100 ? '화면 맞춤' : n + '%'}</option>`).join('')}</select></div>
           <p class="hint" role="status">${hint}</p>
-          <div class="vp" id="wb-vp">${p ? `<div class="paper" id="wb-paper" style="width:${W.zoom}%;max-width:${W.zoom * 8.2}px"><canvas id="wb-canvas" aria-label="송폼과 구간 표시가 합쳐진 악보"></canvas><div id="wb-hits"></div></div>` : '<div class="empty"><b>악보를 올리면 여기에 보여요</b><p>곡 · 송폼 설정에서 악보를 추가해 주세요.</p></div>'}</div>
+          <div class="vp" id="wb-vp">${p ? `<div class="paper" id="wb-paper" style="width:${W.zoom}%;max-width:${W.zoom * 8.2}px"><canvas id="wb-canvas" data-wbk="${esc(p.id)}" aria-label="송폼과 구간 표시가 합쳐진 악보"></canvas><div id="wb-hits"></div></div>` : '<div class="empty"><b>악보를 올리면 여기에 보여요</b><p>곡 · 송폼 설정에서 악보를 추가해 주세요.</p></div>'}</div>
           <p id="wb-err" class="status warn" role="alert"></p>
           ${W.mode === 'markers' ? `<div class="mpal">${MARK_TYPES.map((t) => `<button data-act="wb-place" data-v="${t}" class="${W.placing === t ? 'on' : ''}">${t === 'V' ? 'V · Verse' : t === 'C' ? 'C · Chorus' : t}</button>`).join('')}</div>` : ''}
           ${W.mode !== 'scroll' ? `<button class="ctog" data-act="wb-ctl" ${W.mode === 'markers' && !mk ? 'disabled' : ''}>${W.controls ? '크기·위치 조절 닫기' : W.mode === 'markers' ? (mk ? '선택한 표시 크기·위치 조절' : '표시를 선택하면 크기·위치를 조절할 수 있어요') : '송폼 크기·위치 조절'}</button>` : ''}
@@ -8444,7 +8471,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       body = strip + detail;
     }
     el.innerHTML = `<div class="wbtop"><h2>예배 준비</h2>${pubBtn(svc, 'pub')}</div>
-      <div class="wbbar"><span id="wb-state" class="wbst ${W.kind || ''}">${esc(W.state)}</span>${W.kind === 'bad' && !Lib.ro ? '<button class="wbretry" data-act="save-retry">다시 저장</button>' : ''}<button id="wb-undo" data-edit data-act="wb-undo" ${W.undo.length ? '' : 'disabled'}>↶ 되돌리기</button><button id="wb-redo" data-edit data-act="wb-redo" ${W.redo.length ? '' : 'disabled'}>↷ 다시 실행</button></div>
+      <div class="wbbar"><span id="wb-state" class="wbst ${W.kind || ''}">${esc(W.state)}</span>${W.kind === 'bad' && !Lib.ro ? '<button class="wbretry" data-act="save-retry">다시 저장</button>' : ''}<button id="wb-undo" data-edit data-act="wb-undo" ${W.undo.length ? '' : 'disabled'}>되돌리기</button><button id="wb-redo" data-edit data-act="wb-redo" ${W.redo.length ? '' : 'disabled'}>다시 실행</button></div>
       <div class="wbseg"><button data-act="wb-tab" data-v="word" class="${W.tab === 'word' ? 'on' : ''}">말씀과 예배</button><button data-act="wb-tab" data-v="songs" class="${W.tab === 'songs' ? 'on' : ''}">찬양과 송폼 <i>${songs.length}</i></button></div>${body}
       ${W.tab === 'songs' && g ? `<div class="dock duo"><div><button class="btn ${W.pane === 'set' ? '' : 'sec'}" data-act="wb-pane" data-v="set">곡 · 송폼 설정</button><button class="btn ${W.pane === 'score' ? '' : 'sec'}" data-act="wb-pane" data-v="score">악보 · 구간 표시</button></div></div>` : ''}`;
     if (svc.fixed) { const pb = el.querySelector('.pub'); if (pb) pb.hidden = true; }
@@ -8663,7 +8690,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       else persist(svc).then(() => { S.weekId = svc.id; wbOpen('word'); }, fail);
     }
     else if (a === 'refresh') { b.disabled = true; Lib.init().then(() => { syncSet(); renderHome(); }); }
-    else if (a === 'card-open') { S.openCard = S.openCard === b.dataset.id ? null : b.dataset.id; renderHome(); }
+    else if (a === 'card-open') { const y0 = b.getBoundingClientRect().top; S.openCard = S.openCard === b.dataset.id ? null : b.dataset.id; renderHome(); const n = document.querySelector(`.lh[data-id='${id}']`); if (n) window.scrollBy(0, n.getBoundingClientRect().top - y0); }
     else if (a === 'lib-tab') { S.libTab = b.dataset.v; renderHome(); }
     else if (a === 'card-share') { const s2 = Lib.items.find((x) => x.id === id); if (s2) shareSvc(s2); }
     else if (a === 'card-zip') { const s2 = Lib.items.find((x) => x.id === id); if (s2) zipSvc(s2); }
