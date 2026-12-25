@@ -7652,7 +7652,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   const DECO_SW = [['#0e1626', '밤하늘'], ['#000000', '검정'], ['#1d2b4a', '남색'], ['#13281f', '숲'], ['#2c1a33', '보라'], ['#33221a', '갈색'], ['#3a1418', '와인'], ['#25282d', '먹색']];
   const xmasBg = (slides) => {
     const ids = []; slides.forEach((s) => { if (s.songId && !ids.includes(s.songId)) ids.push(s.songId); });
-    slides.forEach((s) => { if (s.bg) return; const n = s.kind === 'cover' ? 'cover' : s.kind === 'song' ? 'title' : (() => { const i = ids.indexOf(s.songId); return i <= 0 ? '1' : i === ids.length - 1 ? '3' : '2'; })(); s.bg = { t: 'i', id: 'xmas_' + n, src: 'congregation/xmas_' + n + '.jpg', file: 'xmas_' + n + '.jpg' }; });
+    slides.forEach((s) => { if (s.bg) return; const n = s.kind === 'cover' ? 'cover' : s.kind === 'song' ? 'title' : (() => { const i = ids.indexOf(s.songId), sc = ((cur() && cur().data.scene) || {})[s.songId]; return sc ? sc : i <= 0 ? '1' : i === ids.length - 1 ? '3' : '2'; })(); s.bg = { t: 'i', id: 'xmas_' + n, src: 'congregation/xmas_' + n + '.jpg', file: 'xmas_' + n + '.jpg' }; });
     return slides;
   };
   const syncTpl = () => { const v = cur(); if (!v || S.tplFor === v.id) return; S.tplFor = v.id; if (v.data.tpl) S.opts.tpl = v.data.tpl; else if (S.opts.tpl === 'xmas') S.opts.tpl = 'sunday'; };
@@ -7900,11 +7900,11 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     } catch (e) { say(e && e.code === 'declined' ? '저장을 취소했습니다.' : '글꼴 파일을 만들지 못했습니다. 다시 눌러 주세요.', 'warn'); }
   }
   mcpP.then((m) => { PS.mcp = !!m; if (PS.open) renderPS(true); });
-  const FXPPT = { '07a91044-efdc-4afe-8c99-51922f825ffa': { file: 'files/2026-12-25-xmas-fx-gowun.pptx', name: '2026-12-25 성탄예배 가사PPT 빛효과 고운글꼴.pptx', sig: '71-t320wy' } };
+  const FXPPT = { '07a91044-efdc-4afe-8c99-51922f825ffa': { file: 'files/2026-12-25-xmas-fx-gowun.pptx', name: '2026-12-25 성탄예배 가사PPT 빛효과 고운글꼴 8곡.pptx', sig: '111-11vvley' } };
   const deckSig = (D) => { let h = 5381; for (const c of D.slides.map((s) => [s.kind, s.title || '', ...(s.lines || [])].join('/')).join('|')) h = (h * 33 + c.codePointAt(0)) >>> 0; return D.slides.length + '-' + h.toString(36); };
   function fxBox(svc, D) {
     const f = FXPPT[svc.id]; if (!f) return ''; const g = deckSig(D);
-    return `<div class="fxbox" data-sig="${g}"><button class="btn" data-act="dl-fx" ${S.busy ? 'disabled' : ''}>빛효과 PPT 받기</button><p>${g === f.sig ? '고운글꼴로 만든 파일입니다. PowerPoint 슬라이드쇼로 틀어 주세요.' : '이 파일을 만든 뒤에 가사나 순서가 바뀌었습니다. 고친 내용은 아래 PPTX 받기에만 들어 있습니다.'}</p></div>`;
+    return `<div class="fxbox" data-sig="${g}"><button class="btn" data-act="dl-fx" ${S.busy ? 'disabled' : ''}>빛효과 PPT 받기</button><p>${g === f.sig ? '고운글꼴, 8곡 111장입니다. PowerPoint 슬라이드쇼로 틀어 주세요.' : '이 파일을 만든 뒤에 가사나 순서가 바뀌었습니다. 고친 내용은 아래 PPTX 받기에만 들어 있습니다.'}</p></div>`;
   }
   async function downloadFx() {
     const svc = cur(), f = svc && FXPPT[svc.id], msg = $('#dl-status'); if (!f) return;
