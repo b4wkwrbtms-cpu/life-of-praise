@@ -7900,11 +7900,11 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     } catch (e) { say(e && e.code === 'declined' ? '저장을 취소했습니다.' : '글꼴 파일을 만들지 못했습니다. 다시 눌러 주세요.', 'warn'); }
   }
   mcpP.then((m) => { PS.mcp = !!m; if (PS.open) renderPS(true); });
-  const FXPPT = { '07a91044-efdc-4afe-8c99-51922f825ffa': { file: 'files/2026-12-25-xmas-fx.pptx', name: '2026-12-25 성탄예배 가사PPT 빛효과.pptx', sig: '71-t320wy' } };
+  const FXPPT = { '07a91044-efdc-4afe-8c99-51922f825ffa': { file: 'files/2026-12-25-xmas-fx-gowun.pptx', name: '2026-12-25 성탄예배 가사PPT 빛효과 고운글꼴.pptx', sig: '71-t320wy' } };
   const deckSig = (D) => { let h = 5381; for (const c of D.slides.map((s) => [s.kind, s.title || '', ...(s.lines || [])].join('/')).join('|')) h = (h * 33 + c.codePointAt(0)) >>> 0; return D.slides.length + '-' + h.toString(36); };
   function fxBox(svc, D) {
     const f = FXPPT[svc.id]; if (!f) return ''; const g = deckSig(D);
-    return `<div class="fxbox" data-sig="${g}"><button class="btn" data-act="dl-fx" ${S.busy ? 'disabled' : ''}>빛효과 PPT 받기</button><p>${g === f.sig ? '배경과 가사가 부드럽게 이어집니다. PowerPoint 슬라이드쇼로 틀어 주세요.' : '이 파일을 만든 뒤에 가사나 순서가 바뀌었습니다. 고친 내용은 아래 PPTX 받기에만 들어 있습니다.'}</p></div>`;
+    return `<div class="fxbox" data-sig="${g}"><button class="btn" data-act="dl-fx" ${S.busy ? 'disabled' : ''}>빛효과 PPT 받기</button><p>${g === f.sig ? '고운글꼴로 만든 파일입니다. PowerPoint 슬라이드쇼로 틀어 주세요.' : '이 파일을 만든 뒤에 가사나 순서가 바뀌었습니다. 고친 내용은 아래 PPTX 받기에만 들어 있습니다.'}</p></div>`;
   }
   async function downloadFx() {
     const svc = cur(), f = svc && FXPPT[svc.id], msg = $('#dl-status'); if (!f) return;
