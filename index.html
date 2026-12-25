@@ -7870,7 +7870,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   function openPS(svcId) {
     if (W.timer && W.dirty) { clearTimeout(W.timer); flushSave(); }
     if (svcId && !pickSvc(svcId)) return; const svc = cur(); if (!svc) return;
-    S.solo = false; S.mode = 'set'; syncSet(); syncTpl(); PS.i = 0; PS.open = true; PS.edit = false; BA.note = ''; if (!BA.run) BA.state = {};
+    S.solo = false; S.mode = 'set'; syncSet(); syncTpl(); if (FXPPT[svc.id]) { S.f0 = S.f0 || S.opts.cfont; S.opts.cfont = 'gowun'; } else if (S.f0) { S.opts.cfont = S.f0; S.f0 = ''; } PS.i = 0; PS.open = true; PS.edit = false; BA.note = ''; if (!BA.run) BA.state = {};
     $('#ps').hidden = false; document.body.style.overflow = 'hidden'; renderPS();
     if (!Lib.ro && !BA.run && batchTargets().length) batchAI('');
   }
@@ -7910,7 +7910,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const svc = cur(), f = svc && FXPPT[svc.id], msg = $('#dl-status'); if (!f) return;
     S.busy = true; msg.textContent = '빛효과 PPT를 받는 중…'; msg.className = 'status busy';
     try {
-      const r = await fetch(f.file); if (!r.ok) throw new Error('fx'); const b = await r.arrayBuffer(); if (new Uint8Array(b, 0, 2).join() !== '80,75') throw new Error('fx');
+      const r = await fetch(f.file, { cache: 'no-cache' }); if (!r.ok) throw new Error('fx'); const b = await r.arrayBuffer(); if (new Uint8Array(b, 0, 2).join() !== '80,75') throw new Error('fx');
       await saveFile(f.name, new Blob([b], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }));
       msg.textContent = '받았습니다. 아이폰에서는 공유 창이 뜨면 "파일에 저장"을 고르세요.'; msg.className = 'status';
     } catch (e) { msg.textContent = e && e.code === 'declined' ? '저장을 취소했습니다.' : '빛효과 PPT를 받지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; msg.className = 'status warn'; }
