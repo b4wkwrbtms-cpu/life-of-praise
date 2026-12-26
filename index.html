@@ -8207,13 +8207,14 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     });
   }
   /* 지금 부르는 구간: 송폼 띠에서 누른 칸과 악보 위 그 구간을 같은 색으로 잇는다 */
-  function stepMarker(song, name) {
+  function stepMarker(song, name, i) { // 같은 구간이 악보에 여러 번 적혀 있고 송폼 횟수와 같으면 몇 번째인지까지 맞춘다
     const ms = (song.markers || []).map((m) => ({ m, k: secName(String(m.type || '').replace(/\s*[x×*]\s*\d+$/i, '')).toLowerCase() })), k = name.toLowerCase(), base = k.replace(/\d+$/, '');
+    const same = ms.filter((x) => x.k === k), nm = R.steps && R.steps[song.id]; if (same.length > 1 && nm && i != null && nm.filter((s) => s.name === name).length === same.length) return same[nm.slice(0, i).filter((s) => s.name === name).length].m;
     const hit = ms.find((x) => x.k === k) || ms.find((x) => x.k === base) || ms.find((x) => x.k.replace(/\d+$/, '') === base && !/\d$/.test(k)); return hit ? hit.m : null;
   }
   function markStep(i, scroll) {
     const g = R.geo[i], p = R.list[i], sh = $(`#reader .stand[data-s="${i}"]`), hl = sh && sh.querySelector('.hl'); if (!g || !hl) return;
-    const k = R.st[p.song.id], st = k == null ? null : R.steps[p.song.id][k], m = st && stepMarker(p.song, st.name); if (!m || m.pageId !== p.page.id) { hl.hidden = true; return; }
+    const k = R.st[p.song.id], st = k == null ? null : R.steps[p.song.id][k], m = st && stepMarker(p.song, st.name, k); if (!m || m.pageId !== p.page.id) { hl.hidden = true; return; }
     const nx = (p.song.markers || []).filter((o) => o.pageId === m.pageId && o.y > m.y + .08 && !isTagMark(o)).sort((a, b) => a.y - b.y)[0], bx = g.markerBoxes.find((b) => b.id === m.id), C = g.crop, s = g.s;
     const y0 = Math.min(bx ? bx.y : 1e9, g.offset + m.y * g.rawHeight) - 4, nb = nx && g.markerBoxes.find((b) => b.id === nx.id), y1 = nx ? Math.min(nb ? nb.y : 1e9, g.offset + nx.y * g.rawHeight) - 6 : C.b;
     hl.hidden = false; hl.style.cssText = `top:${(y0 - C.t) * s}px;height:${Math.max(20, (y1 - y0) * s)}px;--k:${SEC_INK[st.kind]}`;
@@ -8221,7 +8222,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   }
   function setStep(k) {
     const p = R.list[R.i], sg = p && p.song; if (!sg) return; const steps = R.steps[sg.id]; if (!steps[k]) return; R.st[sg.id] = k;
-    const m = stepMarker(sg, steps[k].name), at = m ? R.list.findIndex((x) => x.song === sg && x.page && x.page.id === m.pageId) : -1;
+    const m = stepMarker(sg, steps[k].name, k), at = m ? R.list.findIndex((x) => x.song === sg && x.page && x.page.id === m.pageId) : -1;
     if (at >= 0 && Math.floor(at / R.per) !== Math.floor(R.i / R.per)) readerGo(at); else readerInfo();
     R.list.forEach((x, i) => { if (x.song === sg) markStep(i, true); });
   }
