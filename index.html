@@ -7193,9 +7193,9 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   }
   function weekSvc() {
     const all = Lib.live.filter((x) => !x.fixed && inList(x)), pub = all.filter((x) => x.published), pool = pub.length ? pub : all, t = today();
-    const next = pool.filter((x) => String(x.date) >= t).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+    const sun = (x) => listOf(x.data) === '주일예배' ? 0 : 1, next = pool.filter((x) => String(x.date) >= t).sort((a, b) => String(a.date).localeCompare(String(b.date)) || sun(a) - sun(b))[0];
     const picked = S.weekId && all.find((x) => x.id === S.weekId); if (picked) return picked;
-    return next || pool.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0] || null;
+    return next || pool.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || sun(a) - sun(b))[0] || null;
   }
   const formHtml = (x) => { const st = formSteps(x); return st.length ? st.map((f) => `<i class="k-${f.kind}">${esc(f.name)}${f.n > 1 ? `<sup>×${f.n}</sup>` : ''}</i>`).join('') : '<em>송폼 없음</em>'; };
   const keyOf = (x) => (x.key || '').trim().split(/\s+/)[0] || '';
@@ -8209,7 +8209,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   /* 지금 부르는 구간: 송폼 띠에서 누른 칸과 악보 위 그 구간을 같은 색으로 잇는다 */
   function stepMarker(song, name, i) { // 같은 구간이 악보에 여러 번 적혀 있고 송폼 횟수와 같으면 몇 번째인지까지 맞춘다
     const ms = (song.markers || []).map((m) => ({ m, k: secName(String(m.type || '').replace(/\s*[x×*]\s*\d+$/i, '')).toLowerCase() })), k = name.toLowerCase(), base = k.replace(/\d+$/, '');
-    const same = ms.filter((x) => x.k === k), nm = R.steps && R.steps[song.id]; if (same.length > 1 && nm && i != null && nm.filter((s) => s.name === name).length === same.length) return same[nm.slice(0, i).filter((s) => s.name === name).length].m;
+    const rep = (x) => +((/[x×*]\s*(\d+)$/i.exec(String(x.m.type || '')) || [])[1] || 1), same = ms.filter((x) => x.k === k).flatMap((x) => Array(rep(x)).fill(x)), nm = R.steps && R.steps[song.id]; if (same.length > 1 && nm && i != null && nm.filter((s) => s.name === name).length === same.length) return same[nm.slice(0, i).filter((s) => s.name === name).length].m;
     const hit = ms.find((x) => x.k === k) || ms.find((x) => x.k === base) || ms.find((x) => x.k.replace(/\d+$/, '') === base && !/\d$/.test(k)); return hit ? hit.m : null;
   }
   function markStep(i, scroll) {
