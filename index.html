@@ -767,6 +767,15 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
 
 /* 빛효과 PPT 받기 */
 .fxbox{margin:0 0 10px}.fxbox .btn{width:100%;min-height:52px}.fxbox p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--muted);word-break:keep-all}
+
+/* PPT 디자인 고르기 */
+.tplpick{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.tplpick h3#tpl-h{margin:0 0 10px;font-size:16px;color:var(--ink)}
+.tplpick>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tplpick button{display:grid;gap:7px;padding:4px 4px 9px;min-height:76px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--sub);font:inherit;font-size:14px;line-height:1.2;text-align:center;cursor:pointer;word-break:keep-all}
+.tplpick button span{display:block;aspect-ratio:16/9;border-radius:7px;background:#17333f center/cover}
+.tplpick button.on{border-color:var(--pine);color:var(--pine);font-weight:700;background:var(--pine-soft)}
+.tplpick button:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
+.psopts.one{grid-template-columns:1fr}
 </style>
 </head>
 <body>
@@ -5765,10 +5774,11 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
     if (sub && sub !== t) out.push({ role: "sub", x: 0.72, y: 3.64, w: 6.0, h: 0.38, size: 15, lines: [sub], color: X ? "F7CB85" : "F6C9A8" });
     out.push({ role: "note", x: 0.72, y: 4.3, w: 6.0, h: 0.34, size: 14, lines: [info.note || X && "어둠 속에 있던 우리에게 빛으로 오셨습니다" || "\uC228\uC744 \uACE0\uB974\uACE0, \uC8FC\uB2D8 \uC55E\uC5D0 \uB9C8\uC74C\uC744 \uBAA8\uC74D\uC2DC\uB2E4"], color: "DCE3EE" });
     if (day) out.push({ role: "date", x: 0.72, y: 4.82, w: 5, h: 0.3, size: 11.5, lines: [day], color: "8F9BB3" });
+    if (info.ny) { const P = { church: [0.55, "F3C79C"], label: [0.92], title: [2.32, "F6EFE4"], sub: [2.93, "F3C79C"], note: [4.32, "D5E0E1"], date: [4.72, "A9BFC3"] }; out.forEach((b) => { const p = P[b.role]; if (p) { b.y = p[0]; if (p[1]) b.color = p[1]; } }); }
     return out;
   }
   function worshipTemplateTitle(template) {
-    return template === "xmas" ? "성탄예배" : template === "friday" ? "\uAE08\uC694\uCCA0\uC57C" : "\uC8FC\uC77C\uC608\uBC30";
+    return template === "newyear" ? "송구영신예배" : template === "xmas" ? "성탄예배" : template === "friday" ? "\uAE08\uC694\uCCA0\uC57C" : "\uC8FC\uC77C\uC608\uBC30";
   }
   var header = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   var drawing = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -5864,8 +5874,8 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
         lines: slide.lines ?? [],
         linePitch: bodySize * 1.45
       });
-    } else if (slide.kind === "cover" && (options.template === "sunday" || options.template === "xmas")) {
-      sundayCoverBoxes({ xmas: options.template === "xmas", label: slide.label, title, subtitle, church: options.churchName, date: options.date }).forEach((b, i) => boxes.push({ id: i + 2, name: b.role, x: b.x, y: b.y, w: b.w, h: b.h, size: b.size, lines: b.lines, linePitch: b.linePitch || b.size * 1.2, color: b.color, align: "l", bold: b.head ? faces.title.bold : false, font: b.head ? faces.title.name : faces.body.name }));
+    } else if (slide.kind === "cover" && (options.template === "sunday" || options.template === "xmas" || options.template === "newyear")) {
+      sundayCoverBoxes({ ny: options.template === "newyear", xmas: options.template === "xmas", label: slide.label, title, subtitle, church: options.churchName, date: options.date }).forEach((b, i) => boxes.push({ id: i + 2, name: b.role, x: b.x, y: b.y, w: b.w, h: b.h, size: b.size, lines: b.lines, linePitch: b.linePitch || b.size * 1.2, color: b.color, align: "l", bold: b.head ? faces.title.bold : false, font: b.head ? faces.title.name : faces.body.name }));
     } else if (slide.kind === "cover" || slide.kind === "song") {
       const cover = slide.kind === "cover";
       const main = title || (cover ? worshipTemplateTitle(options.template) : "");
@@ -7643,19 +7653,33 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     });
     if (slides[0] && slides[0].kind === 'cover') slides[0].key = 'cover';
     if (whole && svc) slides = applyDeco(slides, svc.data.deco || {});
-    if (S.opts.tpl === 'xmas') slides = xmasBg(slides);
+    if (S.opts.tpl === 'xmas') slides = xmasBg(slides); if (S.opts.tpl === 'newyear') slides = nyBg(slides);
     const lines = []; slides.forEach((s) => { if (s.kind === 'lyrics' && !s.placeholder && !s.hidden) (s.lines || []).forEach((l) => lines.push(l)); });
     return { all: slides, slides: slides.filter((s) => !s.placeholder && !s.hidden), warnings, fs: LOP.congregationLyricSize(lines, S.opts.cfont), lop: true, title: svc ? svc.data.title : '찬양' };
   }
   /* ───── PPT 꾸미기: 숨기기 · 페이지 추가 · 배경 · 전환 효과 (예배 자료 data.deco에 함께 저장해 팀이 같이 본다) ───── */
   const DECO_TR = [['none', '없음'], ['fade', '페이드'], ['black', '검은 화면 거쳐'], ['dissolve', '디졸브'], ['push', '밀어 올리기'], ['wipe', '닦아내기'], ['zoom', '확대']];
   const DECO_SW = [['#0e1626', '밤하늘'], ['#000000', '검정'], ['#1d2b4a', '남색'], ['#13281f', '숲'], ['#2c1a33', '보라'], ['#33221a', '갈색'], ['#3a1418', '와인'], ['#25282d', '먹색']];
+  /* 송구영신: 밤바다에서 새해 첫 해까지. 장수가 몇 장이든 앞 73%는 밝아 오는 하늘, 그 뒤로 해가 떠오른다. 해 숫자는 표지에만 둔다 */
+  const nyYear = (d) => { const m = String(d || '').match(/^(\d{4})-(\d{1,2})/); return m ? +m[1] + (+m[2] >= 7 ? 1 : 0) : 0; };
+  const nyBg = (slides) => {
+    const live = slides.filter((s) => !s.placeholder && !s.hidden && s.kind !== 'cover'), y = nyYear(cur() && cur().data.date); let at = 0;
+    slides.forEach((s) => {
+      const i = live.indexOf(s); if (i >= 0) at = i; if (s.bg) return; const t = live.length > 1 ? at / (live.length - 1) : 0;
+      const n = s.kind === 'cover' ? 'cover' + (y >= 2027 && y <= 2030 ? '_' + y : '') : String(t < .73 ? Math.floor(t / .73 * 10) : 10 + Math.min(13, Math.floor((t - .73) / .27 * 14))).padStart(2, '0');
+      s.bg = { t: 'i', id: 'ny_' + n, src: 'congregation/ny_' + n + '_m.jpg', full: 'congregation/ny_' + n + '.jpg', file: 'ny_' + n + '.jpg' };
+    });
+    return slides;
+  };
+  const TPLS = [['sunday', '주일예배'], ['friday', '금요철야'], ['xmas', '성탄'], ['newyear', '송구영신']];
+  const tplName = (t) => (TPLS.find((x) => x[0] === t) || TPLS[0])[1];
+  const trOf = (d) => (d && d.tr) || (S.opts.tpl === 'newyear' ? 'fade' : 'none');
   const xmasBg = (slides) => {
     const ids = []; slides.forEach((s) => { if (s.songId && !ids.includes(s.songId)) ids.push(s.songId); });
     slides.forEach((s) => { if (s.bg) return; const n = s.kind === 'cover' ? 'cover' : s.kind === 'song' ? 'title' : (() => { const i = ids.indexOf(s.songId), sc = ((cur() && cur().data.scene) || {})[s.songId]; return sc ? sc : i <= 0 ? '1' : i === ids.length - 1 ? '3' : '2'; })(); s.bg = { t: 'i', id: 'xmas_' + n, src: 'congregation/xmas_' + n + '.jpg', file: 'xmas_' + n + '.jpg' }; });
     return slides;
   };
-  const syncTpl = () => { const v = cur(); if (!v || S.tplFor === v.id) return; S.tplFor = v.id; if (v.data.tpl) S.opts.tpl = v.data.tpl; else if (S.opts.tpl === 'xmas') S.opts.tpl = 'sunday'; };
+  const syncTpl = () => { const v = cur(); if (!v || S.tplFor === v.id) return; S.tplFor = v.id; if (v.data.tpl) S.opts.tpl = v.data.tpl; else if (/송구영신|신년/.test(v.data.listName || '')) S.opts.tpl = 'newyear'; else if (S.opts.tpl === 'xmas' || S.opts.tpl === 'newyear') S.opts.tpl = 'sunday'; };
   function applyDeco(slides, deco) {
     const out = slides.slice(), ex = (deco.extra || []).slice(), hide = deco.hide || {};
     const pageOf = (x) => {
@@ -7688,7 +7712,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const bg = cover && o.tpl !== 'friday' ? 'cover' : heading ? 'section' : 'lyrics';
     let inner = '';
     if (cover && o.tpl !== 'friday') {
-      inner = LOP.sundayCoverBoxes({ xmas: o.tpl === 'xmas', label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: svc ? svc.data.date : '' }).map((b) => `<span class="cp-sb cp-sb-${b.role}" style="left:${b.x * 10}%;top:${b.y / 5.625 * 100}%;width:${b.w * 10}%;height:${b.h / 5.625 * 100}%;font-size:${b.size / 7.2}cqw;color:#${b.color};line-height:${(b.linePitch || b.size * 1.2) / b.size}">${b.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>`).join('');
+      inner = LOP.sundayCoverBoxes({ ny: o.tpl === 'newyear', xmas: o.tpl === 'xmas', label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: svc ? svc.data.date : '' }).map((b) => `<span class="cp-sb cp-sb-${b.role}" style="left:${b.x * 10}%;top:${b.y / 5.625 * 100}%;width:${b.w * 10}%;height:${b.h / 5.625 * 100}%;font-size:${b.size / 7.2}cqw;color:#${b.color};line-height:${(b.linePitch || b.size * 1.2) / b.size}">${b.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>`).join('');
       return `<div class="cp-projector cp-font-${o.cfont} cp-style-sunday cp-cover cp-cover-sunday${s.hidden ? ' cp-hidden' : ''}" style="background-image:url(congregation/cover_sunday.jpg);${bgCss(s)}">${inner}${s.hidden ? '<em class="cp-hide-tag">숨김 · PPT에 안 들어감</em>' : ''}</div>`;
     }
     if (heading) {
@@ -7702,7 +7726,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     S.mode = S.solo && S.song ? 'song' : S.set.length ? 'set' : S.song ? 'song' : 'set'; syncTpl();
     const o = S.opts, th = T[o.theme] || T.night, G = SFPPT.geometry(o.layout), lop = lopOn();
     $('#opts').innerHTML = `
-      <div class="row"><span>예배 서식</span>${seg('tpl', [['sunday', '주일예배'], ['friday', '금요철야'], ['xmas', '성탄'], ['plain', '단색']])}</div>` + (lop ? `
+      <div class="row"><span>예배 서식</span>${seg('tpl', [['sunday', '주일예배'], ['friday', '금요철야'], ['xmas', '성탄'], ['newyear', '송구영신'], ['plain', '단색']])}</div>` + (lop ? `
       <div class="row"><span>글꼴 (PPT 안에 함께 들어갑니다)</span>${seg('cfont', [['uelin', '유엘인 산스'], ['gowun', '고운 바탕·돋움']])}</div>
       <p class="muted">생명의 찬양 원래 서식입니다. 가사에 빈 줄을 넣으면 그 자리에서 슬라이드가 나뉘고, 빈 줄이 없으면 알맞게 나눕니다. 전주·간주·후주는 슬라이드를 만들지 않습니다.</p>` : `
       <div class="row"><span>한 슬라이드 줄 수</span>${seg('lines', [[1, '1줄'], [2, '2줄'], [3, '3줄']])}</div>
@@ -7719,7 +7743,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       ${S.set.map((it, i) => `<div class="librow"><span class="t"><b>${i + 1}. ${esc(it.song.title || '제목 없음')}</b><small>${esc(it.song.form || '송폼 없음')}</small></span><button class="mini" data-act="set-up" data-i="${i}" aria-label="위로">▲</button><button class="mini" data-act="set-down" data-i="${i}" aria-label="아래로">▼</button><button class="mini" data-act="set-rm" data-i="${i}" aria-label="빼기">✕</button></div>`).join('') || '<p class="muted">이 예배에 저장된 곡이 없습니다.</p>'}
       ${S.set.length && S.song ? `<div class="seg"><button data-act="mode" data-v="song" class="${S.mode === 'song' ? 'on' : ''}">편집 중인 곡만</button><button data-act="mode" data-v="set" class="${S.mode === 'set' ? 'on' : ''}">예배 전체 (${S.set.length}곡)</button></div>` : ''}`;
     $('#set-sum').textContent = (cur() ? cur().date + ' ' + cur().title : '예배') + (S.set.length ? ' · ' + S.set.length + '곡' : ' · 곡 없음');
-    $('#opt-sum').textContent = lop ? '서식 · ' + (o.tpl === 'friday' ? '금요철야' : o.tpl === 'xmas' ? '성탄' : '주일예배') + ' · ' + (o.cfont === 'uelin' ? '유엘인 산스' : '고운 바탕·돋움') : '옵션 · 단색 · ' + o.lines + '줄 · ' + SF.LAYOUTS[o.layout].name + ' · ' + th.name;
+    $('#opt-sum').textContent = lop ? '서식 · ' + tplName(o.tpl) + ' · ' + (o.cfont === 'uelin' ? '유엘인 산스' : '고운 바탕·돋움') : '옵션 · 단색 · ' + o.lines + '줄 · ' + SF.LAYOUTS[o.layout].name + ' · ' + th.name;
     const D = deck();
     const slides = D.slides, fs = D.fs, view = D.all || D.slides;
     const pct = (b) => `left:${(b.x / SFPPT.W) * 100}%;top:${(b.y / SFPPT.H) * 100}%;width:${(b.w / SFPPT.W) * 100}%;height:${(b.h / SFPPT.H) * 100}%`;
@@ -7772,7 +7796,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     try {
       const deco = (cur() && S.mode === 'set' && cur().data.deco) || {}, bin = {};
       const bgOut = (s) => { if (!s.bg) return undefined; if (s.bg.t === 'c') return { color: s.bg.c.replace('#', '').toUpperCase() }; if (s.bg.file) return { name: s.bg.file }; if (!bin[s.bg.id]) bin[s.bg.id] = Uint8Array.from(atob(s.bg.src.split(',')[1]), (c) => c.charCodeAt(0)); return { img: bin[s.bg.id], name: 'bg_' + s.bg.id.replace(/[^\w]/g, '') + '.jpg' }; };
-      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: false, transition: { type: deco.tr || 'none', speed: deco.sp || 'med' }, textAnim: deco.an || 'none', title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, label: s.label, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section, bg: bgOut(s) })) })
+      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: false, transition: { type: trOf(deco), speed: deco.sp || 'med' }, textAnim: deco.an || 'none', title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, label: s.label, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section, bg: bgOut(s) })) })
         : await SFPPT.toFile(window.PptxGenJS, window.JSZip, { title: D.title }, slides, o, D.fs, 'blob');
       await saveFile(name, blob);
       msg.textContent = '받았습니다. 아이폰에서는 공유 창이 뜨면 "파일에 저장"을 고르세요. 가사는 PowerPoint·Keynote에서 바로 고칠 수 있습니다.'; msg.className = 'status';
@@ -7900,10 +7924,10 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     } catch (e) { say(e && e.code === 'declined' ? '저장을 취소했습니다.' : '글꼴 파일을 만들지 못했습니다. 다시 눌러 주세요.', 'warn'); }
   }
   mcpP.then((m) => { PS.mcp = !!m; if (PS.open) renderPS(true); });
-  const FXPPT = { '07a91044-efdc-4afe-8c99-51922f825ffa': { file: 'files/2026-12-25-xmas-fx-gowun.pptx', name: '2026-12-25 성탄예배 가사PPT 빛효과 고운글꼴 8곡.pptx', sig: '111-11vvley', font: 'gowun', note: '고운글꼴, 8곡 111장입니다.' }, 'a308f57b-2f13-4015-acbf-1e5f4a0b23e3': { file: 'files/2026-12-27-dawn-fx.pptx', name: '2026-12-27 주일예배 가사PPT 새벽빛 최종 129장.pptx', sig: '129-1wayqtp', label: '새벽빛 PPT 받기', note: '새벽빛 디자인, 8곡 129장입니다.' }, 'd89eabe2-ef34-43fd-b4c6-2f2a3af805b6': { file: 'files/2026-12-31-newyear.pptx', name: '20261231_송구영신예배_가사_새해해돋이.pptx', sig: '77-1nftlup', label: '새해 해돋이 PPT 받기', note: '새해 해돋이 디자인, 5곡 77장입니다.' } };
+  const FXPPT = { '07a91044-efdc-4afe-8c99-51922f825ffa': { file: 'files/2026-12-25-xmas-fx-gowun.pptx', name: '2026-12-25 성탄예배 가사PPT 빛효과 고운글꼴 8곡.pptx', sig: '111-11vvley', font: 'gowun', tpl: 'xmas', note: '고운글꼴, 8곡 111장입니다.' }, 'a308f57b-2f13-4015-acbf-1e5f4a0b23e3': { file: 'files/2026-12-27-dawn-fx.pptx', name: '2026-12-27 주일예배 가사PPT 새벽빛 최종 129장.pptx', sig: '129-1wayqtp', label: '새벽빛 PPT 받기', tpl: 'sunday', note: '새벽빛 디자인, 8곡 129장입니다.' } };
   const deckSig = (D) => { let h = 5381; for (const c of D.slides.map((s) => [s.kind, s.title || '', ...(s.lines || [])].join('/')).join('|')) h = (h * 33 + c.codePointAt(0)) >>> 0; return D.slides.length + '-' + h.toString(36); };
   function fxBox(svc, D) {
-    const f = FXPPT[svc.id]; if (!f) return ''; const g = deckSig(D);
+    const f = FXPPT[svc.id]; if (!f || S.opts.tpl !== f.tpl) return ''; const g = deckSig(D);
     return `<div class="fxbox" data-sig="${g}"><button class="btn" data-act="dl-fx" ${S.busy ? 'disabled' : ''}>${f.label || '빛효과 PPT 받기'}</button><p>${g === f.sig ? f.note + ' PowerPoint 슬라이드쇼로 틀어 주세요.' : '이 파일을 만든 뒤에 가사나 순서가 바뀌었습니다. 고친 내용은 아래 PPTX 받기에만 들어 있습니다.'}</p></div>`;
   }
   async function downloadFx() {
@@ -7922,7 +7946,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     S.mode = 'set'; const o = S.opts, D = deck(), view = D.all || D.slides, lop = !!D.lop; PS.i = Math.max(0, Math.min(PS.i, view.length - 1));
     const targets = batchTargets(), noScore = svc.data.songs.filter((g) => !songHasLyrics(g) && !(g.pages || []).length), tracked = svc.data.songs.filter((g) => BA.state[g.id]), s = view[PS.i], real = D.slides.length, hasLyr = D.slides.some((x) => x.kind === 'lyrics' || x.kind === 'lyric');
     const label = (v) => { v = String(v); return v === 'wait' ? '기다리는 중' : v.indexOf('read') === 0 ? '읽는 중…' : v === 'done' ? '읽음' : v === 'empty' ? '가사를 찾지 못했습니다' : v === 'stop' ? '멈춤' : v.indexOf('fail:') === 0 ? v.slice(5) : v.indexOf('part:') === 0 ? '읽었지만 ' + v.slice(5) + ' 가사를 찾지 못했습니다' : ''; };
-    const dco = svc.data.deco || {}, anim = PS.anim ? ` tr-${dco.tr || 'none'} sp-${dco.sp || 'med'}${dco.an === 'fade' ? ' an-fade' : ''}` : ''; PS.anim = 0;
+    const dco = svc.data.deco || {}, anim = PS.anim ? ` tr-${trOf(dco)} sp-${dco.sp || 'med'}${dco.an === 'fade' ? ' an-fade' : ''}` : ''; PS.anim = 0;
     const prev = `<div class="psprev">${s && lop ? `<div ${Lib.ro ? '' : `data-act="sl-edit" data-i="${PS.i}" role="button" tabindex="0" aria-label="이 슬라이드 고치기"`} class="${s.placeholder ? 'ph' : ''}${anim}">${lopSlideHtml(s, D)}</div>` : `<p class="psempty">${BA.run ? 'AI가 악보를 읽는 중입니다. 읽은 곡부터 여기에 보입니다.' : '가사가 준비된 곡부터 미리 볼 수 있습니다.'}</p>`}
       <div class="psnav"><b>${hasLyr ? '슬라이드 ' + (PS.i + 1) + ' / ' + view.length + '장' : '슬라이드 0장'}</b>${s && lop ? `<span>${esc(s.xid ? '추가 페이지' : s.kind === 'cover' ? '예배 표지' : s.kind === 'song' ? '곡 제목' : (s.item && s.item.song.title ? s.item.song.title + ' · ' : '') + s.section)}</span>` : ''}<button data-act="ps-go" data-d="-1" ${PS.i > 0 ? '' : 'disabled'} aria-label="이전 슬라이드">‹</button><button data-act="ps-go" data-d="1" ${PS.i < view.length - 1 ? '' : 'disabled'} aria-label="다음 슬라이드">›</button></div></div>${s && lop ? psTools(s, view, D) : ''}`;
     const rows = svc.data.songs.map((g) => { const v = String(BA.state[g.id] || ''), has = songHasLyrics(g), miss = songMissing(g), txt = label(v) || (miss.length ? miss.join('·') + ' 가사 빠짐' : has ? (g.aiRead ? 'AI가 읽음 · 확인 필요' : '가사 준비됨') : (g.pages || []).length ? '가사 대기' : '악보 없음'); return `<div class="brow ${v.indexOf('fail') === 0 || v === 'empty' || miss.length ? 'bad' : v.indexOf('read') === 0 ? 'on' : has ? 'ok' : ''}"><b>${esc(g.title || '제목 없음')}</b><span data-b="${esc(g.id)}">${esc(txt)}</span></div>`; }).join('');
@@ -7933,10 +7957,11 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       ${svc.data.songs.some((g) => g.aiRead) && !BA.run && !Lib.ro ? '<button class="btn sec" data-act="ai-ok">AI가 읽은 가사, 확인했어요</button>' : ''}`;
     const foot = `<p id="ps-status" class="status" role="status">${esc($('#dl-status').textContent || '')}</p><p class="pscount">${targets.length ? '가사 대기 ' + targets.length + '곡 · ' : ''}슬라이드 ${real}장${D.warnings.length ? ' · 확인할 것 ' + D.warnings.length + '개' : ''}</p>
       ${!WEB.on && !Lib.ro ? `<button class="btn ${isSynced(svc) ? 'done' : ''} psshare" data-act="web-share" ${PS.sharing ? 'disabled' : ''}>${PS.sharing ? esc(PS.sharing) : isSynced(svc) ? '✓ 웹앱에 공유됨 · 다시 보내기' : '확인 끝 · 웹앱으로 공유하기'}</button>` : ''}
-      ${fxBox(svc, D)}<div class="psbtns"><button class="btn sec" data-act="dl-pdf" ${hasLyr && !S.busy ? '' : 'disabled'}>PDF 받기</button><button class="btn ${!WEB.on || (FXPPT[svc.id] && deckSig(D) === FXPPT[svc.id].sig) ? 'sec' : ''}" data-act="dl" ${hasLyr && !S.busy ? '' : 'disabled'}>PPTX 받기</button></div>`;
+      ${fxBox(svc, D)}<div class="psbtns"><button class="btn sec" data-act="dl-pdf" ${hasLyr && !S.busy ? '' : 'disabled'}>PDF 받기</button><button class="btn ${!WEB.on || (FXPPT[svc.id] && S.opts.tpl === FXPPT[svc.id].tpl && deckSig(D) === FXPPT[svc.id].sig) ? 'sec' : ''}" data-act="dl" ${hasLyr && !S.busy ? '' : 'disabled'}>PPTX 받기</button></div>`;
     if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; if ($('#ps-deco')) $('#ps-deco').innerHTML = decoCard(); stripScroll(); return; }
     el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button class="psref" data-act="ps-refresh" aria-label="최신 내용으로 다시 만들기" ${PS.refreshing ? 'disabled' : ''}>${PS.refreshing ? '…' : '↻'}</button><button data-act="ps-close" aria-label="닫기">✕</button></header>
-      <div class="psbody">        <div id="ps-prev">${prev}</div>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<details class="psd"><summary>예배 양식과 글꼴</summary><div class="psopts"><div><span class="lab">예배 양식</span><div class="seg"><button data-act="ps-tpl" data-v="friday" class="${o.tpl === 'friday' ? 'on' : ''}">금요철야</button><button data-act="ps-tpl" data-v="sunday" class="${o.tpl !== 'friday' && o.tpl !== 'xmas' ? 'on' : ''}">주일예배</button><button data-act="ps-tpl" data-v="xmas" class="${o.tpl === 'xmas' ? 'on' : ''}">성탄</button></div></div><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
+      <div class="psbody">        <div id="ps-prev">${prev}</div>
+        <section class="tplpick" aria-labelledby="tpl-h"><h3 id="tpl-h">PPT 디자인</h3><div role="group" aria-labelledby="tpl-h">${TPLS.map(([v, t]) => { const on = tplName(o.tpl) === t; return `<button data-act="ps-tpl" data-v="${v}" aria-pressed="${on}" class="${on ? 'on' : ''}"><span style="background-image:url(congregation/pick_${v}.jpg)"></span>${t}</button>`; }).join('')}</div></section>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<details class="psd"><summary>글꼴</summary><div class="psopts one"><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
         <div class="psfont"><div><b>교회 PC 글꼴</b><small>PPT 글꼴이 다르게 보이면 받아서 그 PC에 한 번만 설치하세요.</small></div><button data-act="ps-fonts">글꼴 받기</button></div></details><div id="ps-stat">${stat}</div>
         <details class="psd" id="ps-edit" ${PS.edit ? 'open' : ''}><summary>가사·송폼 직접 수정</summary><div id="ps-edit-body">${PS.edit ? psEditHtml() : ''}</div></details>
         ${D.warnings.length ? `<details class="psd"><summary>확인할 것 ${D.warnings.length}개</summary>${D.warnings.map((w) => `<p class="muted" style="margin:8px 0">${esc(w.msg)}</p>`).join('')}</details>` : ''}</div>
@@ -7957,7 +7982,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const svc = cur(), d = (svc && svc.data.deco) || {}, hid = Object.keys(d.hide || {}).length, bgs = Object.keys(d.bg || {}).length;
     const seg2 = (key, list, v) => `<div class="seg dseg">${list.map(([val, t]) => `<button data-act="dc-set" data-k="${key}" data-v="${val}" class="${(v || list[0][0]) === val ? 'on' : ''}">${t}</button>`).join('')}</div>`;
     return `<details class="psd psdeco" ${PS.deco ? 'open' : ''}><summary><span class="dsum"><b>슬라이드 꾸미기</b><small>${[d.tr && d.tr !== 'none' ? '전환 ' + DECO_TR.find((x) => x[0] === d.tr)[1] : '', d.an === 'fade' ? '글자 효과' : '', bgs ? '배경 ' + bgs + '곳' : '', hid ? '숨김 ' + hid + '장' : '', (d.extra || []).length ? '추가 ' + d.extra.length + '장' : ''].filter(Boolean).join(' · ') || '전환 효과 · 배경 · 글자 효과'}</small></span></summary>
-      <span class="lab">슬라이드 넘어갈 때</span>${seg2('tr', DECO_TR, d.tr)}
+      <span class="lab">슬라이드 넘어갈 때</span>${seg2('tr', DECO_TR, trOf(d))}
       <span class="lab">넘어가는 속도</span>${seg2('sp', [['med', '보통'], ['fast', '빠르게'], ['slow', '천천히']], d.sp)}
       <span class="lab">글자 나타나기</span>${seg2('an', [['none', '바로 보이기'], ['fade', '서서히 나타나기']], d.an)}
       <div class="dcrow"><button data-act="dc-bg" data-all="1">모든 슬라이드 배경 바꾸기</button>${bgs ? '<button data-act="dc-bgreset">배경 모두 기본으로</button>' : ''}${hid ? `<button data-act="dc-unhide">숨긴 ${hid}장 모두 보이기</button>` : ''}</div>
@@ -8063,11 +8088,11 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (D.lop) {
       const cover = s.kind === 'cover', heading = cover || s.kind === 'song', bg = cover && o.tpl !== 'friday' ? 'cover_sunday' : heading ? 'section' : 'lyrics';
       if (s.bg && s.bg.t === 'c') { x.fillStyle = s.bg.c; x.fillRect(0, 0, Wd, Hd); }
-      else if (s.bg && s.bg.t === 'i') { const ck = 'i:' + s.bg.id; if (!cache[ck]) cache[ck] = await loadImg(s.bg.src); x.drawImage(cache[ck], 0, 0, Wd, Hd); }
+      else if (s.bg && s.bg.t === 'i') { const ck = 'i:' + s.bg.id; if (!cache[ck]) cache[ck] = await loadImg(s.bg.full || s.bg.src); x.drawImage(cache[ck], 0, 0, Wd, Hd); }
       else { if (!cache[bg]) cache[bg] = await loadImg('congregation/' + bg + (bg === 'cover_sunday' ? '.jpg' : '.png')); x.drawImage(cache[bg], 0, 0, Wd, Hd); }
       const body = o.cfont === 'uelin' ? '600 SZ PraiseUelin, sans-serif' : '700 SZ PraiseGowun, sans-serif', head = o.cfont === 'uelin' ? '800 SZ PraiseUelinTitle, sans-serif' : '700 SZ PraiseGowunTitle, serif';
       if (cover && o.tpl !== 'friday') {
-        x.textAlign = 'left'; LOP.sundayCoverBoxes({ xmas: o.tpl === 'xmas', label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: cur() ? cur().data.date : '' }).forEach((b) => { x.font = (b.head ? head : body).replace('SZ', b.size * PT + 'px'); x.fillStyle = '#' + b.color; const lh = (b.linePitch || b.size * 1.2) * PT, y0 = b.y * IN + b.h * IN / 2 - (b.lines.length - 1) * lh / 2; b.lines.forEach((l, i) => x.fillText(l, b.x * IN, y0 + i * lh)); }); x.textAlign = 'center';
+        x.textAlign = 'left'; LOP.sundayCoverBoxes({ ny: o.tpl === 'newyear', xmas: o.tpl === 'xmas', label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: cur() ? cur().data.date : '' }).forEach((b) => { x.font = (b.head ? head : body).replace('SZ', b.size * PT + 'px'); x.fillStyle = '#' + b.color; const lh = (b.linePitch || b.size * 1.2) * PT, y0 = b.y * IN + b.h * IN / 2 - (b.lines.length - 1) * lh / 2; b.lines.forEach((l, i) => x.fillText(l, b.x * IN, y0 + i * lh)); }); x.textAlign = 'center';
       } else if (heading) {
         const L = LOP.congregationHeadingLayout(s.title || '', cover ? 52 : 50, 9.04, 1.4); box(L.lines, head, L.size, '#ffffff', .48, cover ? 1.46 : 1.25, 9.04, 1.4);
         if (s.subtitle && s.subtitle !== s.title) { const sub = LOP.congregationHeadingLayout(s.subtitle, 22, 9, .68); box(sub.lines, body, sub.size, '#f6c9a8', .5, cover ? 3.02 : 2.83, 9, .68); }
@@ -8709,7 +8734,11 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (a === 'xp-save') { const id = PS.xid, st = PS.xstyle, ti = $('#xp-title').value, tx = $('#xp-text').value; decoSet((d) => { const x = (d.extra || []).find((y) => y.id === id); if (x) { x.style = st; x.title = ti.trim(); x.text = tx.replace(/\n{3,}/g, '\n\n').trim(); } }, '추가 페이지를 저장했습니다.'); $('#sl-sheet').hidden = true; return; }
     if (a === 'xp-move') return extraMove(PS.xid, +b.dataset.d);
     if (a === 'xp-del') { const id = PS.xid; decoSet((d) => { const gone = (d.extra || []).find((y) => y.id === id); (d.extra || []).forEach((y) => { if (gone && y.after === 'x:' + id) y.after = gone.after; }); d.extra = (d.extra || []).filter((y) => y.id !== id); Object.keys(d.hide || {}).forEach((k) => { if (k.indexOf('x:' + id) === 0) delete d.hide[k]; }); Object.keys(d.bg || {}).forEach((k) => { if (k.indexOf('x:' + id) === 0) delete d.bg[k]; }); }, '추가 페이지를 지웠습니다.'); $('#sl-sheet').hidden = true; return; }
-    if (a === 'ps-tpl') { S.opts.tpl = b.dataset.v; save(); return renderPS(); }
+    if (a === 'ps-tpl') {
+      const v = b.dataset.v, sv = cur(); if (S.opts.tpl === v) return; S.opts.tpl = v; save(); renderPS(); const st = (t) => { const e = $('#ps-status'); if (e) e.textContent = t; };
+      if (!sv || Lib.ro) return st(tplName(v) + ' 디자인으로 바꿨습니다.');
+      sv.data.tpl = v; st('저장 중…'); clearTimeout(PS.t); PS.t = setTimeout(() => { persist(sv).then(() => st(tplName(v) + ' 디자인으로 저장했습니다.'), () => st('저장하지 못했습니다. 이 화면에서는 ' + tplName(v) + ' 디자인으로 받을 수 있습니다.')); }, 500); return;
+    }
     if (a === 'lyr-open') return openLyrics(b.dataset.id);
     if (a === 'card-more') { S.more = S.more === b.dataset.id ? '' : b.dataset.id; S.delArm = null; return renderHome(); }
     if (a === 'card-trash') { const x = Lib.items.find((y) => y.id === b.dataset.id); if (!x) return; if (S.delArm !== 'tr' + x.id) { S.delArm = 'tr' + x.id; return renderHome(); } S.delArm = null; S.more = ''; x.deleted = Date.now(); x._keep = true; return Lib.put(x).then(() => { if (S.svcId === x.id) { S.svcId = Lib.live[0] ? Lib.live[0].id : ''; syncSet(); save(); } toast('휴지통으로 옮겼습니다. 악보도서관의 휴지통에서 되살릴 수 있습니다.'); renderHome(); }, fail); }
