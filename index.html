@@ -776,6 +776,18 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
 .tplpick button.on{border-color:var(--pine);color:var(--pine);font-weight:700;background:var(--pine-soft)}
 .tplpick button:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
 .psopts.one{grid-template-columns:1fr}
+
+/* 글꼴·굵기 고르기 */
+.cp-w1 .cp-slide-lines{-webkit-text-stroke:.018em currentColor}.cp-w2 .cp-slide-lines{-webkit-text-stroke:.036em currentColor}
+.cp-w1 .cp-slide-heading,.cp-w1 .cp-slide-subtitle,.cp-w1 .cp-slide-church,.cp-w1 .cp-slide-date,.cp-w1 .cp-sb{-webkit-text-stroke:.009em currentColor}
+.cp-w2 .cp-slide-heading,.cp-w2 .cp-slide-subtitle,.cp-w2 .cp-slide-church,.cp-w2 .cp-slide-date,.cp-w2 .cp-sb{-webkit-text-stroke:.018em currentColor}
+.cp-projector span,.cp-projector em{stroke-linejoin:round}
+.fontpick h3{margin:0 0 10px;font-size:16px;color:var(--ink)}.fontpick h3+div+h3{margin-top:16px}
+.fontpick .seg2{grid-template-columns:repeat(2,1fr)}.fontpick .seg3{grid-template-columns:repeat(3,1fr)}
+.fontpick button{min-height:52px;padding:8px 6px;place-items:center;font-size:18px}.fontpick button.on{font-weight:inherit}
+.fontpick .f-uelin{font-family:PraiseUelin,sans-serif;font-weight:600!important}.fontpick .f-gowun{font-family:PraiseGowun,sans-serif;font-weight:700!important}
+.fontpick .w1{-webkit-text-stroke:.018em currentColor}.fontpick .w2{-webkit-text-stroke:.036em currentColor}
+.cp-font-gowun .cp-slide-lines,.cp-font-gowun .cp-slide-subtitle,.cp-font-gowun .cp-sb,.fontpick .f-gowun{font-synthesis:weight;-webkit-font-synthesis:weight}
 </style>
 </head>
 <body>
@@ -5816,9 +5828,10 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
     return header + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="fntdata" ContentType="application/x-fontdata"/>' + overrides.map(([name, type]) => `<Override PartName="${name}" ContentType="${type}"/>`).join("") + "</Types>";
   }
   function textBox(b) {
+    const ol = b.ln ? `<a:ln w="${Math.round(b.ln * 12700)}" cap="rnd"><a:solidFill><a:srgbClr val="${b.color ?? colors.white}"/></a:solidFill><a:round/></a:ln>` : "";
     const runStyle = `lang="ko-KR" sz="${Math.round(b.size * 100)}" b="${b.bold ? "1" : "0"}" dirty="0"`;
     const font = xml(b.font);
-    const face = `<a:solidFill><a:srgbClr val="${b.color ?? colors.white}"/></a:solidFill><a:latin typeface="${font}"/><a:ea typeface="${font}"/><a:cs typeface="${font}"/>`;
+    const face = `${ol}<a:solidFill><a:srgbClr val="${b.color ?? colors.white}"/></a:solidFill><a:latin typeface="${font}"/><a:ea typeface="${font}"/><a:cs typeface="${font}"/>`;
     const paragraphs = b.lines.map((line) => `<a:p><a:pPr algn="${b.align === "l" ? "l" : "ctr"}"><a:lnSpc>${b.linePitch ? `<a:spcPts val="${Math.round(b.linePitch * 100)}"/>` : '<a:spcPct val="100000"/>'}</a:lnSpc><a:buNone/></a:pPr><a:r><a:rPr ${runStyle}>${face}</a:rPr><a:t xml:space="preserve">${xml(line)}</a:t></a:r><a:endParaRPr ${runStyle}/></a:p>`).join("");
     return `<p:sp><p:nvSpPr><p:cNvPr id="${b.id}" name="${xml(b.name)}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${Math.round(b.x * inch)}" y="${Math.round(b.y * inch)}"/><a:ext cx="${Math.round(b.w * inch)}" cy="${Math.round(b.h * inch)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="${b.linePitch ? "none" : "square"}" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr">${b.linePitch ? "<a:noAutofit/>" : "<a:normAutofit/>"}</a:bodyPr><a:lstStyle/>${paragraphs}</p:txBody></p:sp>`;
   }
@@ -5933,6 +5946,7 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
         lines: [options.date.trim()]
       });
     }
+    if (options.weight) boxes.forEach((b) => { b.ln = b.size * options.weight * (slide.kind === "lyrics" ? 1 : 0.5); });
     const fill = slide.bg && slide.bg.color ? `<a:solidFill><a:srgbClr val="${xml(slide.bg.color)}"/></a:solidFill>` : `<a:blipFill><a:blip r:embed="rIdBackground"/><a:stretch><a:fillRect/></a:stretch></a:blipFill>`;
     return header + `<p:sld ${namespaces}><p:cSld><p:bg><p:bgPr>${fill}<a:effectLst/></p:bgPr></p:bg><p:spTree>${group}${boxes.map(textBox).join("")}</p:spTree></p:cSld>${inheritColor}${transitionXml(options.transition)}${options.textAnim === "fade" ? timingXml(boxes.map((b) => b.id)) : ""}</p:sld>`;
   }
@@ -7671,6 +7685,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     });
     return slides;
   };
+  const WT = [0, .018, .036], WTN = ['기본', '중간', '굵게'];
   const TPLS = [['sunday', '주일예배'], ['friday', '금요철야'], ['xmas', '성탄'], ['newyear', '송구영신']];
   const tplName = (t) => (TPLS.find((x) => x[0] === t) || TPLS[0])[1];
   const trOf = (d) => (d && d.tr) || (S.opts.tpl === 'newyear' ? 'fade' : 'none');
@@ -7679,7 +7694,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     slides.forEach((s) => { if (s.bg) return; const n = s.kind === 'cover' ? 'cover' : s.kind === 'song' ? 'title' : (() => { const i = ids.indexOf(s.songId), sc = ((cur() && cur().data.scene) || {})[s.songId]; return sc ? sc : i <= 0 ? '1' : i === ids.length - 1 ? '3' : '2'; })(); s.bg = { t: 'i', id: 'xmas_' + n, src: 'congregation/xmas_' + n + '.jpg', file: 'xmas_' + n + '.jpg' }; });
     return slides;
   };
-  const syncTpl = () => { const v = cur(); if (!v || S.tplFor === v.id) return; S.tplFor = v.id; if (v.data.tpl) S.opts.tpl = v.data.tpl; else if (/송구영신|신년/.test(v.data.listName || '')) S.opts.tpl = 'newyear'; else if (S.opts.tpl === 'xmas' || S.opts.tpl === 'newyear') S.opts.tpl = 'sunday'; };
+  const syncTpl = () => { const v = cur(); if (!v || S.tplFor === v.id) return; S.tplFor = v.id; const vf = v.data.font; if (vf) { S.myf = S.myf || { f: S.opts.cfont, w: S.opts.cwt || 0 }; S.opts.cfont = vf.f === 'gowun' ? 'gowun' : 'uelin'; S.opts.cwt = WT[vf.w] ? vf.w : 0; } else if (S.myf) { S.opts.cfont = S.myf.f; S.opts.cwt = S.myf.w; S.myf = null; } if (v.data.tpl) S.opts.tpl = v.data.tpl; else if (/송구영신|신년/.test(v.data.listName || '')) S.opts.tpl = 'newyear'; else if (S.opts.tpl === 'xmas' || S.opts.tpl === 'newyear') S.opts.tpl = 'sunday'; };
   function applyDeco(slides, deco) {
     const out = slides.slice(), ex = (deco.extra || []).slice(), hide = deco.hide || {};
     const pageOf = (x) => {
@@ -7713,13 +7728,13 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     let inner = '';
     if (cover && o.tpl !== 'friday') {
       inner = LOP.sundayCoverBoxes({ ny: o.tpl === 'newyear', xmas: o.tpl === 'xmas', label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: svc ? svc.data.date : '' }).map((b) => `<span class="cp-sb cp-sb-${b.role}" style="left:${b.x * 10}%;top:${b.y / 5.625 * 100}%;width:${b.w * 10}%;height:${b.h / 5.625 * 100}%;font-size:${b.size / 7.2}cqw;color:#${b.color};line-height:${(b.linePitch || b.size * 1.2) / b.size}">${b.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>`).join('');
-      return `<div class="cp-projector cp-font-${o.cfont} cp-style-sunday cp-cover cp-cover-sunday${s.hidden ? ' cp-hidden' : ''}" style="background-image:url(congregation/cover_sunday.jpg);${bgCss(s)}">${inner}${s.hidden ? '<em class="cp-hide-tag">숨김 · PPT에 안 들어감</em>' : ''}</div>`;
+      return `<div class="cp-projector cp-w${o.cwt || 0} cp-font-${o.cfont} cp-style-sunday cp-cover cp-cover-sunday${s.hidden ? ' cp-hidden' : ''}" style="background-image:url(congregation/cover_sunday.jpg);${bgCss(s)}">${inner}${s.hidden ? '<em class="cp-hide-tag">숨김 · PPT에 안 들어감</em>' : ''}</div>`;
     }
     if (heading) {
       const L = LOP.congregationHeadingLayout(s.title || '', cover ? 52 : 50, 9.04, 1.4), sub = s.subtitle && s.subtitle !== s.title ? LOP.congregationHeadingLayout(s.subtitle, 22, 9, .68) : null;
       inner = (cover ? `<span class="cp-slide-church">${esc(CHURCH)}</span>` : '') + `<span class="cp-slide-heading" style="font-size:${L.size / 7.2}cqw">${L.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>` + (sub ? `<span class="cp-slide-subtitle" style="font-size:${sub.size / 7.2}cqw">${sub.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</span>` : '') + (cover ? `<span class="cp-slide-date">${esc(svc ? svc.data.date : '')}</span>` : '');
     } else if (s.kind === 'lyrics') inner = `<span class="cp-slide-lines">${(s.lines || []).map((l) => `<span>${esc(l)}</span>`).join('')}</span>`;
-    return `<div class="cp-projector cp-font-${o.cfont} cp-style-${o.tpl} ${cover ? 'cp-cover' : s.kind === 'song' ? 'cp-song' : ''}${s.hidden ? ' cp-hidden' : ''}" style="background-image:url(congregation/${bg}.png);${bgCss(s)}--cp-lyric-size:${D.fs / 7.2}cqw">${inner}${s.hidden ? '<em class="cp-hide-tag">숨김 · PPT에 안 들어감</em>' : ''}</div>`;
+    return `<div class="cp-projector cp-w${o.cwt || 0} cp-font-${o.cfont} cp-style-${o.tpl} ${cover ? 'cp-cover' : s.kind === 'song' ? 'cp-song' : ''}${s.hidden ? ' cp-hidden' : ''}" style="background-image:url(congregation/${bg}.png);${bgCss(s)}--cp-lyric-size:${D.fs / 7.2}cqw">${inner}${s.hidden ? '<em class="cp-hide-tag">숨김 · PPT에 안 들어감</em>' : ''}</div>`;
   }
   function renderSlides() {
     // 예배에 곡이 있으면 언제나 예배 전체를 보여 준다. 한 곡만 보는 것은 가사 화면에서 일부러 넘어왔을 때뿐이다
@@ -7796,7 +7811,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     try {
       const deco = (cur() && S.mode === 'set' && cur().data.deco) || {}, bin = {};
       const bgOut = (s) => { if (!s.bg) return undefined; if (s.bg.t === 'c') return { color: s.bg.c.replace('#', '').toUpperCase() }; if (s.bg.file) return { name: s.bg.file }; if (!bin[s.bg.id]) bin[s.bg.id] = Uint8Array.from(atob(s.bg.src.split(',')[1]), (c) => c.charCodeAt(0)); return { img: bin[s.bg.id], name: 'bg_' + s.bg.id.replace(/[^\w]/g, '') + '.jpg' }; };
-      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, embedFonts: false, transition: { type: trOf(deco), speed: deco.sp || 'med' }, textAnim: deco.an || 'none', title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, label: s.label, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section, bg: bgOut(s) })) })
+      const blob = D.lop ? await LOP.buildCongregationPptx({ template: o.tpl, font: o.cfont, weight: WT[o.cwt || 0], embedFonts: false, transition: { type: trOf(deco), speed: deco.sp || 'med' }, textAnim: deco.an || 'none', title: name.replace(/\.pptx$/, ''), churchName: CHURCH, date: cur() ? cur().data.date : '', slides: slides.map((s) => ({ kind: s.kind, label: s.label, title: s.title, subtitle: s.subtitle, lines: s.lines, section: s.section, bg: bgOut(s) })) })
         : await SFPPT.toFile(window.PptxGenJS, window.JSZip, { title: D.title }, slides, o, D.fs, 'blob');
       await saveFile(name, blob);
       msg.textContent = '받았습니다. 아이폰에서는 공유 창이 뜨면 "파일에 저장"을 고르세요. 가사는 PowerPoint·Keynote에서 바로 고칠 수 있습니다.'; msg.className = 'status';
@@ -7961,8 +7976,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; if ($('#ps-deco')) $('#ps-deco').innerHTML = decoCard(); stripScroll(); return; }
     el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button class="psref" data-act="ps-refresh" aria-label="최신 내용으로 다시 만들기" ${PS.refreshing ? 'disabled' : ''}>${PS.refreshing ? '…' : '↻'}</button><button data-act="ps-close" aria-label="닫기">✕</button></header>
       <div class="psbody">        <div id="ps-prev">${prev}</div>
-        <section class="tplpick" aria-labelledby="tpl-h"><h3 id="tpl-h">PPT 디자인</h3><div role="group" aria-labelledby="tpl-h">${TPLS.map(([v, t]) => { const on = tplName(o.tpl) === t; return `<button data-act="ps-tpl" data-v="${v}" aria-pressed="${on}" class="${on ? 'on' : ''}"><span style="background-image:url(congregation/pick_${v === 'newyear' ? 'newyear2' : v}.jpg)"></span>${t}</button>`; }).join('')}</div></section>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<details class="psd"><summary>글꼴</summary><div class="psopts one"><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
-        <div class="psfont"><div><b>교회 PC 글꼴</b><small>PPT 글꼴이 다르게 보이면 받아서 그 PC에 한 번만 설치하세요.</small></div><button data-act="ps-fonts">글꼴 받기</button></div></details><div id="ps-stat">${stat}</div>
+        <section class="tplpick" aria-labelledby="tpl-h"><h3 id="tpl-h">PPT 디자인</h3><div role="group" aria-labelledby="tpl-h">${TPLS.map(([v, t]) => { const on = tplName(o.tpl) === t; return `<button data-act="ps-tpl" data-v="${v}" aria-pressed="${on}" class="${on ? 'on' : ''}"><span style="background-image:url(congregation/pick_${v === 'newyear' ? 'newyear2' : v}.jpg)"></span>${t}</button>`; }).join('')}</div></section>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<section class="tplpick fontpick" aria-labelledby="cf-h"><h3 id="cf-h">글꼴</h3><div class="seg2" role="group" aria-label="글꼴">${[['uelin', '유엘인 산스'], ['gowun', '고운글꼴']].map(([v, t]) => `<button data-act="ps-cf" data-v="${v}" aria-pressed="${o.cfont === v}" class="f-${v}${o.cfont === v ? ' on' : ''}">${t}</button>`).join('')}</div><h3 id="wt-h">글자 굵기</h3><div class="seg3" role="group" aria-labelledby="wt-h">${WTN.map((t, i) => `<button data-act="ps-wt" data-v="${i}" aria-pressed="${(o.cwt || 0) === i}" class="f-${o.cfont} w${i}${(o.cwt || 0) === i ? ' on' : ''}">${t}</button>`).join('')}</div></section><details class="psd"><summary>글꼴이 다르게 보일 때</summary><div class="psfont"><div><b>교회 PC 글꼴</b><small>PPT 글꼴이 다르게 보이면 받아서 그 PC에 한 번만 설치하세요.</small></div><button data-act="ps-fonts">글꼴 받기</button></div></details><div id="ps-stat">${stat}</div>
         <details class="psd" id="ps-edit" ${PS.edit ? 'open' : ''}><summary>가사·송폼 직접 수정</summary><div id="ps-edit-body">${PS.edit ? psEditHtml() : ''}</div></details>
         ${D.warnings.length ? `<details class="psd"><summary>확인할 것 ${D.warnings.length}개</summary>${D.warnings.map((w) => `<p class="muted" style="margin:8px 0">${esc(w.msg)}</p>`).join('')}</details>` : ''}</div>
       <footer id="ps-foot">${foot}</footer></div>`;
@@ -8084,7 +8098,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   const loadImg = (url) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('img')); im.src = url; });
   async function slideCanvas(s, D, cache) {
     const o = S.opts, Wd = 1600, Hd = 900, IN = Wd / 10, PT = IN / 72, c = document.createElement('canvas'); c.width = Wd; c.height = Hd; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle';
-    const box = (lines, font, size, color, bx, by, bw, bh, pitch) => { x.font = font.replace('SZ', size * PT + 'px'); x.fillStyle = color; const lh = (pitch || size * 1.2) * PT, y0 = by * IN + bh * IN / 2 - (lines.length - 1) * lh / 2; lines.forEach((l, i) => x.fillText(l, (bx + bw / 2) * IN, y0 + i * lh)); };
+    const wt = D.lop ? WT[o.cwt || 0] * (s.kind === 'lyrics' ? 1 : .5) : 0, ink = (l, px, py, size) => { x.fillText(l, px, py); if (wt) { x.lineJoin = 'round'; x.strokeStyle = x.fillStyle; x.lineWidth = size * PT * wt; x.strokeText(l, px, py); } };
+    const box = (lines, font, size, color, bx, by, bw, bh, pitch) => { x.font = font.replace('SZ', size * PT + 'px'); x.fillStyle = color; const lh = (pitch || size * 1.2) * PT, y0 = by * IN + bh * IN / 2 - (lines.length - 1) * lh / 2; lines.forEach((l, i) => ink(l, (bx + bw / 2) * IN, y0 + i * lh, size)); };
     if (D.lop) {
       const cover = s.kind === 'cover', heading = cover || s.kind === 'song', bg = cover && o.tpl !== 'friday' ? 'cover_sunday' : heading ? 'section' : 'lyrics';
       if (s.bg && s.bg.t === 'c') { x.fillStyle = s.bg.c; x.fillRect(0, 0, Wd, Hd); }
@@ -8092,7 +8107,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
       else { if (!cache[bg]) cache[bg] = await loadImg('congregation/' + bg + (bg === 'cover_sunday' ? '.jpg' : '.png')); x.drawImage(cache[bg], 0, 0, Wd, Hd); }
       const body = o.cfont === 'uelin' ? '600 SZ PraiseUelin, sans-serif' : '700 SZ PraiseGowun, sans-serif', head = o.cfont === 'uelin' ? '800 SZ PraiseUelinTitle, sans-serif' : '700 SZ PraiseGowunTitle, serif';
       if (cover && o.tpl !== 'friday') {
-        x.textAlign = 'left'; LOP.sundayCoverBoxes({ ny: o.tpl === 'newyear', xmas: o.tpl === 'xmas', label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: cur() ? cur().data.date : '' }).forEach((b) => { x.font = (b.head ? head : body).replace('SZ', b.size * PT + 'px'); x.fillStyle = '#' + b.color; const lh = (b.linePitch || b.size * 1.2) * PT, y0 = b.y * IN + b.h * IN / 2 - (b.lines.length - 1) * lh / 2; b.lines.forEach((l, i) => x.fillText(l, b.x * IN, y0 + i * lh)); }); x.textAlign = 'center';
+        x.textAlign = 'left'; LOP.sundayCoverBoxes({ ny: o.tpl === 'newyear', xmas: o.tpl === 'xmas', label: s.label, title: s.title, subtitle: s.subtitle, church: CHURCH, date: cur() ? cur().data.date : '' }).forEach((b) => { x.font = (b.head ? head : body).replace('SZ', b.size * PT + 'px'); x.fillStyle = '#' + b.color; const lh = (b.linePitch || b.size * 1.2) * PT, y0 = b.y * IN + b.h * IN / 2 - (b.lines.length - 1) * lh / 2; b.lines.forEach((l, i) => ink(l, b.x * IN, y0 + i * lh, b.size)); }); x.textAlign = 'center';
       } else if (heading) {
         const L = LOP.congregationHeadingLayout(s.title || '', cover ? 52 : 50, 9.04, 1.4); box(L.lines, head, L.size, '#ffffff', .48, cover ? 1.46 : 1.25, 9.04, 1.4);
         if (s.subtitle && s.subtitle !== s.title) { const sub = LOP.congregationHeadingLayout(s.subtitle, 22, 9, .68); box(sub.lines, body, sub.size, '#f6c9a8', .5, cover ? 3.02 : 2.83, 9, .68); }
@@ -8734,6 +8749,12 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (a === 'xp-save') { const id = PS.xid, st = PS.xstyle, ti = $('#xp-title').value, tx = $('#xp-text').value; decoSet((d) => { const x = (d.extra || []).find((y) => y.id === id); if (x) { x.style = st; x.title = ti.trim(); x.text = tx.replace(/\n{3,}/g, '\n\n').trim(); } }, '추가 페이지를 저장했습니다.'); $('#sl-sheet').hidden = true; return; }
     if (a === 'xp-move') return extraMove(PS.xid, +b.dataset.d);
     if (a === 'xp-del') { const id = PS.xid; decoSet((d) => { const gone = (d.extra || []).find((y) => y.id === id); (d.extra || []).forEach((y) => { if (gone && y.after === 'x:' + id) y.after = gone.after; }); d.extra = (d.extra || []).filter((y) => y.id !== id); Object.keys(d.hide || {}).forEach((k) => { if (k.indexOf('x:' + id) === 0) delete d.hide[k]; }); Object.keys(d.bg || {}).forEach((k) => { if (k.indexOf('x:' + id) === 0) delete d.bg[k]; }); }, '추가 페이지를 지웠습니다.'); $('#sl-sheet').hidden = true; return; }
+    if (a === 'ps-cf' || a === 'ps-wt') {
+      const sv = cur(), o = S.opts; if (!Lib.ro && sv) S.myf = S.myf || { f: o.cfont, w: o.cwt || 0 }; S.f0 = '';
+      if (a === 'ps-cf') o.cfont = b.dataset.v; else o.cwt = +b.dataset.v; save(); renderPS(); const st = (t) => { const e = $('#ps-status'); if (e) e.textContent = t; }, nm = (o.cfont === 'gowun' ? '고운글꼴' : '유엘인 산스') + ', 굵기 ' + WTN[o.cwt || 0];
+      if (!sv || Lib.ro) return st('바꿨습니다. ' + nm);
+      sv.data.font = { f: o.cfont, w: o.cwt || 0 }; st('저장 중…'); clearTimeout(PS.t); PS.t = setTimeout(() => { persist(sv).then(() => st('저장했습니다. ' + nm), () => st('저장하지 못했습니다. 이 화면에서 받는 PPT에는 적용됩니다.')); }, 500); return;
+    }
     if (a === 'ps-tpl') {
       const v = b.dataset.v, sv = cur(); if (S.opts.tpl === v) return; S.opts.tpl = v; save(); renderPS(); const st = (t) => { const e = $('#ps-status'); if (e) e.textContent = t; };
       if (!sv || Lib.ro) return st(tplName(v) + ' 디자인으로 바꿨습니다.');
