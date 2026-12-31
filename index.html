@@ -5774,7 +5774,7 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
     if (sub && sub !== t) out.push({ role: "sub", x: 0.72, y: 3.64, w: 6.0, h: 0.38, size: 15, lines: [sub], color: X ? "F7CB85" : "F6C9A8" });
     out.push({ role: "note", x: 0.72, y: 4.3, w: 6.0, h: 0.34, size: 14, lines: [info.note || X && "어둠 속에 있던 우리에게 빛으로 오셨습니다" || "\uC228\uC744 \uACE0\uB974\uACE0, \uC8FC\uB2D8 \uC55E\uC5D0 \uB9C8\uC74C\uC744 \uBAA8\uC74D\uC2DC\uB2E4"], color: "DCE3EE" });
     if (day) out.push({ role: "date", x: 0.72, y: 4.82, w: 5, h: 0.3, size: 11.5, lines: [day], color: "8F9BB3" });
-    if (info.ny) { const P = { church: [0.55, "F3C79C"], label: [0.92], title: [2.32, "F6EFE4"], sub: [2.93, "F3C79C"], note: [4.32, "D5E0E1"], date: [4.72, "A9BFC3"] }; out.forEach((b) => { const p = P[b.role]; if (p) { b.y = p[0]; if (p[1]) b.color = p[1]; } }); }
+    if (info.ny) { const P = { church: [0.55, "F3C79C"], label: [0.92], title: [2.32, "F6EFE4"], sub: [2.93, "F3C79C"], note: [4.18, "E2EAEA"], date: [4.52, "BCCDD0"] }; out.forEach((b) => { const p = P[b.role]; if (p) { b.y = p[0]; if (p[1]) b.color = p[1]; } }); }
     return out;
   }
   function worshipTemplateTitle(template) {
@@ -7667,7 +7667,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     slides.forEach((s) => {
       const i = live.indexOf(s); if (i >= 0) at = i; if (s.bg) return; const t = live.length > 1 ? at / (live.length - 1) : 0;
       const n = s.kind === 'cover' ? 'cover' + (y >= 2027 && y <= 2030 ? '_' + y : '') : String(t < .73 ? Math.floor(t / .73 * 10) : 10 + Math.min(13, Math.floor((t - .73) / .27 * 14))).padStart(2, '0');
-      s.bg = { t: 'i', id: 'ny_' + n, src: 'congregation/ny_' + n + '_m.jpg', full: 'congregation/ny_' + n + '.jpg', file: 'ny_' + n + '.jpg' };
+      s.bg = { t: 'i', id: 'ny2_' + n, src: 'congregation/ny2_' + n + '_m.jpg', full: 'congregation/ny2_' + n + '.jpg', file: 'ny2_' + n + '.jpg' };
     });
     return slides;
   };
@@ -7961,7 +7961,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     if (previewOnly && $('#ps-prev')) { $('#ps-prev').innerHTML = prev; $('#ps-stat').innerHTML = stat; $('#ps-foot').innerHTML = foot; if ($('#ps-deco')) $('#ps-deco').innerHTML = decoCard(); stripScroll(); return; }
     el.innerHTML = `<div class="pssheet" role="dialog" aria-modal="true" aria-label="회중 가사 PPT"><header><div><h2>회중 가사 PPT</h2><p>${esc(svc.data.date)} · ${esc(svc.data.title)}</p></div><button class="psref" data-act="ps-refresh" aria-label="최신 내용으로 다시 만들기" ${PS.refreshing ? 'disabled' : ''}>${PS.refreshing ? '…' : '↻'}</button><button data-act="ps-close" aria-label="닫기">✕</button></header>
       <div class="psbody">        <div id="ps-prev">${prev}</div>
-        <section class="tplpick" aria-labelledby="tpl-h"><h3 id="tpl-h">PPT 디자인</h3><div role="group" aria-labelledby="tpl-h">${TPLS.map(([v, t]) => { const on = tplName(o.tpl) === t; return `<button data-act="ps-tpl" data-v="${v}" aria-pressed="${on}" class="${on ? 'on' : ''}"><span style="background-image:url(congregation/pick_${v}.jpg)"></span>${t}</button>`; }).join('')}</div></section>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<details class="psd"><summary>글꼴</summary><div class="psopts one"><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
+        <section class="tplpick" aria-labelledby="tpl-h"><h3 id="tpl-h">PPT 디자인</h3><div role="group" aria-labelledby="tpl-h">${TPLS.map(([v, t]) => { const on = tplName(o.tpl) === t; return `<button data-act="ps-tpl" data-v="${v}" aria-pressed="${on}" class="${on ? 'on' : ''}"><span style="background-image:url(congregation/pick_${v === 'newyear' ? 'newyear2' : v}.jpg)"></span>${t}</button>`; }).join('')}</div></section>${lop && !Lib.ro ? `<div id="ps-deco">${decoCard()}</div>` : ''}<details class="psd"><summary>글꼴</summary><div class="psopts one"><div><label class="lab" for="ps-font">글꼴</label><select id="ps-font"><option value="uelin" ${o.cfont === 'uelin' ? 'selected' : ''}>UELIN 글꼴</option><option value="gowun" ${o.cfont === 'gowun' ? 'selected' : ''}>고운글꼴</option></select></div></div>
         <div class="psfont"><div><b>교회 PC 글꼴</b><small>PPT 글꼴이 다르게 보이면 받아서 그 PC에 한 번만 설치하세요.</small></div><button data-act="ps-fonts">글꼴 받기</button></div></details><div id="ps-stat">${stat}</div>
         <details class="psd" id="ps-edit" ${PS.edit ? 'open' : ''}><summary>가사·송폼 직접 수정</summary><div id="ps-edit-body">${PS.edit ? psEditHtml() : ''}</div></details>
         ${D.warnings.length ? `<details class="psd"><summary>확인할 것 ${D.warnings.length}개</summary>${D.warnings.map((w) => `<p class="muted" style="margin:8px 0">${esc(w.msg)}</p>`).join('')}</details>` : ''}</div>
