@@ -6097,6 +6097,7 @@ input.search,.wbseg{background-color:color-mix(in srgb,var(--pine) 10%,#fff)}.pl
     const token = value.normalize("NFKC").trim().toLowerCase().replace(/[\s_-]/g, "");
     const verseVisit = /^v(\d{0,2})([ab])$/.exec(token);
     if (verseVisit) return "V" + verseVisit[1] + verseVisit[2];
+    const primed = /^([a-z가-힣]+)(\d{0,2})['’′`]$/.exec(token); if (primed && Object.hasOwn(aliases, primed[1])) return aliases[primed[1]] + primed[2] + "'";
     const koreanVerse = /^(\d{1,2})절$/.exec(token);
     if (koreanVerse) return "V" + koreanVerse[1];
     const match = /^([a-z가-힣]+)(\d{1,2})?$/.exec(token);
@@ -7221,7 +7222,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const picked = S.weekId && all.find((x) => x.id === S.weekId); if (picked) return picked;
     return next || pool.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)) || sun(a) - sun(b))[0] || null;
   }
-  const formHtml = (x) => { const st = formSteps(x); return st.length ? st.map((f) => `<i class="k-${f.kind}">${esc(f.name)}${f.n > 1 ? `<sup>×${f.n}</sup>` : ''}</i>`).join('') : '<em>송폼 없음</em>'; };
+  const formHtml = (x) => { const st = formSteps(x); return st.length ? st.map((f) => `<i class="k-${f.kind}">${esc(f.name)}${f.n > 1 ? `<sup>×${f.n}</sup>` : ''}${f.note ? ` <small>${esc(f.note)}</small>` : ''}</i>`).join('') : '<em>송폼 없음</em>'; };
   const keyOf = (x) => (x.key || '').trim().split(/\s+/)[0] || '';
   const keyHtml = (x) => { const k = keyOf(x), m = /^([A-Ga-g])([#b♯♭]?)(.*)$/.exec(k); return k ? `<b class="key">${m ? m[1].toUpperCase() + (m[2] ? '<small>' + (/[#♯]/.test(m[2]) ? '♯' : '♭') + '</small>' : '') + esc(m[3]) : esc(k)}</b>` : '<b class="key none">–</b>'; };
   const WD = ['일', '월', '화', '수', '목', '금', '토'];
@@ -8160,7 +8161,8 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     let names = null, lyr = {};
     try { const d = lopDraft(toEditor(g), Object.assign({}, SF.LETTER_PRESETS.vcb, g.letters || {})); lyr = d.lyrics; names = LOP.parseCongregationForm(d.formText); } catch (e) { names = null; }
     if (!names || !names.length) { names = []; (g.form || []).forEach((f) => { const m = /^(.*?)\s*[x×*]\s*(\d+)$/i.exec(String(f.type || '').trim()), n = m ? Math.min(9, +m[2]) : 1; for (let k = 0; k < n; k++) names.push(secName(m ? m[1] : f.type)); }); }
-    return names.map((k) => { const nm = secName(k), kind = secKind(nm), t = kind === 'inst' ? '' : lyr[k] || lyr[nm] || lyr[nm.replace(/\d+$/, '')] || ''; return { name: nm, kind, lines: String(t).split('\n') }; });
+    const nt = []; (g.form || []).forEach((f) => { const m = /[x×*]\s*(\d+)$/i.exec(String(f.type || '').trim()); for (let q = 0; q < (m ? +m[1] : 1); q++) nt.push(f.note || ''); }); const ntOk = nt.length === names.length;
+    return names.map((k, q) => { const nm = secName(k), kind = secKind(nm), t = kind === 'inst' ? '' : lyr[k] || lyr[nm] || lyr[nm.replace(/\d+$/, '')] || ''; return { name: nm, kind, note: ntOk ? nt[q] : '', lines: String(t).split('\n') }; });
   }
   const rsong = () => (R.list[R.i] || {}).song || null;
   async function openReader(startSong) {
@@ -8250,6 +8252,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   function stepMarker(song, name, i) { // 같은 구간이 악보에 여러 번 적혀 있고 송폼 횟수와 같으면 몇 번째인지까지 맞춘다
     const ms = (song.markers || []).map((m) => ({ m, k: secName(String(m.type || '').replace(/\s*[x×*]\s*\d+$/i, '')).toLowerCase() })), k = name.toLowerCase(), base = k.replace(/\d+$/, '');
     const rep = (x) => +((/[x×*]\s*(\d+)$/i.exec(String(x.m.type || '')) || [])[1] || 1), same = ms.filter((x) => x.k === k).flatMap((x) => Array(rep(x)).fill(x)), nm = R.steps && R.steps[song.id]; if (same.length > 1 && nm && i != null && nm.filter((s) => s.name === name).length === same.length) return same[nm.slice(0, i).filter((s) => s.name === name).length].m;
+    const at = ms.filter((x) => x.k === k && Array.isArray(x.m.occ)); if (at.length && nm && i != null) { const nth = nm.slice(0, i + 1).filter((s) => s.name === name).length, h = at.find((x) => x.m.occ.includes(nth)); if (h) return h.m; }
     const hit = ms.find((x) => x.k === k) || ms.find((x) => x.k === base) || ms.find((x) => x.k.replace(/\d+$/, '') === base && !/\d$/.test(k)); return hit ? hit.m : null;
   }
   function markStep(i, scroll) {
@@ -8270,7 +8273,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     const sg = rsong(); if (!sg) return; const steps = R.steps[sg.id], k = R.st[sg.id]; if (steps.length && (k == null || k < steps.length - 1)) return setStep(k == null ? 0 : k + 1);
     const n = R.list.findIndex((p) => p.n === R.list[R.i].n + 1); if (n < 0) return; delete R.st[R.list[n].song.id]; readerGo(n); if (R.steps[R.list[n].song.id].length) setStep(0);
   }
-  const chipHtml = (s, on, act, i) => `<button data-act="${act}" data-i="${i}" class="stp k-${s.kind}${on ? ' on' : ''}" ${on ? 'aria-current="step"' : ''}>${esc(s.name)}</button>`;
+  const chipHtml = (s, on, act, i) => `<button data-act="${act}" data-i="${i}" class="stp k-${s.kind}${on ? ' on' : ''}" ${on ? 'aria-current="step"' : ''}>${esc(s.name)}${s.note ? ` <small>${esc(s.note)}</small>` : ''}</button>`;
   function readerInfo() {
     const el = $('#reader'), p = R.list[R.i]; if (!p || !R.svc) return; const sg = p.song, steps = R.steps[sg.id], k = R.st[sg.id], lyric = R.view === 'lyric'; readerPaint();
     el.classList.toggle('bare', !R.bar && !R.pen); el.classList.toggle('dark', !!R.dark); el.classList.toggle('pen', !!R.pen); el.classList.toggle('lyr', lyric); ['verse', 'pre', 'chorus', 'bridge', 'tag', 'inst'].forEach((q) => el.classList.toggle('t-' + q, k != null && !!steps[k] && steps[k].kind === q));
@@ -8294,7 +8297,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   function lyricView(sg, steps, k) {
     const ly = $('#r-lyr'); ly.style.setProperty('--fs', R.fs + 'px');
     if (ly.dataset.s !== sg.id) { ly.dataset.s = sg.id; ly.scrollTop = 0; const any = steps.some((s) => s.lines.join('').trim());
-      ly.innerHTML = `<div class="lyh"><h3>${esc(sg.title || '제목 없음')}</h3></div>` + (steps.map((s, i) => `<button class="lys k-${s.kind}" data-act="r-step" data-i="${i}"><b>${esc(s.name)}</b><span>${s.kind === 'inst' ? '<em>' + (/^intro/i.test(s.name) ? '전주' : /^outro/i.test(s.name) ? '후주' : '간주') + '</em>' : s.lines.join('').trim() ? s.lines.map((l) => (l.trim() ? esc(l) + '<br>' : '')).join('') : '<em>가사를 아직 넣지 않았습니다</em>'}</span></button>`).join('') || '') + (any ? '' : '<p class="lyn">이 곡은 아직 가사가 없습니다. 악보로 봐 주세요.</p>'); }
+      ly.innerHTML = `<div class="lyh"><h3>${esc(sg.title || '제목 없음')}</h3></div>` + (steps.map((s, i) => `<button class="lys k-${s.kind}" data-act="r-step" data-i="${i}"><b>${esc(s.name)}</b><span>${s.note ? `<em>${esc(s.note)}</em><br>` : ''}${s.kind === 'inst' ? '<em>' + (/^intro/i.test(s.name) ? '전주' : /^outro/i.test(s.name) ? '후주' : '간주') + '</em>' : s.lines.join('').trim() ? s.lines.map((l) => (l.trim() ? esc(l) + '<br>' : '')).join('') : '<em>가사를 아직 넣지 않았습니다</em>'}</span></button>`).join('') || '') + (any ? '' : '<p class="lyn">이 곡은 아직 가사가 없습니다. 악보로 봐 주세요.</p>'); }
     [...ly.querySelectorAll('.lys')].forEach((b, i) => b.classList.toggle('on', i === k)); const on = k == null ? null : ly.querySelectorAll('.lys')[k]; if (on && R.lk !== sg.id + k) { R.lk = sg.id + k; ly.scrollTo({ top: Math.max(0, on.offsetTop - ly.clientHeight * .22), behavior: 'smooth' }); }
   }
   /* 필기: 악보 좌표(0~2000)로 이 기기에만 저장한다. 같은 악보를 다음 예배에 다시 써도 따라온다 */
@@ -8366,7 +8369,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
   const isTagMark = (m) => secKind(secName(String((m && m.type) || '').replace(/\s*[x×*]\s*\d+$/i, ''))) === 'tag';
   function formSteps(song) { // 같은 구간이 잇따르면 한 칸에 ×2로 모은다
     const out = [];
-    (song.form || []).forEach((f) => { const m = /^(.*?)\s*[x×*]\s*(\d+)$/i.exec(String(f.type || '').trim()), name = secName(m ? m[1] : f.type), n = m ? Math.max(1, +m[2]) : 1; if (!name) return; const last = out[out.length - 1]; if (last && last.name.toLowerCase() === name.toLowerCase()) last.n += n; else out.push({ name, n, kind: secKind(name) }); });
+    (song.form || []).forEach((f) => { const m = /^(.*?)\s*[x×*]\s*(\d+)$/i.exec(String(f.type || '').trim()), name = secName(m ? m[1] : f.type), n = m ? Math.max(1, +m[2]) : 1; if (!name) return; const last = out[out.length - 1]; if (last && !f.note && !last.note && last.name.toLowerCase() === name.toLowerCase()) last.n += n; else out.push({ name, n, kind: secKind(name), note: f.note || '' }); });
     return out;
   }
   let scoreFontP = null;
@@ -8396,7 +8399,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
     // 진행 순서 칸: 악보 위쪽의 빈 자리에 맞는 크기·줄바꿈을 찾는다. 어디에도 못 넣을 때만 위에 띠를 덧붙인다(악보 크기는 그대로).
     const layout = (fs, maxW) => {
       const chipF = `600 ${fs}px ${FF}`, repF = `600 ${Math.round(fs * .8)}px ${FF}`, chipH = Math.round(fs * 1.7), gap = Math.round(fs * .8), rowGap = Math.round(fs * .45);
-      const chips = steps.map((s) => { const a = tw(s.name, chipF), r = s.n > 1 ? tw('×' + s.n, repF) + fs * .28 : 0; return Object.assign({ a, r, w: Math.round(a + r + fs * 1.05) }, s); });
+      const chips = steps.map((s) => { const a = tw(s.name, chipF), rs = [s.n > 1 ? '×' + s.n : '', s.note || ''].filter(Boolean).join(' '), r = rs ? tw(rs, repF) + fs * .28 : 0; return Object.assign({ a, r, rs, w: Math.round(a + r + fs * 1.05) }, s); });
       const rows = []; let row = [], used = 0;
       chips.forEach((ch) => { const need = (row.length ? gap : 0) + ch.w; if (row.length && used + need > maxW) { rows.push(row); row = []; used = 0; } ch.x = used + (row.length ? gap : 0); used = ch.x + ch.w; row.push(ch); });
       if (row.length) rows.push(row);
@@ -8426,7 +8429,7 @@ if (typeof module !== 'undefined') module.exports = SFPPT;
         else if (SV === 'ring') { c.fillStyle = '#fff'; c.fill(); c.strokeStyle = ink; c.lineWidth = Math.max(2, fs * .1); c.stroke(); }
         else { c.fillStyle = ink; c.fill(); }
         c.fillStyle = SV === 'line' ? '#1c2a22' : hollow ? '#6d7570' : SV === 'solid' || SV === 'best' ? '#fff' : ink; c.font = band.chipF; c.fillText(ch.name, x + fs * .52, mid + fs * .04);
-        if (ch.n > 1) { c.globalAlpha = hollow ? 1 : .82; c.font = band.repF; c.fillText('×' + ch.n, x + fs * .52 + ch.a + fs * .28, mid + fs * .06); c.globalAlpha = 1; }
+        if (ch.rs) { c.globalAlpha = hollow ? 1 : .88; c.font = band.repF; c.fillText(ch.rs, x + fs * .52 + ch.a + fs * .28, mid + fs * .06); c.globalAlpha = 1; }
       });
     });
     // 구간 이름표: 찍어 둔 자리에서 가장 가까운 빈 자리로 옮겨 앉힌다. 코드·가사·음표는 덮지 않는다.
